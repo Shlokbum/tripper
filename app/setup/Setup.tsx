@@ -9,6 +9,7 @@ import {
 import { getStore, newId, type TripState } from "@/lib/store";
 import { useSession } from "@/lib/auth";
 import SignIn from "@/components/SignIn";
+import SetPassword from "@/components/SetPassword";
 import { HOP_LABELS, SUGGESTED_PLACES, TRANSIT_MODES, type Hop, type PlaceResult, type Stay, type TransitMode, type Trip } from "@/lib/types";
 
 type View = "loading" | "welcome" | "basics" | "chain" | "stay" | "leg" | "done";
@@ -228,6 +229,7 @@ export default function Setup() {
       <div className="pane">
         <div className="steps"><i className="done" /><i className="on" /></div>
         <h1 className="ask">{trip?.name || "Your trip"}</h1>
+        {session.status === "signed-in" && <SetPassword />}
 
         {sorted.length === 0 ? (
           <p className="hint">Add where you sleep, first night to last.</p>

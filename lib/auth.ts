@@ -35,6 +35,32 @@ export function useSession(): SessionState {
   return state;
 }
 
+/**
+ * Password sign-in. Preferred over the email link: it needs no inbox, has no
+ * rate limit, and works from an airport on bad wifi.
+ */
+export async function signInWithPassword(email: string, password: string): Promise<{ ok: boolean; message: string }> {
+  const sb = getSupabase();
+  if (!sb) return { ok: false, message: "No database connected." };
+  const { error } = await sb.auth.signInWithPassword({ email: email.trim(), password });
+  if (error) return { ok: false, message: error.message };
+  return { ok: true, message: "" };
+}
+
+/** Sets a password on the signed-in account, so email is never needed again. */
+export async function setPassword(password: string): Promise<{ ok: boolean; message: string }> {
+  const sb = getSupabase();
+  if (!sb) return { ok: false, message: "No database connected." };
+  const { error } = await sb.auth.updateUser({ password });
+  if (error) return { ok: false, message: error.message };
+  try { window.localStorage.setItem("tripper.haspassword", "1"); } catch { /* ignore */ }
+  return { ok: true, message: "Password set." };
+}
+
+export function passwordProbablySet(): boolean {
+  try { return window.localStorage.getItem("tripper.haspassword") === "1"; } catch { return false; }
+}
+
 /** Sends a sign-in link. Supabase's JS client picks up the session on return. */
 export async function sendMagicLink(email: string): Promise<{ ok: boolean; message: string }> {
   const sb = getSupabase();
