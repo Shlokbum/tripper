@@ -89,7 +89,6 @@ Trip
  ├── Place[]            — saved place → area, category, visited, source, why
  ├── Booking[]          — vendor, confirmation, cost, datetime → linked to a Segment
  ├── Document[]         — file/QR/PDF → linked to a Booking, Segment or Traveller
- ├── Expense[]          — amount, currency, paidBy, splitWith
  └── InfoCard[]         — logistics: a deep link OR a short digest
 ```
 
@@ -162,32 +161,30 @@ assigned to a date — while still making saved places findable at the right mom
 
 ## Scope
 
-### MVP — the 25th
-1. Segment spine: stays + transit, seeded with the real trip
-2. **Now** screen: current stay, address EN + TH with copy, Maps/Grab deep links,
-   confirmation, next segment
-3. **Documents**: upload, categorise, retrieve offline
-4. **Places**: add via Maps search, category, area, visited toggle, Maps deep link
-5. Offline reads for everything above
-6. Pre-departure readiness card (TDAC, insurance, eSIM, cash)
+Scope confirmed by the owner on 2026-09-21.
 
-### V1.5 — during or just after the trip
-7. Android share-target capture (reel/URL/screenshot → AI extraction)
-8. Geographic clustering — "these 6 are walkable together"
-9. Expenses with 4-way split
-10. Onboarding flow writing the same schema
-11. Auth + multi-user
+### Core — the first version
+- **A · Setup & onboarding** — create trip, travellers, build the segment chain,
+  paste-to-fill from a booking email or PDF
+- **B · Now layer** — Now screen, next segment, today's documents, timeline, offline
+- **C · Places** — Maps search, categories, "why I saved this", visited, near-me
+- **D · Bookings & documents** — booking vault, document vault, QR quick-show,
+  gap detection on unbooked legs
+- **G · Retrieval** — search across places, bookings, documents and "why" text
 
-### Later — deliberately not now
-Natural-language search over the trip · auto-enriched "what's near each stay" ·
-logistics digests beyond the readiness card · trip history and reuse ·
-photo/memory capture · collaboration and sharing
+### Next — after the trip
+- **E · Know before you go** — readiness checklist, deep-link shortcuts, decision cards
+- **C6–C8** — share-to-save capture, walkable clusters, map view
+- **G2** — ask-your-trip natural language
+
+### Cut
+- **F · Money** — the owner already uses a dedicated bill-splitting app. Not worth
+  rebuilding, and four-way splitting is exactly what those apps are for.
 
 ### Explicit non-goals
 In-app booking · itinerary optimization · a recommendation engine · social
 features · beating Google Maps at navigation or search · a general AI travel agent
 
----
 
 ## Data model
 
@@ -217,8 +214,6 @@ Document    { id, tripId, kind: 'pdf'|'image'|'qr',
               title, storagePath, travellerId?, bookingId?, segmentId?,
               cachedOffline: boolean }
 
-Expense     { id, tripId, amount, currency, category, paidBy,
-              splitWith[], spentAt, note }
 
 InfoCard    { id, tripId, title, kind: 'link'|'digest', body?, deepLink? }
 ```
