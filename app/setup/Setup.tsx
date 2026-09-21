@@ -7,6 +7,8 @@ import {
   sortStays, unsetLegCount, type LegFills,
 } from "@/lib/chain";
 import { getStore, newId, type TripState } from "@/lib/store";
+import { useSession } from "@/lib/auth";
+import SignIn from "@/components/SignIn";
 import { SUGGESTED_PLACES, TRANSIT_MODES, type PlaceResult, type Stay, type TransitMode, type Trip } from "@/lib/types";
 
 type View = "loading" | "welcome" | "basics" | "chain" | "stay" | "leg" | "done";
@@ -41,8 +43,11 @@ export default function Setup() {
 
   const store = useMemo(() => getStore(), []);
   const hydrated = useRef(false);
+  const session = useSession();
+  const canLoad = session.status === "signed-in" || session.status === "no-auth-needed";
 
   useEffect(() => {
+    if (!canLoad) return;
     let alive = true;
     store.load().then((s: TripState) => {
       if (!alive) return;
@@ -53,7 +58,7 @@ export default function Setup() {
       setView(s.trip ? "chain" : "welcome");
     });
     return () => { alive = false; };
-  }, [store]);
+  }, [store, canLoad]);
 
   // Persist on every change once the initial load has settled.
   useEffect(() => {
@@ -107,6 +112,12 @@ export default function Setup() {
     setStays((prev) => prev.filter((s) => s.id !== editingId));
     setDraft(null); setEditingId(null); setView("chain");
   }, [editingId]);
+
+  if (session.status === "loading") {
+    return <Shell step="">{<div className="pane"><p className="hint">Loading…</p></div>}</Shell>;
+  }
+
+  if (session.status === "signed-out") return <SignIn />;
 
   if (view === "loading") {
     return <Shell step="">{<div className="pane"><p className="hint">Loading…</p></div>}</Shell>;
