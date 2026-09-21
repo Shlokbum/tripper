@@ -178,7 +178,13 @@ export default function Setup() {
   }
 
   if (view === "basics") {
-    return <Basics trip={trip} onBack={() => setView("welcome")} onSave={(t) => { setTrip(t); setView("chain"); }} />;
+    return (
+      <Basics
+        trip={trip} editing={Boolean(trip)}
+        onBack={() => setView(trip ? "chain" : "welcome")}
+        onSave={(next) => { setTrip(next); setView("chain"); }}
+      />
+    );
   }
 
   if (view === "stay" && draft) {
@@ -234,7 +240,13 @@ export default function Setup() {
     <Shell step="2 / 2" save={{ state: saveState, error: saveError }}>
       <div className="pane">
         <div className="steps"><i className="done" /><i className="on" /></div>
-        <h1 className="ask">{trip?.name || "Your trip"}</h1>
+        <button className="title-edit" onClick={() => setView("basics")}>
+          <h1 className="ask">{trip?.name || "Your trip"}</h1>
+          <span className="title-sub">
+            {trip?.originCity ? `from ${trip.originCity}` : "add where you fly from"}
+            {" · edit"}
+          </span>
+        </button>
         {session.status === "signed-in" && <SetPassword />}
 
         {sorted.length === 0 ? (
@@ -304,7 +316,9 @@ function Shell({ step, save, children }: {
 
 /* ---------- step 1 ---------- */
 
-function Basics({ trip, onBack, onSave }: { trip: Trip | null; onBack: () => void; onSave: (t: Trip) => void }) {
+function Basics({ trip, editing, onBack, onSave }: {
+  trip: Trip | null; editing?: boolean; onBack: () => void; onSave: (t: Trip) => void;
+}) {
   const [name, setName] = useState(trip?.name ?? "");
   const [origin, setOrigin] = useState(trip?.originCity ?? "");
   const [start, setStart] = useState(trip?.startDate ?? "");
@@ -315,8 +329,8 @@ function Basics({ trip, onBack, onSave }: { trip: Trip | null; onBack: () => voi
   return (
     <Shell step="1 / 2">
       <div className="pane">
-        <div className="steps"><i className="on" /><i /></div>
-        <h1 className="ask">Where and when?</h1>
+        {!editing && <div className="steps"><i className="on" /><i /></div>}
+        <h1 className="ask">{editing ? "Trip details" : "Where and when?"}</h1>
 
         <div className="fld">
           <label className="fl" htmlFor="tname">Trip name</label>
@@ -344,13 +358,13 @@ function Basics({ trip, onBack, onSave }: { trip: Trip | null; onBack: () => voi
         {start && end && end <= start && <span className="flag warn">Return date must be after arrival</span>}
 
         <div className="btnrow">
-          <button className="ghost" onClick={onBack}>Back</button>
+          <button className="ghost" onClick={onBack}>{editing ? "Cancel" : "Back"}</button>
           <button className="fill" disabled={!valid} onClick={() => onSave({
             id: trip?.id ?? newId(),
             name: name.trim(), countryCode: "TH",
             startDate: start, endDate: end, timezone: "Asia/Bangkok",
             originCity: origin.trim() || undefined,
-          })}>Continue</button>
+          })}>{editing ? "Save" : "Continue"}</button>
         </div>
       </div>
     </Shell>

@@ -226,3 +226,20 @@ input[type=time] {
 }
 .prompt-row { display:flex; gap:7px; }
 button.tiny { padding:7px 11px; font-size:12px; min-height:36px; }
+
+/* The trip title doubles as the way back into dates and origin. */
+.title-edit {
+  border:0; background:transparent; padding:0; min-height:0; text-align:left;
+  display:flex; flex-direction:column; gap:3px; width:100%; cursor:pointer;
+}
+.title-edit .ask { color:var(--ink); }
+.title-sub {
+  font-family:var(--mono); font-size:11px; color:var(--accent); letter-spacing:.02em;
+}
+
+.titlerow { display:flex; align-items:baseline; justify-content:space-between; gap:12px; }
+.linkish {
+  border:0; background:transparent; color:var(--accent); padding:4px 0; min-height:0;
+  font-family:var(--display); font-size:13px; font-weight:600; text-decoration:underline;
+  text-underline-offset:3px; flex:0 0 auto;
+}
