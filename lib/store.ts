@@ -24,6 +24,42 @@ export interface Store {
 const EMPTY: TripState = { trip: null, stays: [], legFills: {} };
 const LOCAL_KEY = "tripper.state.v1";
 
+/**
+ * Bring stored legs up to the current shape.
+ *
+ * Before multi-hop transit, a leg held one object — { mode, isBooked }. It now
+ * holds a list of hops. Anything already saved is in the old shape, and calling
+ * a list method on it throws at render time, so normalise on the way in.
+ */
+export function normalizeLegFills(raw: unknown): LegFills {
+  if (!raw || typeof raw !== "object") return {};
+  const out: LegFills = {};
+
+  for (const [key, value] of Object.entries(raw as Record<string, unknown>)) {
+    if (Array.isArray(value)) {
+      const hops = value
+        .filter((h): h is Record<string, unknown> => Boolean(h) && typeof h === "object")
+        .map((h) => ({
+          ...(h as unknown as Hop),
+          id: typeof h.id === "string" ? h.id : newId(),
+          isBooked: h.isBooked === true,
+        }));
+      if (hops.length) out[key] = hops;
+      continue;
+    }
+
+    // The old single-object shape.
+    if (value && typeof value === "object") {
+      const legacy = value as { mode?: unknown; isBooked?: unknown };
+      if (typeof legacy.mode === "string") {
+        out[key] = [{ id: newId(), mode: legacy.mode as Hop["mode"], isBooked: legacy.isBooked === true }];
+      }
+    }
+  }
+
+  return out;
+}
+
 class LocalStore implements Store {
   readonly backend = "local" as const;
 
@@ -33,7 +69,11 @@ class LocalStore implements Store {
       const raw = window.localStorage.getItem(LOCAL_KEY);
       if (!raw) return EMPTY;
       const parsed = JSON.parse(raw) as Partial<TripState>;
-      return { trip: parsed.trip ?? null, stays: parsed.stays ?? [], legFills: parsed.legFills ?? {} };
+      return {
+        trip: parsed.trip ?? null,
+        stays: Array.isArray(parsed.stays) ? parsed.stays : [],
+        legFills: normalizeLegFills(parsed.legFills),
+      };
     } catch {
       return EMPTY;
     }
@@ -158,7 +198,7 @@ class SupabaseStore implements Store {
       }
     }
 
-    return { trip, stays, legFills };
+    return { trip, stays, legFills: normalizeLegFills(legFills) };
   }
 
   async save(state: TripState): Promise<void> {

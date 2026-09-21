@@ -36,12 +36,15 @@ export function deriveLegs(stays: Stay[], fills: LegFills = {}): Leg[] {
     const b = sorted[i + 1];
     if (a.placeName === b.placeName) continue;
     const key = legKey(a, b);
+    // Array.isArray rather than a null check: stored data from before hops
+    // existed holds a single object here, not a list.
+    const stored = fills[key];
     legs.push({
       key,
       fromPlace: a.placeName,
       toPlace: b.placeName,
       travelDate: a.departDate,
-      hops: fills[key] ?? [],
+      hops: Array.isArray(stored) ? stored : [],
     });
   }
   return legs;

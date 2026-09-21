@@ -1,6 +1,6 @@
 # Test plan
 
-**Last run:** 2026-09-21 · 62 unit + 23 live + 34 end-to-end, all passing.
+**Last run:** 2026-09-21 · 73 unit + 23 live + 40 end-to-end, all passing.
 
 ## How to run
 
@@ -25,6 +25,7 @@ Four bugs reached this app before the suite did, and each one was silent:
 | Hotel search never calling its API | The API itself worked when tested directly | end-to-end, not endpoint tests |
 | Transit never written to Supabase | The load path read it, so it looked right until you opened another device | live column checks + round-trip |
 | Delete-then-insert wiping a trip on a failed write | Only fires when a write fails | save-order design, surfaced errors |
+| Legacy `legFills` crashing on load | Every test started from an empty store | `tests/legacy.test.ts` |
 
 The pattern: **every one passed a test of its parts.** So the suite deliberately
 tests the seams — the UI calling the API, the data surviving a round trip, the
@@ -65,7 +66,27 @@ and Pacific/Kiritimati** (UTC+14, the extreme case).
 - **Defaults:** first stay defaults to the trip start, later ones to the previous
   departure; departure always forced after arrival; valid dates left alone
 
-## 3. Storage — 13 tests
+## 3. Data written by older versions — 11 tests
+
+Added after a crash on load: a leg used to be one `{ mode, isBooked }` object and
+is now a list of hops, so the multi-hop change made the app call a list method on
+an object. Anyone who had already used the app hit it immediately.
+
+The rest of the suite missed it because **every other test starts from an empty
+store.** Clean-slate tests cannot catch a migration bug.
+
+- A legacy object becomes a one-hop list, keeping mode and booked state
+- Current-shape lists pass through untouched
+- Legacy entries with no mode are dropped
+- Hops missing an id get one; missing `isBooked` becomes `false`, not `undefined`
+- Junk of every kind — null, strings, arrays of nonsense — yields an empty result
+- Loading a legacy trip does not throw, and `unsetLegCount` (the exact call that
+  crashed) runs against it
+- Transport the user had already entered is preserved, not discarded
+- Stays stored as a non-list recover to an empty list
+- `deriveLegs` treats a malformed leg as empty rather than throwing
+
+## 4. Storage — 13 tests
 
 - Full round-trip loses no field, including the Thai address the UI no longer shows
 - Notes and hop details survive
@@ -76,7 +97,7 @@ and Pacific/Kiritimati** (UTC+14, the extreme case).
 - Returns empty server-side where there is no `window`
 - Ids unique across 2,000 generations
 
-## 4. Live infrastructure — 23 checks
+## 5. Live infrastructure — 23 checks
 
 **Supabase**
 - `trips` and `segments` exist; all 36 columns present across both
@@ -95,7 +116,7 @@ and Pacific/Kiritimati** (UTC+14, the extreme case).
 **Security**
 - **No Google API key appears in the page HTML or any JS chunk** (10 files scanned)
 
-## 5. End-to-end — 34 checks
+## 6. End-to-end — 34 checks
 
 Driven through the real UI at 375×812.
 
@@ -110,6 +131,8 @@ Driven through the real UI at 375×812.
   "Ferry → Flight → Van · partly booked"
 - **Deleting:** stay removed, its leg removed, the gap it filled reported again
 - **Persistence:** everything restored after a full page reload
+- **Legacy data:** a trip saved in the pre-hop format loads, keeps its transport,
+  and is rewritten in the current shape
 - **Layout:** no horizontal scroll at 375px; buttons meet a 44px thumb target
 - **Accessibility:** every field has an associated label
 
