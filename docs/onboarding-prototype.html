@@ -14,8 +14,7 @@
     --display:"Archivo","Helvetica Neue",Arial,sans-serif;
     --body:"Source Serif 4",Georgia,"Times New Roman",serif;
     --mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,monospace;
-    --thai:"Noto Sans Thai","Thonburi","Leelawadee UI",sans-serif;
-    --measure:66ch; --gutter:clamp(18px,5vw,56px);
+    --measure:64ch; --gutter:clamp(18px,5vw,56px);
   }
   @media (prefers-color-scheme: dark) {
     :root:not([data-theme="light"]) {
@@ -39,34 +38,29 @@
   * { box-sizing:border-box; }
   body { background:var(--paper); color:var(--ink); font-family:var(--body); font-size:17px; line-height:1.6; -webkit-font-smoothing:antialiased; }
 
-  .wrap { max-width:1060px; margin:0 auto; padding-inline:var(--gutter); padding-block:clamp(32px,6vw,64px) 88px; display:flex; flex-direction:column; gap:clamp(40px,6vw,64px); }
+  .wrap { max-width:1060px; margin:0 auto; padding-inline:var(--gutter); padding-block:clamp(30px,6vw,60px) 80px; display:flex; flex-direction:column; gap:clamp(36px,5vw,56px); }
   .col { max-width:var(--measure); }
-
   h1,h2,h3,h4 { font-family:var(--display); text-wrap:balance; margin:0; }
-  h1 { font-size:clamp(34px,6vw,54px); font-weight:800; letter-spacing:-0.035em; line-height:1.03; }
-  h2 { font-size:clamp(23px,3.2vw,30px); font-weight:700; letter-spacing:-0.022em; }
-  h3 { font-size:17px; font-weight:700; letter-spacing:-0.012em; }
+  h1 { font-size:clamp(32px,5.6vw,50px); font-weight:800; letter-spacing:-0.035em; line-height:1.04; }
+  h2 { font-size:clamp(22px,3vw,28px); font-weight:700; letter-spacing:-0.022em; }
   p { margin:0; }
   .eyebrow { font-family:var(--display); font-size:11.5px; font-weight:700; letter-spacing:0.15em; text-transform:uppercase; color:var(--accent); }
-  .lede { font-size:clamp(18px,2.2vw,21px); line-height:1.48; color:var(--ink-2); }
-  .stack-sm { display:flex; flex-direction:column; gap:12px; }
-  section { display:flex; flex-direction:column; gap:22px; }
+  .lede { font-size:clamp(17px,2vw,20px); line-height:1.48; color:var(--ink-2); }
+  .stack-sm { display:flex; flex-direction:column; gap:10px; }
+  section { display:flex; flex-direction:column; gap:20px; }
 
-  /* ---------- device ---------- */
-  .stage { display:grid; grid-template-columns:minmax(0,340px) minmax(0,1fr); gap:clamp(26px,4vw,48px); align-items:start; }
+  .stage { display:grid; grid-template-columns:minmax(0,332px) minmax(0,1fr); gap:clamp(24px,4vw,46px); align-items:start; }
   @media (max-width:800px) { .stage { grid-template-columns:1fr; } }
 
   .device { background:var(--surface); border:1px solid var(--rule); border-radius:16px; overflow:hidden;
-            box-shadow:0 20px 44px -28px rgba(10,30,35,.55); display:flex; flex-direction:column; min-height:560px; }
+            box-shadow:0 20px 44px -28px rgba(10,30,35,.55); display:flex; flex-direction:column; min-height:540px; }
   .dev-bar { background:var(--ink); color:var(--paper); padding:9px 14px; display:flex; justify-content:space-between; align-items:center;
              font-family:var(--mono); font-size:10px; letter-spacing:0.07em; }
   .screen { flex:1; display:flex; flex-direction:column; }
+  .pane { padding:18px 16px; display:flex; flex-direction:column; gap:15px; flex:1; }
 
-  .pane { padding:16px; display:flex; flex-direction:column; gap:14px; flex:1; }
-  .pane-head { display:flex; flex-direction:column; gap:5px; }
-  .pane-head .kicker { font-family:var(--display); font-size:9.5px; font-weight:700; letter-spacing:0.14em; text-transform:uppercase; color:var(--ink-3); }
-  .pane-head h3 { font-size:20px; letter-spacing:-0.02em; line-height:1.2; }
-  .pane-head p { font-size:13.5px; color:var(--ink-2); line-height:1.45; }
+  .ask { font-family:var(--display); font-size:22px; font-weight:700; letter-spacing:-0.025em; line-height:1.15; }
+  .hint { font-size:12.5px; color:var(--ink-3); line-height:1.4; }
 
   .steps { display:flex; gap:4px; }
   .steps i { height:3px; flex:1; border-radius:2px; background:var(--rule); }
@@ -75,98 +69,83 @@
 
   label.fl { font-family:var(--display); font-size:9.5px; font-weight:700; letter-spacing:0.1em; text-transform:uppercase; color:var(--ink-3); display:block; margin-bottom:4px; }
   .fld { display:flex; flex-direction:column; }
-  input[type=text], input[type=date], input[type=number], select, textarea {
-    width:100%; border:1px solid var(--rule); border-radius:5px; padding:9px 10px;
-    font-family:var(--body); font-size:14px; background:var(--surface); color:var(--ink);
+  input[type=text], input[type=date], select, textarea {
+    width:100%; border:1px solid var(--rule); border-radius:5px; padding:10px;
+    font-family:var(--body); font-size:14.5px; background:var(--surface); color:var(--ink);
   }
-  textarea { font-family:var(--mono); font-size:11.5px; line-height:1.5; resize:vertical; min-height:110px; }
-  input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible {
-    outline:2px solid var(--accent); outline-offset:2px;
-  }
+  textarea { font-family:var(--mono); font-size:11.5px; line-height:1.5; resize:vertical; min-height:104px; }
+  input:focus-visible, select:focus-visible, textarea:focus-visible, button:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
   .two { display:grid; grid-template-columns:1fr 1fr; gap:9px; }
 
   button { font-family:var(--display); font-weight:600; cursor:pointer; border-radius:5px; border:1px solid var(--accent);
-           background:transparent; color:var(--accent); padding:9px 13px; font-size:13px; }
+           background:transparent; color:var(--accent); padding:10px 13px; font-size:13.5px; }
   button.fill { background:var(--accent); color:var(--surface); }
   button.ghost { border-color:var(--rule); color:var(--ink-2); }
   button.tiny { padding:5px 9px; font-size:11px; }
-  button[disabled] { opacity:.42; cursor:not-allowed; }
-  .btnrow { display:flex; gap:7px; flex-wrap:wrap; margin-top:auto; padding-top:6px; }
+  button[disabled] { opacity:.4; cursor:not-allowed; }
+  .btnrow { display:flex; gap:7px; margin-top:auto; padding-top:8px; }
   .btnrow.stack { flex-direction:column; }
-  .btnrow.stack button { width:100%; }
+  .btnrow button { flex:1; }
 
   .sugg { border:1px solid var(--rule); border-radius:5px; overflow:hidden; }
   .sugg button { width:100%; text-align:left; border:0; border-radius:0; border-bottom:1px solid var(--screen-rule);
-                 background:var(--surface); color:var(--ink); font-family:var(--body); font-weight:400; font-size:13.5px; padding:9px 10px; }
+                 background:var(--surface); color:var(--ink); font-family:var(--body); font-weight:400; font-size:14px; padding:10px; }
   .sugg button:last-child { border-bottom:0; }
   .sugg button:hover { background:var(--accent-soft); }
   .sugg button .sub { display:block; font-family:var(--mono); font-size:10px; color:var(--ink-3); margin-top:2px; }
 
-  /* chain */
-  .chain { display:flex; flex-direction:column; }
-  .node { display:grid; grid-template-columns:52px 1fr auto; gap:8px; align-items:start; padding:8px 0; }
-  .node .dt { font-family:var(--mono); font-size:10px; color:var(--ink-3); padding-top:3px; }
-  .node .bd { padding-left:11px; border-left:3px solid var(--accent); display:flex; flex-direction:column; gap:2px; }
-  .node .nm { font-family:var(--display); font-weight:600; font-size:14px; letter-spacing:-0.01em; }
+  .chain { display:flex; flex-direction:column; overflow-y:auto; max-height:290px; }
+  .node { display:grid; grid-template-columns:50px 1fr; gap:8px; align-items:start; }
+  .node .dt { font-family:var(--mono); font-size:10px; color:var(--ink-3); padding-top:9px; }
+  .node .bd { padding:7px 0 7px 11px; border-left:3px solid var(--accent); display:flex; flex-direction:column; gap:2px; }
+  .node .nm { font-family:var(--display); font-weight:600; font-size:14.5px; letter-spacing:-0.01em; }
   .node .sub { font-size:11.5px; color:var(--ink-2); }
   .node.gap .bd { border-left:2px dotted var(--signal); }
-  .node.gap .nm { color:var(--signal); font-weight:600; font-size:12.5px; }
-  .node .rm { border:0; background:transparent; color:var(--ink-3); padding:2px 5px; font-size:15px; line-height:1; }
-  .node .rm:hover { color:var(--signal); }
+  .node.gap .nm { color:var(--signal); font-size:12.5px; }
+  .node.gap.set .bd { border-left-style:solid; border-left-color:var(--good); }
+  .node.gap.set .nm { color:var(--good); }
+  .tap { cursor:pointer; }
+  .tap:hover .bd { background:var(--accent-soft); }
 
-  .empty { border:1px dashed var(--rule); border-radius:6px; padding:18px 14px; text-align:center;
-           font-size:13px; color:var(--ink-3); line-height:1.5; }
+  .empty { border:1px dashed var(--rule); border-radius:6px; padding:22px 14px; text-align:center; font-size:13px; color:var(--ink-3); }
 
-  .bar { display:flex; align-items:center; gap:9px; }
-  .bar .track { flex:1; height:5px; background:var(--surface-2); border-radius:3px; overflow:hidden; }
-  .bar .fillbar { height:100%; background:var(--accent); border-radius:3px; transition:width .3s ease; }
-  .bar .pct { font-family:var(--mono); font-size:11px; color:var(--ink-2); font-variant-numeric:tabular-nums; }
-
-  .flag { display:inline-flex; align-items:center; gap:5px; align-self:flex-start; font-family:var(--mono);
-          font-size:10.5px; padding:4px 8px; border-radius:3px; }
+  .flag { display:inline-flex; gap:5px; align-self:flex-start; font-family:var(--mono); font-size:10.5px; padding:4px 8px; border-radius:3px; }
   .flag.warn { color:var(--signal); background:var(--signal-soft); }
   .flag.ok { color:var(--good); background:var(--good-soft); }
+  .flags { display:flex; flex-direction:column; gap:5px; }
 
-  /* extraction review */
   .xf { display:flex; flex-direction:column; gap:3px; padding:9px 10px; border-radius:5px; border:1px solid var(--rule); }
   .xf.found { border-color:var(--good); background:var(--good-soft); }
   .xf.missing { border-style:dashed; border-color:var(--signal); background:var(--signal-soft); }
   .xf .k { font-family:var(--display); font-size:9px; font-weight:700; letter-spacing:0.11em; text-transform:uppercase; color:var(--ink-3); }
   .xf .v { font-size:13.5px; }
   .xf.missing .v { color:var(--signal); font-size:12px; font-style:italic; }
-  .xf .src { font-family:var(--mono); font-size:9.5px; color:var(--ink-3); }
   .xlist { display:flex; flex-direction:column; gap:7px; }
 
-  .seg-toggle { display:grid; grid-template-columns:1fr 1fr; gap:0; border:1px solid var(--rule); border-radius:5px; overflow:hidden; }
-  .seg-toggle button { border:0; border-radius:0; background:var(--surface); color:var(--ink-2); font-size:12px; padding:8px 6px; }
+  .seg-toggle { display:grid; grid-template-columns:1fr 1fr; border:1px solid var(--rule); border-radius:5px; overflow:hidden; }
+  .seg-toggle button { border:0; border-radius:0; background:var(--surface); color:var(--ink-2); font-size:12.5px; padding:9px 6px; }
   .seg-toggle button.on { background:var(--accent); color:var(--surface); }
 
-  .done-wrap { display:flex; flex-direction:column; gap:12px; }
-  .json { font-family:var(--mono); font-size:10px; line-height:1.5; background:var(--surface-2); border:1px solid var(--rule);
-          border-radius:5px; padding:10px; max-height:180px; overflow:auto; white-space:pre; color:var(--ink-2); }
+  .modes { display:grid; grid-template-columns:repeat(3,1fr); gap:6px; }
+  .modes button { padding:9px 4px; font-size:11.5px; border-color:var(--rule); color:var(--ink-2); }
+  .modes button.on { border-color:var(--accent); background:var(--accent); color:var(--surface); }
 
+  .json { font-family:var(--mono); font-size:10px; line-height:1.5; background:var(--surface-2); border:1px solid var(--rule);
+          border-radius:5px; padding:10px; max-height:150px; overflow:auto; white-space:pre; color:var(--ink-2); }
   .toast { font-family:var(--mono); font-size:11px; color:var(--good); }
 
-  /* side notes */
-  .notes { display:flex; flex-direction:column; gap:20px; }
-  .nt { display:flex; flex-direction:column; gap:5px; padding-left:14px; border-left:2px solid var(--accent-soft); }
+  .notes { display:flex; flex-direction:column; gap:18px; }
+  .nt { display:flex; flex-direction:column; gap:4px; padding-left:14px; border-left:2px solid var(--accent-soft); }
   .nt h4 { font-size:14.5px; font-weight:700; }
   .nt p { font-size:14.5px; color:var(--ink-2); line-height:1.5; }
   .nt code { font-family:var(--mono); font-size:12.5px; background:var(--surface-2); padding:1px 4px; border-radius:3px; }
 
   .note { background:var(--surface); border:1px solid var(--rule); border-left:3px solid var(--signal);
-          padding:clamp(18px,2.6vw,26px); display:flex; flex-direction:column; gap:11px; }
-  .note h3 { font-size:18px; }
-  .note p { font-size:15.5px; color:var(--ink-2); line-height:1.55; max-width:var(--measure); }
+          padding:clamp(16px,2.4vw,24px); display:flex; flex-direction:column; gap:10px; }
+  .note h3 { font-size:17px; font-weight:700; font-family:var(--display); }
+  .note p { font-size:15px; color:var(--ink-2); line-height:1.55; max-width:var(--measure); }
 
-  .lvl { width:100%; border-collapse:collapse; font-size:14.5px; }
-  .lvl th, .lvl td { text-align:left; padding:9px 12px 9px 0; border-bottom:1px solid var(--rule); vertical-align:top; }
-  .lvl th { font-family:var(--display); font-size:10px; font-weight:700; letter-spacing:0.12em; text-transform:uppercase; color:var(--ink-3); }
-  .lvl td:first-child { font-family:var(--mono); font-size:12px; white-space:nowrap; padding-right:16px; color:var(--accent); }
-  .lvl td:last-child { color:var(--ink-2); }
-  .lvl-scroll { overflow-x:auto; }
-
-  footer { padding-top:20px; border-top:1px solid var(--rule); }
+  footer { padding-top:18px; border-top:1px solid var(--rule); }
   footer p { font-family:var(--mono); font-size:12px; color:var(--ink-3); }
 
   @media (prefers-reduced-motion: reduce) { * { animation:none !important; transition:none !important; } }
@@ -175,9 +154,9 @@
 <div class="wrap">
 
   <header class="stack-sm col">
-    <p class="eyebrow">Interactive prototype · screen 1 of 10</p>
+    <p class="eyebrow">Interactive prototype · v2</p>
     <h1>Tripper onboarding</h1>
-    <p class="lede">The real flow, clickable. Build a trip the way you actually would — search for where you sleep, or paste a booking email and check what comes back. Your chain builds as you go, and gaps announce themselves.</p>
+    <p class="lede">Clickable. Explicit dates, editable stays, and an optional pass at transport. Screens are stripped to a question, the fields, and a button.</p>
   </header>
 
   <section>
@@ -189,55 +168,36 @@
 
       <div class="notes">
         <div class="nt">
-          <h4>You only enter where you sleep</h4>
-          <p>Stays are booked, transit mostly is not. So setup never asks how you get between places — it notices that two consecutive stays are in different towns and creates the leg itself, unfilled. Eight form fields become a to-do list.</p>
+          <h4>Explicit dates, pre-filled</h4>
+          <p>Each stay carries its own arrival and departure. The next stay defaults to arriving the day the last one ends, so the chain still flows — you just accept it. Nothing is ever silently overridden.</p>
         </div>
         <div class="nt">
-          <h4>Extraction proposes, you confirm</h4>
-          <p>Paste a booking and nothing is saved until you look at it. Anything the parser could not find with confidence is left <strong>blank and labelled</strong> rather than guessed — a wrong confirmation code you did not notice is worse than an empty one you can see.</p>
+          <h4>Overlaps and missing nights get reported</h4>
+          <p>Explicit dates mean the chain can be wrong. So the app checks it: two stays overlapping, a night with nowhere to sleep, dates outside the trip. It tells you rather than quietly fixing it.</p>
         </div>
         <div class="nt">
-          <h4>Three minutes to a working app</h4>
-          <p>Hotel names, addresses, confirmations, documents and places all come later, inside the app. Setup stops the moment the Now screen can tell you where you are sleeping tonight.</p>
+          <h4>Transport is a separate, skippable pass</h4>
+          <p>Legs appear automatically wherever two consecutive stays are in different places. Step 3 lets you fill in the ones you know and skip the rest. Consecutive legs are allowed, so a ferry followed by a road transfer is two entries, not one vague one.</p>
         </div>
         <div class="nt">
-          <h4>Trip-local time, not device time</h4>
-          <p>You are in India until the 25th. The app reasons in <code>Asia/Bangkok</code> throughout, so &ldquo;tonight&rdquo; means tonight where the trip is, not where you are filling this in.</p>
+          <h4>Tap any stay to edit it</h4>
+          <p>You will fill this in across several sittings. Everything stays editable, and progress is kept if you close the tab.</p>
         </div>
         <div class="nt">
-          <h4>Try pasting this</h4>
-          <p>In the paste step, try: <code>Hostelworld confirmed — Sunset Hill Resort, Koh Phangan, 26 Sep to 28 Sep, ref HW-8817234</code> — then try deleting the ref and watch the field refuse to guess.</p>
+          <h4>Try the paste path</h4>
+          <p><code>Hostelworld confirmed - Sunset Hill Resort, Koh Phangan, 26 Sep to 28 Sep, ref HW-8817234</code> — then delete the ref and watch the field refuse to guess.</p>
         </div>
       </div>
     </div>
   </section>
 
-  <section>
-    <div class="stack-sm col">
-      <p class="eyebrow">The shape of it</p>
-      <h2>Onboarding collects two levels, and stops</h2>
-      <p>The failure mode is not a bad form, it is a form you never finish. Thirty records in one sitting is how setup gets abandoned, so the flow collects the minimum that makes the app work and leaves the rest to accumulate.</p>
-    </div>
-    <div class="lvl-scroll">
-      <table class="lvl">
-        <thead><tr><th>Level</th><th>What you enter</th><th>Time</th><th>What works after</th></tr></thead>
-        <tbody>
-          <tr><td>0 · setup</td><td>Trip name, country, dates</td><td>30 sec</td><td>Countdown, empty shell</td></tr>
-          <tr><td>1 · setup</td><td>Where you sleep, in order</td><td>2–3 min</td><td><strong>Now screen works</strong></td></tr>
-          <tr><td>2 · in app</td><td>Hotels, addresses, confirmations</td><td>as you go</td><td>Now becomes genuinely useful</td></tr>
-          <tr><td>3 · in app</td><td>Transit, documents, places</td><td>as you go</td><td>Full app</td></tr>
-        </tbody>
-      </table>
-    </div>
-  </section>
-
   <div class="note">
-    <h3>What the prototype fakes, and what it does not</h3>
-    <p><strong>Real:</strong> the flow, the chain logic, automatic gap detection, date arithmetic, the completion meter, and the extraction review screen including how it reports what it could not find.</p>
-    <p><strong>Faked:</strong> place search returns a short sample list instead of Google&rsquo;s, and extraction uses pattern matching rather than a model — so it is deliberately worse than the real thing. The point is to test the shape of the flow and the safety of the review step, not the accuracy.</p>
+    <h3>Real versus faked</h3>
+    <p><strong>Real:</strong> the flow, explicit dates, validation, automatic leg detection, editing, the transport pass, and the extraction review including how it reports what it could not find.</p>
+    <p><strong>Faked:</strong> place search returns a sample list instead of Google&rsquo;s, and extraction is pattern matching rather than a model — deliberately worse than the real thing. This tests the shape, not the accuracy.</p>
   </div>
 
-  <footer><p>Tripper · onboarding prototype · 21 September 2026 · nothing here is wired to a database</p></footer>
+  <footer><p>Tripper · onboarding prototype v2 · 21 September 2026 · last prototype before real code</p></footer>
 </div>
 
 <script>
@@ -245,301 +205,273 @@
   "use strict";
 
   var PLACES = [
-    { n: "Surat Thani",  s: "Surat Thani Province, Thailand" },
-    { n: "Koh Phangan",  s: "Surat Thani Province, Thailand" },
-    { n: "Koh Samui",    s: "Surat Thani Province, Thailand" },
-    { n: "Phuket",       s: "Phuket Province, Thailand" },
-    { n: "Koh Phi Phi",  s: "Krabi Province, Thailand" },
-    { n: "Krabi",        s: "Krabi Province, Thailand" },
-    { n: "Pattaya",      s: "Chonburi Province, Thailand" },
-    { n: "Bangkok",      s: "Bangkok, Thailand" },
-    { n: "Chiang Mai",   s: "Chiang Mai Province, Thailand" },
-    { n: "Hua Hin",      s: "Prachuap Khiri Khan, Thailand" }
+    { n:"Surat Thani", s:"Surat Thani Province" }, { n:"Koh Phangan", s:"Surat Thani Province" },
+    { n:"Koh Samui", s:"Surat Thani Province" },   { n:"Phuket", s:"Phuket Province" },
+    { n:"Koh Phi Phi", s:"Krabi Province" },       { n:"Krabi", s:"Krabi Province" },
+    { n:"Pattaya", s:"Chonburi Province" },        { n:"Bangkok", s:"Bangkok" },
+    { n:"Chiang Mai", s:"Chiang Mai Province" },   { n:"Hua Hin", s:"Prachuap Khiri Khan" }
   ];
+  var MODES = ["Flight","Ferry","Van","Train","Bus","Taxi"];
 
   var st = {
-    step: "welcome",
-    trip: { name: "", country: "TH", start: "", end: "" },
-    stays: [],
-    draft: null,
-    mode: "search",
-    paste: "",
-    extracted: null,
-    toast: ""
+    step:"welcome", trip:{ name:"", country:"TH", start:"", end:"" },
+    stays:[], legs:{}, draft:null, editIdx:null, mode:"search", paste:"", extracted:null, legKey:null, toast:"", uid:1
   };
 
-  try {
-    var saved = localStorage.getItem("tripper.onboarding");
-    if (saved) { var p = JSON.parse(saved); if (p && p.trip) st = Object.assign(st, p); }
-  } catch (e) { /* private mode, storage blocked — fine */ }
+  try { var sv = localStorage.getItem("tripper.ob2"); if (sv) { var p = JSON.parse(sv); if (p && p.trip) st = Object.assign(st, p); } }
+  catch (e) {}
+  function save() { try { localStorage.setItem("tripper.ob2", JSON.stringify({ step:st.step, trip:st.trip, stays:st.stays, legs:st.legs, uid:st.uid })); } catch (e) {} }
 
-  function save() {
-    try { localStorage.setItem("tripper.onboarding", JSON.stringify({ step: st.step, trip: st.trip, stays: st.stays })); }
-    catch (e) { /* ignore */ }
-  }
+  var screen = document.getElementById("screen"), devTitle = document.getElementById("devTitle"), devStep = document.getElementById("devStep");
+  var MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 
-  var screen = document.getElementById("screen");
-  var devTitle = document.getElementById("devTitle");
-  var devStep = document.getElementById("devStep");
+  function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g,function(c){return ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c];}); }
+  function addDays(iso,n){ var d=new Date(iso+"T00:00:00"); d.setDate(d.getDate()+n); return d.toISOString().slice(0,10); }
+  function fmt(iso){ if(!iso) return ""; var d=new Date(iso+"T00:00:00"); return d.getDate()+" "+MON[d.getMonth()]; }
+  function diff(a,b){ return Math.round((new Date(b+"T00:00:00")-new Date(a+"T00:00:00"))/86400000); }
+  function sorted(){ return st.stays.slice().sort(function(a,b){ return a.from < b.from ? -1 : a.from > b.from ? 1 : 0; }); }
+  function legKey(a,b){ return a.id+">"+b.id; }
 
-  function esc(s) { return String(s == null ? "" : s).replace(/[&<>"]/g, function (c) { return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]; }); }
-  function addDays(iso, n) { var d = new Date(iso + "T00:00:00"); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); }
-  function fmt(iso) {
-    if (!iso) return "";
-    var d = new Date(iso + "T00:00:00");
-    return d.getDate() + " " + ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"][d.getMonth()];
-  }
-  function nightsUsed() { return st.stays.reduce(function (a, s) { return a + s.nights; }, 0); }
-  function stayStart(i) {
-    if (!st.trip.start) return "";
-    var off = 0;
-    for (var k = 0; k < i; k++) off += st.stays[k].nights;
-    return addDays(st.trip.start, off);
-  }
-  function tripNights() {
-    if (!st.trip.start || !st.trip.end) return 0;
-    return Math.max(0, Math.round((new Date(st.trip.end) - new Date(st.trip.start)) / 86400000));
-  }
-  function gapCount() {
-    var g = 0;
-    for (var i = 0; i < st.stays.length - 1; i++) if (st.stays[i].place !== st.stays[i + 1].place) g++;
-    return g;
-  }
-  function completion() {
-    var pts = 0, total = 4;
-    if (st.trip.name) pts++;
-    if (st.trip.start && st.trip.end) pts++;
-    if (st.stays.length) pts++;
-    if (st.trip.start && st.trip.end && nightsUsed() >= tripNights() && tripNights() > 0) pts++;
-    return Math.round((pts / total) * 100);
-  }
-
-  function chainHTML() {
-    if (!st.stays.length) {
-      return '<div class="empty">Nothing yet.<br>Add where you sleep on the first night.</div>';
+  function issues() {
+    var out = [], ss = sorted();
+    if (!ss.length) return out;
+    if (st.trip.start && ss[0].from > st.trip.start) {
+      var n = diff(st.trip.start, ss[0].from);
+      out.push({ t:"warn", m:n+(n===1?" night":" nights")+" unplaced at the start" });
     }
-    var h = '<div class="chain">';
-    st.stays.forEach(function (s, i) {
-      var from = stayStart(i);
-      var label = s.nights > 1 ? fmt(from) + "–" + fmt(addDays(from, s.nights - 1)) : fmt(from);
-      h += '<div class="node"><span class="dt">' + esc(label) + '</span><span class="bd">' +
-           '<span class="nm">' + esc(s.place) + '</span>' +
-           '<span class="sub">' + (s.hotel ? esc(s.hotel) + " · " : "") + s.nights + (s.nights === 1 ? " night" : " nights") +
-           (s.conf ? ' · <span style="font-family:var(--mono);font-size:10.5px">' + esc(s.conf) + "</span>" : "") +
-           '</span></span>' +
-           '<button class="rm" data-rm="' + i + '" aria-label="Remove ' + esc(s.place) + '">×</button></div>';
-      var nx = st.stays[i + 1];
-      if (nx && nx.place !== s.place) {
-        h += '<div class="node gap"><span class="dt">' + esc(fmt(addDays(from, s.nights))) + '</span><span class="bd">' +
-             '<span class="nm">→ ' + esc(nx.place) + '</span>' +
-             '<span class="sub">transport not set — add it later</span></span><span></span></div>';
-      }
-    });
-    return h + "</div>";
-  }
-
-  function extract(text) {
-    var out = { hotel: null, place: null, dates: null, conf: null, nights: null };
-    var t = text.trim();
-    if (!t) return out;
-
-    var code = t.match(/\b([A-Z]{2,4}[-\s]?\d{5,10})\b/);
-    if (code) out.conf = code[1].replace(/\s/g, "-");
-
-    var MON = "Jan|Feb|Mar|Apr|May|Jun|Jul|Aug|Sep|Oct|Nov|Dec";
-    var range = t.match(new RegExp("(\\d{1,2})\\s*(" + MON + ")[a-z]*\\s*(?:to|-|–|until)\\s*(\\d{1,2})\\s*(" + MON + ")?", "i"));
-    if (range) {
-      var m1 = range[2], m2 = range[4] || range[2];
-      out.dates = range[1] + " " + m1 + " – " + range[3] + " " + m2;
-      var d1 = parseInt(range[1], 10), d2 = parseInt(range[3], 10);
-      if (m1.toLowerCase() === m2.toLowerCase() && d2 > d1) out.nights = d2 - d1;
+    for (var i=0;i<ss.length-1;i++) {
+      var a=ss[i], b=ss[i+1];
+      if (b.from < a.to) out.push({ t:"warn", m:esc(a.place)+" and "+esc(b.place)+" overlap" });
+      else if (b.from > a.to) { var g=diff(a.to,b.from); out.push({ t:"warn", m:g+(g===1?" night":" nights")+" with nowhere to sleep after "+esc(a.place) }); }
     }
-
-    for (var i = 0; i < PLACES.length; i++) {
-      if (t.toLowerCase().indexOf(PLACES[i].n.toLowerCase()) !== -1) { out.place = PLACES[i].n; break; }
+    var last = ss[ss.length-1];
+    if (st.trip.end && last.to < st.trip.end) {
+      var k = diff(last.to, st.trip.end);
+      out.push({ t:"warn", m:k+(k===1?" night":" nights")+" unplaced at the end" });
     }
-
-    var nameMatch = t.match(/(?:—|-|:)\s*([A-Z][A-Za-z'&.]+(?:\s+[A-Z][A-Za-z'&.]+){1,4})/);
-    if (nameMatch) out.hotel = nameMatch[1].replace(/,+$/, "").trim();
-
+    if (st.trip.end && last.to > st.trip.end) out.push({ t:"warn", m:"Last stay runs past your return date" });
     return out;
   }
 
-  function xfield(key, label, value, note) {
-    if (value) {
-      return '<div class="xf found"><span class="k">' + esc(label) + '</span><span class="v">' + esc(value) + '</span>' +
-             (note ? '<span class="src">' + esc(note) + "</span>" : "") + "</div>";
+  function legList() {
+    var ss = sorted(), out = [];
+    for (var i=0;i<ss.length-1;i++) if (ss[i].place !== ss[i+1].place)
+      out.push({ key:legKey(ss[i],ss[i+1]), from:ss[i].place, to:ss[i+1].place, date:ss[i].to });
+    return out;
+  }
+  function legsUnset(){ return legList().filter(function(l){ return !st.legs[l.key] || !st.legs[l.key].mode; }).length; }
+
+  function chainHTML() {
+    var ss = sorted();
+    if (!ss.length) return '<div class="empty">Add your first stay.</div>';
+    var h = '<div class="chain">';
+    ss.forEach(function (s,i) {
+      var n = Math.max(1, diff(s.from, s.to));
+      var lab = n>1 ? fmt(s.from)+"–"+fmt(s.to) : fmt(s.from);
+      h += '<div class="node tap" data-edit="'+s.id+'"><span class="dt">'+esc(lab)+'</span><span class="bd">'+
+           '<span class="nm">'+esc(s.place)+'</span><span class="sub">'+
+           (s.hotel?esc(s.hotel)+" · ":"")+n+(n===1?" night":" nights")+
+           (s.conf?" · "+esc(s.conf):"")+'</span></span></div>';
+      var nx = ss[i+1];
+      if (nx && nx.place !== s.place) {
+        var k = legKey(s,nx), L = st.legs[k];
+        h += '<div class="node gap tap'+(L&&L.mode?" set":"")+'" data-leg="'+esc(k)+'"><span class="dt">'+esc(fmt(s.to))+'</span><span class="bd">'+
+             '<span class="nm">→ '+esc(nx.place)+'</span><span class="sub">'+
+             (L&&L.mode ? esc(L.mode)+(L.booked?" · booked":" · not booked") : "tap to add transport")+
+             '</span></span></div>';
+      }
+    });
+    return h+"</div>";
+  }
+
+  function extract(text) {
+    var o = { hotel:null, place:null, from:null, to:null, conf:null, dates:null }, t=(text||"").trim();
+    if (!t) return o;
+    var c = t.match(/\b([A-Z]{2,4}[-\s]?\d{5,10})\b/); if (c) o.conf = c[1].replace(/\s/g,"-");
+    var M = MON.join("|");
+    var r = t.match(new RegExp("(\\d{1,2})\\s*("+M+")[a-z]*\\s*(?:to|-|–|until)\\s*(\\d{1,2})\\s*("+M+")?","i"));
+    if (r) {
+      var y = (st.trip.start||"2026-01-01").slice(0,4);
+      var m1 = MON.findIndex(function(m){ return m.toLowerCase()===r[2].toLowerCase(); });
+      var m2 = r[4] ? MON.findIndex(function(m){ return m.toLowerCase()===r[4].toLowerCase(); }) : m1;
+      if (m1 >= 0) {
+        o.from = y+"-"+String(m1+1).padStart(2,"0")+"-"+String(parseInt(r[1],10)).padStart(2,"0");
+        o.to   = y+"-"+String(m2+1).padStart(2,"0")+"-"+String(parseInt(r[3],10)).padStart(2,"0");
+        o.dates = fmt(o.from)+" – "+fmt(o.to);
+      }
     }
-    return '<div class="xf missing"><span class="k">' + esc(label) + '</span>' +
-           '<span class="v">not found — you&rsquo;ll add this</span></div>';
+    for (var i=0;i<PLACES.length;i++) if (t.toLowerCase().indexOf(PLACES[i].n.toLowerCase())!==-1) { o.place=PLACES[i].n; break; }
+    var nm = t.match(/(?:—|-|:)\s*([A-Z][A-Za-z'&.]+(?:\s+[A-Z][A-Za-z'&.]+){1,4})/);
+    if (nm) o.hotel = nm[1].replace(/,+$/,"").trim();
+    return o;
+  }
+
+  function xf(label,val,note) {
+    return val
+      ? '<div class="xf found"><span class="k">'+esc(label)+'</span><span class="v">'+esc(val)+'</span></div>'
+      : '<div class="xf missing"><span class="k">'+esc(label)+'</span><span class="v">not found — you&rsquo;ll add this</span></div>';
+  }
+
+  function nextFrom() {
+    var ss = sorted();
+    return ss.length ? ss[ss.length-1].to : (st.trip.start || "");
   }
 
   function render() {
     var s = st.step, h = "";
-    devTitle.textContent = s === "done" ? "TRIPPER" : "NEW TRIP";
-    devStep.textContent = ({ welcome: "START", basics: "STEP 1 / 2", chain: "STEP 2 / 2",
-                             add: "ADD STAY", paste: "PASTE", review: "CHECK", done: "READY" })[s] || "SETUP";
+    devTitle.textContent = s==="done" ? "TRIPPER" : "NEW TRIP";
+    devStep.textContent = ({welcome:"START",basics:"1 / 3",chain:"2 / 3",stay:"STAY",paste:"PASTE",review:"CHECK",legs:"3 / 3",leg:"TRANSPORT",done:"READY"})[s]||"SETUP";
 
-    if (s === "welcome") {
-      h = '<div class="pane"><div class="pane-head">' +
-          '<span class="kicker">Tripper</span><h3>Let&rsquo;s set up your trip</h3>' +
-          '<p>Two short steps. You&rsquo;ll enter your dates, then where you sleep each night. Everything else — hotels, documents, places — gets added inside the app afterwards.</p></div>' +
-          '<div class="empty" style="text-align:left">About three minutes.<br>You can stop and come back; nothing is lost.</div>' +
+    if (s==="welcome") {
+      h = '<div class="pane"><p class="ask">Set up your trip</p><p class="hint">Three steps. About three minutes.</p>'+
           '<div class="btnrow stack"><button class="fill" data-go="basics">Start</button></div></div>';
     }
 
-    else if (s === "basics") {
-      h = '<div class="pane">' +
-          '<div class="steps"><i class="on"></i><i></i></div>' +
-          '<div class="pane-head"><span class="kicker">Step 1</span><h3>The basics</h3>' +
-          '<p>The country sets your currency, your ride app, and the second script for addresses.</p></div>' +
-          '<div class="fld"><label class="fl" for="tname">Trip name</label>' +
-          '<input type="text" id="tname" value="' + esc(st.trip.name) + '" placeholder="Thailand with the boys"></div>' +
-          '<div class="fld"><label class="fl" for="tcountry">Country</label><select id="tcountry">' +
-          ["TH|Thailand","VN|Vietnam","ID|Indonesia","JP|Japan","LK|Sri Lanka","AE|UAE"].map(function (o) {
-            var p = o.split("|");
-            return '<option value="' + p[0] + '"' + (st.trip.country === p[0] ? " selected" : "") + ">" + p[1] + "</option>";
-          }).join("") + "</select></div>" +
-          '<div class="two"><div class="fld"><label class="fl" for="tstart">Arrive</label>' +
-          '<input type="date" id="tstart" value="' + esc(st.trip.start) + '"></div>' +
-          '<div class="fld"><label class="fl" for="tend">Leave</label>' +
-          '<input type="date" id="tend" value="' + esc(st.trip.end) + '"></div></div>' +
-          '<div class="btnrow"><button class="ghost" data-go="welcome">Back</button>' +
-          '<button class="fill" id="saveBasics" style="flex:1">Continue</button></div></div>';
+    else if (s==="basics") {
+      h = '<div class="pane"><div class="steps"><i class="on"></i><i></i><i></i></div>'+
+          '<p class="ask">Where and when?</p>'+
+          '<div class="fld"><label class="fl" for="tname">Trip name</label><input type="text" id="tname" value="'+esc(st.trip.name)+'" placeholder="Thailand"></div>'+
+          '<div class="fld"><label class="fl" for="tcountry">Country</label><select id="tcountry">'+
+          ["TH|Thailand","VN|Vietnam","ID|Indonesia","JP|Japan","LK|Sri Lanka","AE|UAE"].map(function(o){var p=o.split("|");
+            return '<option value="'+p[0]+'"'+(st.trip.country===p[0]?" selected":"")+">"+p[1]+"</option>";}).join("")+"</select></div>"+
+          '<div class="two"><div class="fld"><label class="fl" for="tstart">Arrive</label><input type="date" id="tstart" value="'+esc(st.trip.start)+'"></div>'+
+          '<div class="fld"><label class="fl" for="tend">Leave</label><input type="date" id="tend" value="'+esc(st.trip.end)+'"></div></div>'+
+          '<div class="btnrow"><button class="ghost" data-go="welcome">Back</button><button class="fill" id="saveBasics">Continue</button></div></div>';
     }
 
-    else if (s === "chain") {
-      var used = nightsUsed(), total = tripNights(), left = total - used;
-      h = '<div class="pane">' +
-          '<div class="steps"><i class="done"></i><i class="on"></i></div>' +
-          '<div class="pane-head"><span class="kicker">Step 2</span><h3>Where do you sleep?</h3>' +
-          '<p>In order, first night to last. Just the place is enough — the hotel can come later.</p></div>' +
-          '<div class="bar"><span class="track"><span class="fillbar" style="width:' + completion() + '%"></span></span>' +
-          '<span class="pct">' + completion() + "%</span></div>";
-
-      if (total > 0) {
-        h += left > 0
-          ? '<span class="flag warn">' + left + (left === 1 ? " night" : " nights") + " still unplaced</span>"
-          : (left === 0 ? '<span class="flag ok">✓ all ' + total + " nights placed</span>"
-                        : '<span class="flag warn">' + Math.abs(left) + " nights more than your dates</span>");
-      }
-      if (gapCount() > 0) h += '<span class="flag warn">' + gapCount() + (gapCount() === 1 ? " leg" : " legs") + " without transport</span>";
-
+    else if (s==="chain") {
+      var iss = issues();
+      h = '<div class="pane"><div class="steps"><i class="done"></i><i class="on"></i><i></i></div>'+
+          '<p class="ask">Where do you sleep?</p>';
+      h += iss.length
+        ? '<div class="flags">'+iss.slice(0,3).map(function(i){ return '<span class="flag warn">'+i.m+"</span>"; }).join("")+"</div>"
+        : (st.stays.length ? '<span class="flag ok">✓ every night placed</span>' : '<p class="hint">In order, first night to last.</p>');
       h += chainHTML();
-      h += '<div class="btnrow stack"><button class="fill" data-go="add">+ Add a stay</button>' +
-           '<button class="ghost" data-go="done"' + (st.stays.length ? "" : " disabled") + ">Finish setup</button></div></div>";
+      h += '<div class="btnrow stack"><button class="fill" data-go="stay">+ Add a stay</button>'+
+           '<button class="ghost" data-go="legs"'+(st.stays.length?"":" disabled")+">Continue</button></div></div>";
     }
 
-    else if (s === "add") {
-      var d = st.draft || { place: "", nights: 1, hotel: "", conf: "", q: "" };
-      h = '<div class="pane"><div class="pane-head"><span class="kicker">Add a stay</span>' +
-          "<h3>" + (st.stays.length ? "Night " + (nightsUsed() + 1) : "Your first night") + "</h3></div>" +
-          '<div class="seg-toggle"><button class="' + (st.mode === "search" ? "on" : "") + '" data-mode="search">Search</button>' +
-          '<button class="' + (st.mode === "paste" ? "on" : "") + '" data-mode="paste">Paste a booking</button></div>';
+    else if (s==="stay") {
+      var d = st.draft || { place:"", from:nextFrom(), to:"", hotel:"", conf:"", q:"" };
+      var editing = st.editIdx !== null;
+      h = '<div class="pane"><p class="ask">'+(editing?"Edit stay":"Add a stay")+"</p>";
+      if (!editing) h += '<div class="seg-toggle"><button class="'+(st.mode==="search"?"on":"")+'" data-mode="search">Search</button>'+
+                         '<button class="'+(st.mode==="paste"?"on":"")+'" data-mode="paste">Paste booking</button></div>';
 
-      if (st.mode === "search") {
-        h += '<div class="fld"><label class="fl" for="q">Where</label>' +
-             '<input type="text" id="q" value="' + esc(d.q) + '" placeholder="Search a town, island or hotel" autocomplete="off"></div>';
-        var q = (d.q || "").toLowerCase();
-        var hits = q ? PLACES.filter(function (p) { return p.n.toLowerCase().indexOf(q) !== -1; }).slice(0, 4) : [];
-        if (hits.length) {
-          h += '<div class="sugg">' + hits.map(function (p) {
-            return '<button data-pick="' + esc(p.n) + '">' + esc(p.n) + '<span class="sub">' + esc(p.s) + "</span></button>";
-          }).join("") + "</div>";
-        }
+      if (editing || st.mode==="search") {
+        h += '<div class="fld"><label class="fl" for="q">Where</label><input type="text" id="q" value="'+esc(d.q||d.place)+'" placeholder="Town, island or hotel" autocomplete="off"></div>';
+        var q=(d.q||"").toLowerCase();
+        var hits = (q && q!==d.place.toLowerCase()) ? PLACES.filter(function(p){return p.n.toLowerCase().indexOf(q)!==-1;}).slice(0,4) : [];
+        if (hits.length) h += '<div class="sugg">'+hits.map(function(p){
+          return '<button data-pick="'+esc(p.n)+'">'+esc(p.n)+'<span class="sub">'+esc(p.s)+"</span></button>";}).join("")+"</div>";
         if (d.place) {
-          h += '<div class="xf found"><span class="k">Selected</span><span class="v">' + esc(d.place) + "</span></div>" +
-               '<div class="two"><div class="fld"><label class="fl" for="nn">Nights</label>' +
-               '<input type="number" id="nn" min="1" max="30" value="' + d.nights + '"></div>' +
-               '<div class="fld"><label class="fl" for="hh">Hotel <span style="text-transform:none;letter-spacing:0">(optional)</span></label>' +
-               '<input type="text" id="hh" value="' + esc(d.hotel) + '" placeholder="add later"></div></div>';
+          h += '<div class="two"><div class="fld"><label class="fl" for="df">Arrive</label><input type="date" id="df" value="'+esc(d.from)+'"></div>'+
+               '<div class="fld"><label class="fl" for="dt">Leave</label><input type="date" id="dt" value="'+esc(d.to)+'"></div></div>'+
+               '<div class="fld"><label class="fl" for="hh">Hotel <span style="text-transform:none;letter-spacing:0">— optional</span></label>'+
+               '<input type="text" id="hh" value="'+esc(d.hotel)+'" placeholder="add later"></div>';
         }
       } else {
-        h += '<div class="fld"><label class="fl" for="pp">Booking email or PDF text</label>' +
-             '<textarea id="pp" placeholder="Paste the confirmation email here…">' + esc(st.paste) + "</textarea></div>" +
-             '<p style="font-size:11.5px;color:var(--ink-3);line-height:1.45">Nothing is saved until you check what comes back.</p>' +
+        h += '<div class="fld"><label class="fl" for="pp">Booking email</label><textarea id="pp" placeholder="Paste it here…">'+esc(st.paste)+"</textarea></div>"+
              '<button class="fill" id="doExtract">Read it</button>';
       }
 
-      h += '<div class="btnrow"><button class="ghost" data-go="chain">Cancel</button>' +
-           (st.mode === "search"
-             ? '<button class="fill" id="addStay" style="flex:1"' + (d.place ? "" : " disabled") + ">Add stay</button>"
-             : "") + "</div></div>";
+      h += '<div class="btnrow">'+
+           (editing ? '<button class="ghost" id="delStay">Delete</button>' : '<button class="ghost" data-go="chain">Cancel</button>')+
+           ((editing || st.mode==="search") ? '<button class="fill" id="addStay"'+(d.place&&d.from&&d.to?"":" disabled")+">"+(editing?"Save":"Add")+"</button>" : "")+
+           "</div></div>";
     }
 
-    else if (s === "review") {
-      var x = st.extracted || {};
-      h = '<div class="pane"><div class="pane-head"><span class="kicker">Check before saving</span>' +
-          '<h3>Here&rsquo;s what I found</h3><p>Anything it could not read with confidence is left blank rather than guessed. Fix or fill anything below.</p></div>' +
-          '<div class="xlist">' +
-          xfield("hotel", "Stay", x.hotel, "from the pasted text") +
-          xfield("place", "Place", x.place, "matched a known destination") +
-          xfield("dates", "Dates", x.dates, x.nights ? x.nights + " nights" : null) +
-          xfield("conf", "Confirmation", x.conf, "pattern matched") +
-          "</div>";
-      if (!x.place) h += '<span class="flag warn">Needs a place before it can be saved</span>';
-      h += '<div class="btnrow"><button class="ghost" data-go="add">Back</button>' +
-           '<button class="fill" id="acceptX" style="flex:1"' + (x.place ? "" : " disabled") + ">Looks right, save</button></div></div>";
+    else if (s==="review") {
+      var x = st.extracted||{};
+      h = '<div class="pane"><p class="ask">Check before saving</p>'+
+          '<p class="hint">Anything it could not read is left blank, not guessed.</p>'+
+          '<div class="xlist">'+xf("Stay",x.hotel)+xf("Place",x.place)+xf("Dates",x.dates)+xf("Confirmation",x.conf)+"</div>"+
+          (x.place&&x.from ? "" : '<span class="flag warn">Needs a place and dates to save</span>')+
+          '<div class="btnrow"><button class="ghost" data-go="stay">Back</button>'+
+          '<button class="fill" id="acceptX"'+(x.place&&x.from?"":" disabled")+">Save</button></div></div>";
     }
 
-    else if (s === "done") {
-      var payload = {
-        trip: { name: st.trip.name || "Untitled trip", country: st.trip.country,
-                start: st.trip.start, end: st.trip.end, timezone: "Asia/Bangkok" },
-        segments: []
-      };
-      st.stays.forEach(function (sy, i) {
-        var from = stayStart(i);
-        payload.segments.push({ kind: "stay", place: sy.place, hotel: sy.hotel || null,
-                                confirmation: sy.conf || null, from: from, to: addDays(from, sy.nights), nights: sy.nights });
-        var nx = st.stays[i + 1];
-        if (nx && nx.place !== sy.place) {
-          payload.segments.push({ kind: "transit", from: sy.place, to: nx.place,
-                                  date: addDays(from, sy.nights), mode: null, isBooked: false });
+    else if (s==="legs") {
+      var ls = legList();
+      h = '<div class="pane"><div class="steps"><i class="done"></i><i class="done"></i><i class="on"></i></div>'+
+          '<p class="ask">Getting between places</p>';
+      h += ls.length
+        ? '<p class="hint">Fill in what you know. Skip the rest — the app will keep asking.</p>'
+        : '<p class="hint">No city changes to sort out.</p>';
+      h += chainHTML();
+      h += '<div class="btnrow stack"><button class="fill" data-go="done">'+(legsUnset()?"Skip the rest":"Finish")+"</button>"+
+           '<button class="ghost" data-go="chain">Back to stays</button></div></div>';
+    }
+
+    else if (s==="leg") {
+      var L = st.legs[st.legKey] || { mode:"", booked:false }, parts = (st.legKey||"").split(">");
+      var ss2 = sorted(), a = ss2.filter(function(x){return x.id==parts[0];})[0], b = ss2.filter(function(x){return x.id==parts[1];})[0];
+      h = '<div class="pane"><p class="ask">'+esc(a?a.place:"")+" → "+esc(b?b.place:"")+"</p>"+
+          '<p class="hint">Add another leg if it takes more than one hop.</p>'+
+          '<div class="fld"><label class="fl">How</label><div class="modes">'+
+          MODES.map(function(m){ return '<button class="'+(L.mode===m?"on":"")+'" data-legmode="'+m+'">'+m+"</button>"; }).join("")+"</div></div>"+
+          '<div class="fld"><label class="fl">Booked?</label><div class="seg-toggle">'+
+          '<button class="'+(L.booked?"":"on")+'" data-booked="0">Not yet</button>'+
+          '<button class="'+(L.booked?"on":"")+'" data-booked="1">Booked</button></div></div>'+
+          '<div class="btnrow"><button class="ghost" data-go="legs">Back</button>'+
+          '<button class="fill" data-go="legs">Done</button></div></div>';
+    }
+
+    else if (s==="done") {
+      var ss3 = sorted(), payload = { trip:{ name:st.trip.name||"Untitled", country:st.trip.country, start:st.trip.start, end:st.trip.end, timezone:"Asia/Bangkok" }, segments:[] };
+      ss3.forEach(function (sy,i) {
+        payload.segments.push({ kind:"stay", place:sy.place, hotel:sy.hotel||null, confirmation:sy.conf||null, from:sy.from, to:sy.to });
+        var nx = ss3[i+1];
+        if (nx && nx.place!==sy.place) {
+          var L2 = st.legs[legKey(sy,nx)]||{};
+          payload.segments.push({ kind:"transit", from:sy.place, to:nx.place, date:sy.to, mode:L2.mode||null, isBooked:!!L2.booked });
         }
       });
-
-      h = '<div class="pane"><div class="pane-head"><span class="kicker">Setup complete</span>' +
-          "<h3>" + esc(st.trip.name || "Your trip") + " is ready</h3>" +
-          "<p>" + st.stays.length + " stays · " + gapCount() + " legs to sort · " + nightsUsed() + " nights</p></div>" +
-          '<span class="flag ok">✓ Now screen will work</span>' +
-          (gapCount() ? '<span class="flag warn">' + gapCount() + " legs still need transport</span>" : "") +
-          '<div class="done-wrap"><p style="font-size:12.5px;color:var(--ink-2);line-height:1.45">This is the data the real app would store. Copy it if you want to keep what you entered.</p>' +
-          '<div class="json" id="json">' + esc(JSON.stringify(payload, null, 2)) + "</div>" +
-          '<button class="ghost tiny" id="copyJson">Copy data</button>' +
-          (st.toast ? '<span class="toast">' + esc(st.toast) + "</span>" : "") + "</div>" +
-          '<div class="btnrow"><button class="ghost" data-go="chain">Keep editing</button>' +
-          '<button class="fill" id="reset" style="flex:1">Start over</button></div></div>';
+      h = '<div class="pane"><p class="ask">'+esc(st.trip.name||"Your trip")+" is ready</p>"+
+          '<p class="hint">'+ss3.length+" stays · "+legList().length+" legs · "+(st.trip.start&&st.trip.end?diff(st.trip.start,st.trip.end):0)+" nights</p>"+
+          '<div class="flags"><span class="flag ok">✓ Now screen will work</span>'+
+          (legsUnset()?'<span class="flag warn">'+legsUnset()+" legs without transport</span>":"")+"</div>"+
+          '<div class="json" id="json">'+esc(JSON.stringify(payload,null,2))+"</div>"+
+          '<button class="ghost tiny" id="copyJson">Copy data</button>'+(st.toast?'<span class="toast">'+esc(st.toast)+"</span>":"")+
+          '<div class="btnrow"><button class="ghost" data-go="chain">Keep editing</button><button class="fill" id="reset">Start over</button></div></div>';
     }
 
-    screen.innerHTML = h;
-    wire();
-    save();
+    screen.innerHTML = h; wire(); save();
   }
 
   function wire() {
     screen.querySelectorAll("[data-go]").forEach(function (b) {
       b.addEventListener("click", function () {
         var t = b.getAttribute("data-go");
-        if (t === "add") { st.draft = { place: "", nights: 1, hotel: "", conf: "", q: "" }; st.paste = ""; st.extracted = null; }
+        if (t==="stay") { st.draft = { place:"", from:nextFrom(), to:"", hotel:"", conf:"", q:"" }; st.editIdx=null; st.paste=""; st.extracted=null; st.mode="search"; }
         st.step = t; render();
       });
     });
+    screen.querySelectorAll("[data-mode]").forEach(function(b){ b.addEventListener("click",function(){ st.mode=b.getAttribute("data-mode"); render(); }); });
 
-    screen.querySelectorAll("[data-mode]").forEach(function (b) {
-      b.addEventListener("click", function () { st.mode = b.getAttribute("data-mode"); render(); });
-    });
-
-    screen.querySelectorAll("[data-rm]").forEach(function (b) {
-      b.addEventListener("click", function () { st.stays.splice(parseInt(b.getAttribute("data-rm"), 10), 1); render(); });
-    });
-
-    screen.querySelectorAll("[data-pick]").forEach(function (b) {
+    screen.querySelectorAll("[data-edit]").forEach(function (b) {
       b.addEventListener("click", function () {
-        st.draft.place = b.getAttribute("data-pick");
-        st.draft.q = st.draft.place;
-        render();
-        var n = document.getElementById("nn"); if (n) n.focus();
+        var id = b.getAttribute("data-edit");
+        var s = st.stays.filter(function(x){ return String(x.id)===String(id); })[0];
+        if (!s) return;
+        st.editIdx = s.id; st.draft = { place:s.place, from:s.from, to:s.to, hotel:s.hotel, conf:s.conf, q:s.place };
+        st.step = "stay"; render();
+      });
+    });
+
+    screen.querySelectorAll("[data-leg]").forEach(function (b) {
+      b.addEventListener("click", function(){ st.legKey = b.getAttribute("data-leg"); st.step="leg"; render(); });
+    });
+    screen.querySelectorAll("[data-legmode]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var L = st.legs[st.legKey] || { mode:"", booked:false };
+        L.mode = b.getAttribute("data-legmode"); st.legs[st.legKey] = L; render();
+      });
+    });
+    screen.querySelectorAll("[data-booked]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        var L = st.legs[st.legKey] || { mode:"", booked:false };
+        L.booked = b.getAttribute("data-booked")==="1"; st.legs[st.legKey] = L; render();
       });
     });
 
@@ -553,52 +485,69 @@
     });
 
     var q = document.getElementById("q");
-    if (q) {
-      q.addEventListener("input", function () {
-        st.draft.q = q.value;
-        if (st.draft.place && q.value !== st.draft.place) st.draft.place = "";
-        var pos = q.selectionStart; render();
-        var nq = document.getElementById("q");
-        if (nq) { nq.focus(); try { nq.setSelectionRange(pos, pos); } catch (e) {} }
+    if (q) q.addEventListener("input", function () {
+      st.draft.q = q.value;
+      if (st.draft.place && q.value !== st.draft.place) st.draft.place = "";
+      var pos = q.selectionStart; render();
+      var nq = document.getElementById("q"); if (nq) { nq.focus(); try { nq.setSelectionRange(pos,pos); } catch(e){} }
+    });
+    ["df","dt","hh"].forEach(function (id) {
+      var el = document.getElementById(id);
+      if (el) el.addEventListener("change", function () {
+        st.draft[id==="df"?"from":id==="dt"?"to":"hotel"] = el.value; render();
       });
-    }
+    });
+
+    screen.querySelectorAll("[data-pick]").forEach(function (b) {
+      b.addEventListener("click", function () {
+        st.draft.place = b.getAttribute("data-pick"); st.draft.q = st.draft.place;
+        if (!st.draft.from) st.draft.from = nextFrom();
+        if (!st.draft.to && st.draft.from) st.draft.to = addDays(st.draft.from, 1);
+        render();
+      });
+    });
 
     var add = document.getElementById("addStay");
     if (add) add.addEventListener("click", function () {
-      var nn = document.getElementById("nn"), hh = document.getElementById("hh");
-      st.stays.push({ place: st.draft.place, nights: Math.max(1, parseInt(nn ? nn.value : 1, 10) || 1),
-                      hotel: hh ? hh.value.trim() : "", conf: "" });
-      st.draft = null; st.step = "chain"; render();
+      var d = st.draft;
+      var df = document.getElementById("df"), dt = document.getElementById("dt"), hh = document.getElementById("hh");
+      var rec = { place:d.place, from:df?df.value:d.from, to:dt?dt.value:d.to, hotel:hh?hh.value.trim():d.hotel, conf:d.conf||"" };
+      if (st.editIdx !== null) {
+        st.stays = st.stays.map(function(x){ return String(x.id)===String(st.editIdx) ? Object.assign(x, rec) : x; });
+      } else { rec.id = st.uid++; st.stays.push(rec); }
+      st.draft=null; st.editIdx=null; st.step="chain"; render();
+    });
+
+    var del = document.getElementById("delStay");
+    if (del) del.addEventListener("click", function () {
+      st.stays = st.stays.filter(function(x){ return String(x.id)!==String(st.editIdx); });
+      st.draft=null; st.editIdx=null; st.step="chain"; render();
     });
 
     var dx = document.getElementById("doExtract");
     if (dx) dx.addEventListener("click", function () {
-      st.paste = document.getElementById("pp").value;
-      st.extracted = extract(st.paste);
-      st.step = "review"; render();
+      st.paste = document.getElementById("pp").value; st.extracted = extract(st.paste); st.step="review"; render();
     });
 
     var ax = document.getElementById("acceptX");
     if (ax) ax.addEventListener("click", function () {
       var x = st.extracted;
-      st.stays.push({ place: x.place, nights: x.nights || 1, hotel: x.hotel || "", conf: x.conf || "" });
-      st.extracted = null; st.paste = ""; st.mode = "search"; st.step = "chain"; render();
+      st.stays.push({ id:st.uid++, place:x.place, from:x.from, to:x.to||addDays(x.from,1), hotel:x.hotel||"", conf:x.conf||"" });
+      st.extracted=null; st.paste=""; st.mode="search"; st.step="chain"; render();
     });
 
     var cj = document.getElementById("copyJson");
     if (cj) cj.addEventListener("click", function () {
       var txt = document.getElementById("json").textContent;
-      if (navigator.clipboard) {
-        navigator.clipboard.writeText(txt).then(function () { st.toast = "Copied."; render(); },
-                                                function () { st.toast = "Select the text above to copy."; render(); });
-      } else { st.toast = "Select the text above to copy."; render(); }
+      if (navigator.clipboard) navigator.clipboard.writeText(txt).then(
+        function(){ st.toast="Copied."; render(); }, function(){ st.toast="Select the text to copy."; render(); });
+      else { st.toast="Select the text to copy."; render(); }
     });
 
     var rs = document.getElementById("reset");
     if (rs) rs.addEventListener("click", function () {
-      st.trip = { name: "", country: "TH", start: "", end: "" };
-      st.stays = []; st.draft = null; st.paste = ""; st.extracted = null; st.toast = ""; st.step = "welcome";
-      render();
+      st.trip={ name:"", country:"TH", start:"", end:"" }; st.stays=[]; st.legs={}; st.draft=null;
+      st.editIdx=null; st.paste=""; st.extracted=null; st.toast=""; st.uid=1; st.step="welcome"; render();
     });
   }
 

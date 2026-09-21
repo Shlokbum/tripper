@@ -18,7 +18,19 @@ code that looks confident is worse than an empty field the user can see.
 
 Every extracted field shows its source and stays editable.
 
-## The design insight: don't ask about transit
+## Transit: covered, as a separate skippable pass
+
+Transit remains a first-class entity and legs are still created automatically.
+What changed after the owner pushed back: **step 3 of onboarding is an optional
+transport pass**, pre-populated with the detected legs, where the user fills in
+what they know and skips the rest.
+
+A second correction from the same conversation: a single transit segment could
+not represent a real journey. Koh Phangan to Phuket is a ferry *and* a road
+transfer — two modes, two bookings, one journey. The fix needs no schema change:
+**the chain allows consecutive transit segments.** Stay → ferry → road → Stay.
+
+## The design insight: don't ask about transit up front
 
 Stays are booked; transit mostly is not. Asking "how do you get from A to B"
 eight times produces a wall of blanks. Instead the user enters **only where they
@@ -28,9 +40,26 @@ consecutive stays are in different places.
 Onboarding drops from ~14 entries to ~6, and unbooked legs become a tracked
 to-do list rather than a form the user cannot complete.
 
-## Open issue found while testing the prototype
+## Resolved: explicit dates
 
-**Do stay dates derive from the chain, or does each stay carry its own dates?**
+**Each stay carries its own arrival and departure.** Chosen by the owner over
+deriving them from chain position.
+
+Position-derived dates were simpler and could never produce an inconsistent
+chain, but they silently overrode dates the user had just confirmed in the
+extraction review — which contradicts the extraction-safety rule above. The rule
+that the app never silently overrides the user holds everywhere, not just in one
+screen.
+
+The tedium is removed by defaulting: each new stay pre-fills its arrival with the
+previous stay's departure, so the chain still flows and the user usually just
+accepts it.
+
+Because explicit dates permit inconsistency, the app validates and **reports**
+rather than fixes: overlapping stays, nights with nowhere to sleep, and dates
+outside the trip all surface as warnings on the chain screen.
+
+### Superseded reasoning
 
 The prototype derives them: trip start + cumulative nights. That guarantees no
 gaps or overlaps and means the user never types a date twice. But it also
