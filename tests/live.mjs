@@ -1,0 +1,218 @@
+#!/usr/bin/env node
+/**
+ * Live checks against real infrastructure. Not part of the unit suite — these
+ * hit Supabase, Google and the deployed app, so they need network and keys.
+ *
+ *   npm run test:live
+ */
+import { readFileSync } from "node:fs";
+
+const env = {};
+try {
+  for (const line of readFileSync(new URL("../.env.local", import.meta.url), "utf8").split("\n")) {
+    const s = line.trim();
+    if (!s || s.startsWith("#") || !s.includes("=")) continue;
+    const [k, ...v] = s.split("=");
+    env[k.trim()] = v.join("=").trim();
+  }
+} catch { /* fall back to process env */ }
+
+const SUPA_URL = env.NEXT_PUBLIC_SUPABASE_URL || process.env.NEXT_PUBLIC_SUPABASE_URL;
+const SUPA_KEY = env.NEXT_PUBLIC_SUPABASE_ANON_KEY || process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+const LOCAL = "http://localhost:3000";
+const PROD = process.env.PROD_URL || "https://tripper-sandy.vercel.app";
+
+let pass = 0, fail = 0, skip = 0;
+const results = [];
+
+async function check(group, name, fn) {
+  try {
+    const note = await fn();
+    pass++; results.push(["PASS", group, name, note ?? ""]);
+  } catch (e) {
+    if (e && e.skip) { skip++; results.push(["SKIP", group, name, e.message]); return; }
+    fail++; results.push(["FAIL", group, name, e instanceof Error ? e.message : String(e)]);
+  }
+}
+const skipIf = (cond, msg) => { if (cond) { const e = new Error(msg); e.skip = true; throw e; } };
+const assert = (cond, msg) => { if (!cond) throw new Error(msg); };
+
+const sbHeaders = { apikey: SUPA_KEY, Authorization: `Bearer ${SUPA_KEY}` };
+
+// ---------- Supabase ----------
+const COLUMNS = {
+  trips: ["id","user_id","name","country_code","start_date","end_date","timezone","created_at"],
+  segments: ["id","trip_id","kind","sort_order","place_name","hotel_name","hotel_place_id",
+             "lat","lng","address_latin","address_local","confirmation_code","notes",
+             "arrive_date","depart_date","from_place","to_place","travel_date","mode","is_booked",
+             "leg_key","hop_order","carrier","reference","from_point","to_point",
+             "depart_time","arrive_time"],
+};
+
+for (const [table, cols] of Object.entries(COLUMNS)) {
+  await check("supabase", `table "${table}" exists`, async () => {
+    skipIf(!SUPA_URL, "no Supabase config");
+    const r = await fetch(`${SUPA_URL}/rest/v1/${table}?select=id&limit=1`, { headers: sbHeaders });
+    assert(r.ok, `HTTP ${r.status}`);
+  });
+  await check("supabase", `"${table}" has every expected column`, async () => {
+    skipIf(!SUPA_URL, "no Supabase config");
+    const missing = [];
+    for (const c of cols) {
+      const r = await fetch(`${SUPA_URL}/rest/v1/${table}?select=${c}&limit=1`, { headers: sbHeaders });
+      if (!r.ok) missing.push(c);
+    }
+    assert(missing.length === 0, `missing: ${missing.join(", ")}`);
+    return `${cols.length} columns`;
+  });
+}
+
+await check("supabase", "RLS hides other users' trips from an anonymous key", async () => {
+  skipIf(!SUPA_URL, "no Supabase config");
+  const r = await fetch(`${SUPA_URL}/rest/v1/trips?select=*`, { headers: sbHeaders });
+  assert(r.ok, `HTTP ${r.status}`);
+  const rows = await r.json();
+  assert(Array.isArray(rows) && rows.length === 0, `anonymous read returned ${rows.length} row(s) — RLS is not protecting data`);
+  return "returns empty, not an error";
+});
+
+await check("supabase", "RLS rejects an anonymous insert", async () => {
+  skipIf(!SUPA_URL, "no Supabase config");
+  const r = await fetch(`${SUPA_URL}/rest/v1/trips`, {
+    method: "POST",
+    headers: { ...sbHeaders, "Content-Type": "application/json", Prefer: "return=minimal" },
+    body: JSON.stringify({ name: "rls-probe", country_code: "TH",
+      start_date: "2026-01-01", end_date: "2026-01-02",
+      user_id: "00000000-0000-0000-0000-000000000000" }),
+  });
+  assert(!r.ok, `insert succeeded (HTTP ${r.status}) — anyone could write to your tables`);
+  return `rejected with HTTP ${r.status}`;
+});
+
+// ---------- Places, on both environments ----------
+async function up(base) {
+  try { const r = await fetch(base, { signal: AbortSignal.timeout(5000) }); return r.ok; }
+  catch { return false; }
+}
+const localUp = await up(LOCAL);
+const prodUp = await up(PROD);
+
+for (const [label, base, isUp] of [["local", LOCAL, localUp], ["deployed", PROD, prodUp]]) {
+  await check(label, "app responds", async () => {
+    skipIf(!isUp, `${base} not reachable`);
+    const r = await fetch(base);
+    assert(r.ok, `HTTP ${r.status}`);
+  });
+
+  await check(label, "Places key is configured", async () => {
+    skipIf(!isUp, "app not reachable");
+    const r = await fetch(`${base}/api/places/autocomplete`, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ query: "Lub d Bangkok", sessionToken: `live-${Date.now()}` }),
+    });
+    const d = await r.json();
+    assert(d.configured === true, "configured:false — GOOGLE_PLACES_API_KEY missing");
+  });
+
+  await check(label, "hotel search returns real results", async () => {
+    skipIf(!isUp, "app not reachable");
+    const r = await fetch(`${base}/api/places/autocomplete`, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ query: "Lub d Bangkok", bias: "Bangkok", sessionToken: `live-${Date.now()}` }),
+    });
+    const d = await r.json();
+    skipIf(!d.configured, "no Places key on this environment");
+    assert(Array.isArray(d.suggestions) && d.suggestions.length > 0, "no suggestions returned");
+    assert(d.suggestions.every((s) => s.placeId && s.name), "a suggestion is missing placeId or name");
+    return `${d.suggestions.length} results`;
+  });
+
+  await check(label, "a too-short query returns nothing rather than erroring", async () => {
+    skipIf(!isUp, "app not reachable");
+    const r = await fetch(`${base}/api/places/autocomplete`, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ query: "a" }),
+    });
+    assert(r.ok, `HTTP ${r.status}`);
+    const d = await r.json();
+    assert(d.suggestions.length === 0, "returned results for a 1-character query");
+  });
+
+  await check(label, "details returns coordinates and both scripts", async () => {
+    skipIf(!isUp, "app not reachable");
+    const a = await (await fetch(`${base}/api/places/autocomplete`, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ query: "Lub d Bangkok Siam", sessionToken: `live-${Date.now()}` }),
+    })).json();
+    skipIf(!a.configured, "no Places key on this environment");
+    skipIf(!a.suggestions?.length, "no suggestion to look up");
+
+    const r = await fetch(`${base}/api/places/details`, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ placeId: a.suggestions[0].placeId, localLanguage: "th" }),
+    });
+    const d = await r.json();
+    assert(d.place, "no place returned");
+    assert(typeof d.place.lat === "number" && typeof d.place.lng === "number", "coordinates missing");
+    assert(d.place.addressLatin, "Latin address missing");
+    assert(/[฀-๿]/.test(d.place.addressLocal ?? ""), "local address contains no Thai characters");
+    return `${d.place.lat.toFixed(3)}, ${d.place.lng.toFixed(3)}`;
+  });
+
+  await check(label, "a bad place id fails without crashing", async () => {
+    skipIf(!isUp, "app not reachable");
+    const r = await fetch(`${base}/api/places/details`, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ placeId: "definitely-not-a-place-id" }),
+    });
+    assert(r.status === 200, `expected a handled 200, got ${r.status}`);
+    const d = await r.json();
+    assert(!d.place, "returned a place for a bogus id");
+  });
+
+  await check(label, "details rejects a missing place id", async () => {
+    skipIf(!isUp, "app not reachable");
+    const r = await fetch(`${base}/api/places/details`, {
+      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({}),
+    });
+    assert(r.status === 400, `expected 400, got ${r.status}`);
+  });
+}
+
+// ---------- PWA ----------
+await check("deployed", "manifest is served and installable", async () => {
+  skipIf(!prodUp, "deployed app not reachable");
+  const r = await fetch(`${PROD}/manifest.json`);
+  assert(r.ok, `HTTP ${r.status}`);
+  const m = await r.json();
+  assert(m.name && m.start_url && m.display === "standalone", "manifest missing install fields");
+  assert(Array.isArray(m.icons) && m.icons.length > 0, "no icons declared");
+  return m.name;
+});
+
+await check("deployed", "serves over HTTPS", async () => {
+  skipIf(!prodUp, "deployed app not reachable");
+  assert(PROD.startsWith("https://"), "not HTTPS — service workers and install need it");
+});
+
+await check("security", "the Places key is not exposed to the browser", async () => {
+  skipIf(!prodUp, "deployed app not reachable");
+  const html = await (await fetch(PROD)).text();
+  const chunks = [...new Set(html.match(/\/_next\/static\/chunks\/[^"]*\.js/g) ?? [])].slice(0, 25);
+  for (const c of [null, ...chunks]) {
+    const body = c ? await (await fetch(PROD + c)).text() : html;
+    assert(!/AIza[0-9A-Za-z_\-]{30,}/.test(body), `a Google API key appears in ${c ?? "the page HTML"}`);
+  }
+  return `scanned ${chunks.length + 1} files`;
+});
+
+// ---------- report ----------
+const width = Math.max(...results.map(r => r[2].length)) + 2;
+let group = "";
+for (const [status, g, name, note] of results) {
+  if (g !== group) { group = g; console.log(`\n  ${g.toUpperCase()}`); }
+  const mark = status === "PASS" ? "  ok  " : status === "SKIP" ? " skip " : " FAIL ";
+  console.log(`${mark} ${name.padEnd(width)} ${note}`);
+}
+console.log(`\n  ${pass} passed, ${fail} failed, ${skip} skipped\n`);
+process.exit(fail > 0 ? 1 : 0);
