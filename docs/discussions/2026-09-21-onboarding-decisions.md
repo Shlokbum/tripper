@@ -83,3 +83,44 @@ app never silently overrides what the user supplied. Needs the owner's call.
 `docs/onboarding-prototype.html` — clickable. Real: flow, chain logic, gap
 detection, date arithmetic, completion meter, extraction review. Faked: place
 search returns a sample list; extraction is regex rather than a model.
+
+---
+
+## Round 2 feedback (2026-09-21)
+
+| Point | Outcome |
+| --- | --- |
+| Place search isn't using Google | Correct — the prototype uses a hardcoded list. Real app uses Places Autocomplete. |
+| Won't paste booking emails; would upload the invoice | **Upload leads, paste is the fallback.** UI changed accordingly. |
+| Leave date defaulted to the arrival date | Bug. Fixed — and it exposed a worse one, below. |
+| "Hotel — optional" | Label is wrong signalling. Now just "Hotel", placeholder "you can add this later". Wanted, not blocking. |
+| What is "Copy data" for? | Nothing, now. Removed. |
+
+## No OCR needed — this changes the upload design
+
+Claude accepts a **PDF as a document content block** (base64 or via the Files API,
+32 MB / 600 pages) and images directly. There is no separate OCR step: reading an
+uploaded invoice is the same API call as reading pasted text, with a different
+content block.
+
+Combined with **structured outputs** (`output_config.format`), the response shape
+is pinned to a schema, which supports the extraction-safety rule — the model
+cannot invent a field that isn't in the schema, and the prompt instructs it to
+return null rather than guess.
+
+Cost is roughly a cent per document at Opus 5 rates. The whole trip is under $0.20.
+
+**Conclusion: upload is the primary path and costs no more engineering than paste.**
+
+## Bug worth remembering for the real build
+
+`addDays()` used `Date.toISOString().slice(0,10)`, which converts to **UTC**. At
+IST (+5:30) — and at ICT (+7), where the trip is — local midnight is the previous
+day in UTC, so adding a day produced the *same* date. Every stay silently came
+out one night short.
+
+Fixed by formatting from local getters instead of `toISOString()`.
+
+**Rule for the real app: never use `toISOString()` for calendar dates.** Trip
+dates are local calendar dates, not instants. This class of bug is silent, and
+it would have shifted the entire chain.

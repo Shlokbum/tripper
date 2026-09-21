@@ -130,9 +130,9 @@
   .modes button { padding:9px 4px; font-size:11.5px; border-color:var(--rule); color:var(--ink-2); }
   .modes button.on { border-color:var(--accent); background:var(--accent); color:var(--surface); }
 
-  .json { font-family:var(--mono); font-size:10px; line-height:1.5; background:var(--surface-2); border:1px solid var(--rule);
-          border-radius:5px; padding:10px; max-height:150px; overflow:auto; white-space:pre; color:var(--ink-2); }
-  .toast { font-family:var(--mono); font-size:11px; color:var(--good); }
+  .drop { border:1px dashed var(--accent); border-radius:6px; padding:20px 14px; text-align:center; cursor:pointer;
+          font-family:var(--display); font-weight:600; font-size:13.5px; color:var(--accent); background:var(--accent-soft); }
+  .drop span { display:block; font-family:var(--mono); font-weight:400; font-size:10.5px; color:var(--ink-3); margin-top:4px; }
 
   .notes { display:flex; flex-direction:column; gap:18px; }
   .nt { display:flex; flex-direction:column; gap:4px; padding-left:14px; border-left:2px solid var(--accent-soft); }
@@ -184,8 +184,8 @@
           <p>You will fill this in across several sittings. Everything stays editable, and progress is kept if you close the tab.</p>
         </div>
         <div class="nt">
-          <h4>Try the paste path</h4>
-          <p><code>Hostelworld confirmed - Sunset Hill Resort, Koh Phangan, 26 Sep to 28 Sep, ref HW-8817234</code> — then delete the ref and watch the field refuse to guess.</p>
+          <h4>Try the upload path</h4>
+          <p>Upload is not wired here, so paste this instead: <code>Hostelworld confirmed - Sunset Hill Resort, Koh Phangan, 26 Sep to 28 Sep, ref HW-8817234</code> — then delete the ref and watch the field refuse to guess.</p>
         </div>
       </div>
     </div>
@@ -194,7 +194,7 @@
   <div class="note">
     <h3>Real versus faked</h3>
     <p><strong>Real:</strong> the flow, explicit dates, validation, automatic leg detection, editing, the transport pass, and the extraction review including how it reports what it could not find.</p>
-    <p><strong>Faked:</strong> place search returns a sample list instead of Google&rsquo;s, and extraction is pattern matching rather than a model — deliberately worse than the real thing. This tests the shape, not the accuracy.</p>
+    <p><strong>Faked:</strong> place search returns a sample list instead of Google&rsquo;s, file upload is not wired, and extraction is pattern matching rather than a model — deliberately worse than the real thing. This tests the shape, not the accuracy.</p>
   </div>
 
   <footer><p>Tripper · onboarding prototype v2 · 21 September 2026 · last prototype before real code</p></footer>
@@ -226,7 +226,12 @@
   var MON = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
 
   function esc(s){ return String(s==null?"":s).replace(/[&<>"]/g,function(c){return ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;"})[c];}); }
-  function addDays(iso,n){ var d=new Date(iso+"T00:00:00"); d.setDate(d.getDate()+n); return d.toISOString().slice(0,10); }
+  function addDays(iso,n){
+    var d=new Date(iso+"T00:00:00"); d.setDate(d.getDate()+n);
+    // Local-date arithmetic. toISOString() would convert to UTC and roll back a
+    // day for anyone east of Greenwich — IST (+5:30) and ICT (+7) both break.
+    return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+  }
   function fmt(iso){ if(!iso) return ""; var d=new Date(iso+"T00:00:00"); return d.getDate()+" "+MON[d.getMonth()]; }
   function diff(a,b){ return Math.round((new Date(b+"T00:00:00")-new Date(a+"T00:00:00"))/86400000); }
   function sorted(){ return st.stays.slice().sort(function(a,b){ return a.from < b.from ? -1 : a.from > b.from ? 1 : 0; }); }
@@ -356,7 +361,7 @@
       var editing = st.editIdx !== null;
       h = '<div class="pane"><p class="ask">'+(editing?"Edit stay":"Add a stay")+"</p>";
       if (!editing) h += '<div class="seg-toggle"><button class="'+(st.mode==="search"?"on":"")+'" data-mode="search">Search</button>'+
-                         '<button class="'+(st.mode==="paste"?"on":"")+'" data-mode="paste">Paste booking</button></div>';
+                         '<button class="'+(st.mode==="paste"?"on":"")+'" data-mode="paste">Upload booking</button></div>';
 
       if (editing || st.mode==="search") {
         h += '<div class="fld"><label class="fl" for="q">Where</label><input type="text" id="q" value="'+esc(d.q||d.place)+'" placeholder="Town, island or hotel" autocomplete="off"></div>';
@@ -367,17 +372,19 @@
         if (d.place) {
           h += '<div class="two"><div class="fld"><label class="fl" for="df">Arrive</label><input type="date" id="df" value="'+esc(d.from)+'"></div>'+
                '<div class="fld"><label class="fl" for="dt">Leave</label><input type="date" id="dt" value="'+esc(d.to)+'"></div></div>'+
-               '<div class="fld"><label class="fl" for="hh">Hotel <span style="text-transform:none;letter-spacing:0">— optional</span></label>'+
-               '<input type="text" id="hh" value="'+esc(d.hotel)+'" placeholder="add later"></div>';
+               '<div class="fld"><label class="fl" for="hh">Hotel</label>'+
+               '<input type="text" id="hh" value="'+esc(d.hotel)+'" placeholder="you can add this later"></div>';
         }
       } else {
-        h += '<div class="fld"><label class="fl" for="pp">Booking email</label><textarea id="pp" placeholder="Paste it here…">'+esc(st.paste)+"</textarea></div>"+
+        h += '<div class="drop">Tap to upload the invoice<span>PDF, photo or screenshot</span></div>'+
+             '<p class="hint">or paste the text</p>'+
+             '<div class="fld"><textarea id="pp" placeholder="Paste it here…">'+esc(st.paste)+"</textarea></div>"+
              '<button class="fill" id="doExtract">Read it</button>';
       }
 
       h += '<div class="btnrow">'+
            (editing ? '<button class="ghost" id="delStay">Delete</button>' : '<button class="ghost" data-go="chain">Cancel</button>')+
-           ((editing || st.mode==="search") ? '<button class="fill" id="addStay"'+(d.place&&d.from&&d.to?"":" disabled")+">"+(editing?"Save":"Add")+"</button>" : "")+
+           ((editing || st.mode==="search") ? '<button class="fill" id="addStay"'+(d.place&&d.from&&d.to&&d.to>d.from?"":" disabled")+">"+(editing?"Save":"Add")+"</button>" : "")+
            "</div></div>";
     }
 
@@ -431,8 +438,6 @@
           '<p class="hint">'+ss3.length+" stays · "+legList().length+" legs · "+(st.trip.start&&st.trip.end?diff(st.trip.start,st.trip.end):0)+" nights</p>"+
           '<div class="flags"><span class="flag ok">✓ Now screen will work</span>'+
           (legsUnset()?'<span class="flag warn">'+legsUnset()+" legs without transport</span>":"")+"</div>"+
-          '<div class="json" id="json">'+esc(JSON.stringify(payload,null,2))+"</div>"+
-          '<button class="ghost tiny" id="copyJson">Copy data</button>'+(st.toast?'<span class="toast">'+esc(st.toast)+"</span>":"")+
           '<div class="btnrow"><button class="ghost" data-go="chain">Keep editing</button><button class="fill" id="reset">Start over</button></div></div>';
     }
 
@@ -494,7 +499,9 @@
     ["df","dt","hh"].forEach(function (id) {
       var el = document.getElementById(id);
       if (el) el.addEventListener("change", function () {
-        st.draft[id==="df"?"from":id==="dt"?"to":"hotel"] = el.value; render();
+        st.draft[id==="df"?"from":id==="dt"?"to":"hotel"] = el.value;
+        if (st.draft.from && (!st.draft.to || st.draft.to <= st.draft.from)) st.draft.to = addDays(st.draft.from, 1);
+        render();
       });
     });
 
@@ -502,7 +509,7 @@
       b.addEventListener("click", function () {
         st.draft.place = b.getAttribute("data-pick"); st.draft.q = st.draft.place;
         if (!st.draft.from) st.draft.from = nextFrom();
-        if (!st.draft.to && st.draft.from) st.draft.to = addDays(st.draft.from, 1);
+        if (st.draft.from && (!st.draft.to || st.draft.to <= st.draft.from)) st.draft.to = addDays(st.draft.from, 1);
         render();
       });
     });
@@ -536,13 +543,6 @@
       st.extracted=null; st.paste=""; st.mode="search"; st.step="chain"; render();
     });
 
-    var cj = document.getElementById("copyJson");
-    if (cj) cj.addEventListener("click", function () {
-      var txt = document.getElementById("json").textContent;
-      if (navigator.clipboard) navigator.clipboard.writeText(txt).then(
-        function(){ st.toast="Copied."; render(); }, function(){ st.toast="Select the text to copy."; render(); });
-      else { st.toast="Select the text to copy."; render(); }
-    });
 
     var rs = document.getElementById("reset");
     if (rs) rs.addEventListener("click", function () {
