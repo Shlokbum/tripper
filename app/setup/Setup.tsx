@@ -25,11 +25,22 @@ interface Draft {
   addressLatin?: string;
   addressLocal?: string;
   confirmationCode: string;
+  notes: string;
+}
+
+/** Prefer the place id — it resolves to the exact listing, not a name search. */
+function mapsUrl(d: { hotelPlaceId?: string; hotelName?: string; lat?: number; lng?: number }): string {
+  const base = "https://www.google.com/maps/search/?api=1";
+  if (d.hotelPlaceId) {
+    return `${base}&query=${encodeURIComponent(d.hotelName ?? "")}&query_place_id=${d.hotelPlaceId}`;
+  }
+  if (d.lat != null && d.lng != null) return `${base}&query=${d.lat},${d.lng}`;
+  return `${base}&query=${encodeURIComponent(d.hotelName ?? "")}`;
 }
 
 const emptyDraft = (arrive: string): Draft => ({
   placeName: "", query: "", arriveDate: arrive, departDate: "",
-  hotelName: "", confirmationCode: "",
+  hotelName: "", confirmationCode: "", notes: "",
 });
 
 export default function Setup() {
@@ -85,6 +96,7 @@ export default function Setup() {
       hotelName: s.hotelName ?? "", hotelPlaceId: s.hotelPlaceId,
       lat: s.lat, lng: s.lng, addressLatin: s.addressLatin, addressLocal: s.addressLocal,
       confirmationCode: s.confirmationCode ?? "",
+      notes: s.notes ?? "",
     });
     setView("stay");
   }, []);
@@ -102,6 +114,7 @@ export default function Setup() {
       lat: draft.lat, lng: draft.lng,
       addressLatin: draft.addressLatin, addressLocal: draft.addressLocal,
       confirmationCode: draft.confirmationCode || undefined,
+      notes: draft.notes || undefined,
     };
     setStays((prev) => (editingId ? prev.map((s) => (s.id === editingId ? rec : s)) : [...prev, rec]));
     setDraft(null); setEditingId(null); setView("chain");
@@ -322,7 +335,7 @@ function Chain({ stays, legFills, onStay, onLeg }: {
                   {s.hotelName ? `${s.hotelName} · ` : ""}{nights} {nights === 1 ? "night" : "nights"}
                   {s.confirmationCode ? ` · ${s.confirmationCode}` : ""}
                 </span>
-                {s.addressLocal && <span className="th">{s.addressLocal}</span>}
+                {s.notes && <span className="note-mark">✎ note</span>}
               </button>
             </div>
             {next && next.placeName !== s.placeName && (
@@ -415,6 +428,13 @@ function StayForm({ draft, setDraft, editing, onCancel, onDelete, onSave }: {
               <input id="cc" type="text" value={draft.confirmationCode} placeholder="you can add this later"
                      onChange={(e) => update({ confirmationCode: e.target.value })} />
             </div>
+
+            <div className="fld">
+              <label className="fl" htmlFor="nt">Notes</label>
+              <textarea id="nt" rows={3} value={draft.notes}
+                        placeholder="How to actually get there, door codes, what the host said…"
+                        onChange={(e) => update({ notes: e.target.value })} />
+            </div>
           </>
         )}
 
@@ -506,11 +526,11 @@ function HotelField({ draft, update }: { draft: Draft; update: (p: Partial<Draft
         </div>
       )}
 
-      {draft.addressLocal && (
+      {draft.addressLatin && (
         <div className="found" style={{ marginTop: 8 }}>
           <span className="k">Address</span>
-          <span className="thv">{draft.addressLocal}</span>
-          <span className="v" style={{ fontSize: 12.5, color: "var(--ink-2)" }}>{draft.addressLatin}</span>
+          <span className="v">{draft.addressLatin}</span>
+          <a className="maplink" target="_blank" rel="noreferrer" href={mapsUrl(draft)}>Open in Maps →</a>
         </div>
       )}
 

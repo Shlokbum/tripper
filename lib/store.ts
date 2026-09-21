@@ -71,6 +71,7 @@ interface SegmentRow {
   address_latin: string | null;
   address_local: string | null;
   confirmation_code: string | null;
+  notes: string | null;
   arrive_date: string | null;
   depart_date: string | null;
   from_place: string | null;
@@ -128,6 +129,7 @@ class SupabaseStore implements Store {
           addressLatin: row.address_latin ?? undefined,
           addressLocal: row.address_local ?? undefined,
           confirmationCode: row.confirmation_code ?? undefined,
+          notes: row.notes ?? undefined,
         });
       } else if (row.mode) {
         // Transit rows are re-derived from the chain on load; we only need the
@@ -172,6 +174,7 @@ class SupabaseStore implements Store {
       address_latin: s.addressLatin ?? null,
       address_local: s.addressLocal ?? null,
       confirmation_code: s.confirmationCode ?? null,
+      notes: s.notes ?? null,
       arrive_date: s.arriveDate,
       depart_date: s.departDate,
       is_booked: false,

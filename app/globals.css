@@ -171,3 +171,19 @@ button[disabled] { opacity:.4; cursor:not-allowed; }
 }
 
 @media (prefers-reduced-motion: reduce) { * { animation:none !important; transition:none !important; } }
+
+textarea {
+  width:100%; border:1px solid var(--rule); border-radius:6px; padding:11px 10px;
+  font-family:var(--body); font-size:16px; line-height:1.45;
+  background:var(--surface); color:var(--ink); resize:vertical; min-height:76px;
+}
+textarea:focus-visible { outline:2px solid var(--accent); outline-offset:2px; }
+
+.note-mark {
+  font-family:var(--mono); font-size:10.5px; color:var(--accent);
+}
+.maplink {
+  font-family:var(--display); font-weight:600; font-size:12.5px;
+  color:var(--accent); text-decoration:none; margin-top:2px;
+}
+.maplink:hover { text-decoration:underline; }

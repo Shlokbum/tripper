@@ -28,6 +28,8 @@ export interface Stay {
   /** Local-script address, for showing a driver. The most-used field in the app. */
   addressLocal?: string;
   confirmationCode?: string;
+  /** Free text: directions the map doesn't know, host instructions, door codes. */
+  notes?: string;
 }
 
 /** Movement between two stays. Created automatically, filled in later. */
