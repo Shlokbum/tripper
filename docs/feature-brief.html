@@ -1,0 +1,561 @@
+<title>Tripper Feature Brief</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+
+<style>
+  :root {
+    --paper:      #EFF2F1;
+    --surface:    #FFFFFF;
+    --surface-2:  #E4EAE8;
+    --ink:        #14262A;
+    --ink-2:      #4A6168;
+    --ink-3:      #7C9199;
+    --accent:     #17697F;
+    --accent-soft:#D9E7EA;
+    --signal:     #B35C14;
+    --signal-soft:#F5E3D2;
+    --good:       #2F6B4F;
+    --rule:       #D2DAD8;
+
+    --display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+    --body: "Source Serif 4", Georgia, "Times New Roman", serif;
+    --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+    --thai: "Noto Sans Thai", "Thonburi", "Leelawadee UI", sans-serif;
+
+    --measure: 66ch;
+    --gutter: clamp(18px, 5vw, 56px);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper:      #0E1719;
+      --surface:    #162226;
+      --surface-2:  #1E2E33;
+      --ink:        #E6EDEB;
+      --ink-2:      #9FB3B8;
+      --ink-3:      #6E868D;
+      --accent:     #5FBDD4;
+      --accent-soft:#163038;
+      --signal:     #E3A160;
+      --signal-soft:#2E2318;
+      --good:       #6FBF95;
+      --rule:       #27383D;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --paper:      #0E1719;
+    --surface:    #162226;
+    --surface-2:  #1E2E33;
+    --ink:        #E6EDEB;
+    --ink-2:      #9FB3B8;
+    --ink-3:      #6E868D;
+    --accent:     #5FBDD4;
+    --accent-soft:#163038;
+    --signal:     #E3A160;
+    --signal-soft:#2E2318;
+    --good:       #6FBF95;
+    --rule:       #27383D;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--body);
+    font-size: 17px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap {
+    max-width: 1080px;
+    margin: 0 auto;
+    padding-inline: var(--gutter);
+    padding-block: clamp(36px, 7vw, 76px) 96px;
+    display: flex;
+    flex-direction: column;
+    gap: clamp(48px, 7vw, 76px);
+  }
+
+  .col { max-width: var(--measure); }
+
+  h1, h2, h3, h4 { font-family: var(--display); text-wrap: balance; margin: 0; }
+
+  h1 {
+    font-size: clamp(38px, 7vw, 62px);
+    font-weight: 800;
+    letter-spacing: -0.035em;
+    line-height: 1.02;
+  }
+
+  h2 {
+    font-size: clamp(25px, 3.4vw, 33px);
+    font-weight: 700;
+    letter-spacing: -0.022em;
+    line-height: 1.12;
+  }
+
+  h3 {
+    font-size: 18px;
+    font-weight: 700;
+    letter-spacing: -0.012em;
+  }
+
+  p { margin: 0; }
+  strong { font-weight: 600; color: var(--ink); }
+
+  .eyebrow {
+    font-family: var(--display);
+    font-size: 11.5px;
+    font-weight: 700;
+    letter-spacing: 0.15em;
+    text-transform: uppercase;
+    color: var(--accent);
+  }
+
+  .lede { font-size: clamp(19px, 2.3vw, 22px); line-height: 1.48; color: var(--ink-2); }
+
+  .meta {
+    font-family: var(--mono);
+    font-size: 12.5px;
+    color: var(--ink-3);
+    letter-spacing: 0.01em;
+  }
+
+  section { display: flex; flex-direction: column; gap: 22px; }
+  .stack-sm { display: flex; flex-direction: column; gap: 12px; }
+  .stack-md { display: flex; flex-direction: column; gap: 20px; }
+
+  hr.rule { border: 0; border-top: 1px solid var(--rule); margin: 0; }
+
+  /* ---- masthead ---- */
+  .masthead { display: flex; flex-direction: column; gap: 20px; }
+  .masthead-meta {
+    display: flex; flex-wrap: wrap; gap: 10px 26px;
+    padding-top: 18px; border-top: 2px solid var(--ink);
+  }
+  .masthead-meta div { display: flex; flex-direction: column; gap: 2px; }
+  .masthead-meta dt {
+    font-family: var(--display); font-size: 10.5px; font-weight: 700;
+    letter-spacing: 0.13em; text-transform: uppercase; color: var(--ink-3);
+  }
+  .masthead-meta dd { margin: 0; font-family: var(--mono); font-size: 13px; color: var(--ink); }
+
+  /* ---- the shift ---- */
+  .shift { display: grid; grid-template-columns: 1fr 1fr; gap: 1px; background: var(--rule); border: 1px solid var(--rule); }
+  .shift > div { background: var(--surface); padding: 24px; display: flex; flex-direction: column; gap: 10px; }
+  .shift .tag { font-family: var(--mono); font-size: 11.5px; letter-spacing: 0.06em; text-transform: uppercase; }
+  .shift .then .tag { color: var(--ink-3); }
+  .shift .now .tag { color: var(--accent); }
+  .shift h3 { font-size: 19px; }
+  .shift .then h3 { color: var(--ink-2); }
+  .shift p { font-size: 15.5px; line-height: 1.5; color: var(--ink-2); }
+  .shift .now { box-shadow: inset 3px 0 0 var(--accent); }
+  @media (max-width: 620px) { .shift { grid-template-columns: 1fr; } }
+
+  /* ---- itinerary strip ---- */
+  .strip-scroll { overflow-x: auto; padding-bottom: 6px; }
+  .strip { display: flex; min-width: 720px; border: 1px solid var(--rule); background: var(--surface); }
+  .stop {
+    flex: 1; padding: 16px 14px; display: flex; flex-direction: column; gap: 6px;
+    border-right: 1px solid var(--rule);
+  }
+  .stop:last-child { border-right: 0; }
+  .stop .d { font-family: var(--mono); font-size: 11px; color: var(--ink-3); letter-spacing: 0.04em; }
+  .stop .n { font-family: var(--display); font-weight: 700; font-size: 14.5px; letter-spacing: -0.01em; line-height: 1.2; }
+  .stop .leg {
+    font-family: var(--mono); font-size: 10.5px; color: var(--ink-2);
+    padding-top: 6px; border-top: 1px dotted var(--rule);
+  }
+  .stop.heavy { background: var(--signal-soft); }
+  .stop.heavy .leg { color: var(--signal); font-weight: 500; }
+
+  /* ---- now screen mock ---- */
+  .mock-row { display: grid; grid-template-columns: minmax(0, 300px) minmax(0, 1fr); gap: clamp(24px, 4vw, 44px); align-items: start; }
+  @media (max-width: 720px) { .mock-row { grid-template-columns: 1fr; } }
+
+  .phone {
+    background: var(--surface); border: 1px solid var(--rule);
+    border-radius: 14px; overflow: hidden;
+    box-shadow: 0 18px 40px -26px rgba(10,30,35,.55);
+  }
+  .phone-bar {
+    background: var(--ink); color: var(--paper);
+    padding: 9px 14px; display: flex; justify-content: space-between; align-items: center;
+    font-family: var(--mono); font-size: 10.5px; letter-spacing: 0.06em;
+  }
+  .phone-body { display: flex; flex-direction: column; }
+  .blk { padding: 15px; border-bottom: 1px solid var(--rule); display: flex; flex-direction: column; gap: 7px; }
+  .blk:last-child { border-bottom: 0; }
+  .blk-label {
+    font-family: var(--display); font-size: 10px; font-weight: 700;
+    letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-3);
+  }
+  .stay-name { font-family: var(--display); font-weight: 700; font-size: 18px; letter-spacing: -0.015em; }
+  .addr-th { font-family: var(--thai); font-size: 15px; color: var(--ink); line-height: 1.45; }
+  .addr-en { font-size: 13.5px; color: var(--ink-2); }
+  .btns { display: flex; gap: 6px; flex-wrap: wrap; padding-top: 3px; }
+  .btn {
+    font-family: var(--display); font-size: 11.5px; font-weight: 600;
+    padding: 6px 11px; border: 1px solid var(--accent); color: var(--accent);
+    border-radius: 4px; background: transparent;
+  }
+  .btn.fill { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+  .conf { font-family: var(--mono); font-size: 12px; color: var(--ink-2); }
+  .conf b { color: var(--ink); font-weight: 600; }
+  .warn {
+    display: inline-flex; align-items: center; gap: 6px; align-self: flex-start;
+    font-family: var(--mono); font-size: 11px; font-weight: 500;
+    color: var(--signal); background: var(--signal-soft);
+    padding: 3px 8px; border-radius: 3px;
+  }
+  .saved { display: flex; flex-direction: column; gap: 6px; }
+  .saved-item { display: flex; align-items: baseline; gap: 8px; font-size: 13.5px; }
+  .saved-item .mark { font-family: var(--mono); font-size: 12px; color: var(--ink-3); }
+  .saved-item.done { color: var(--ink-3); text-decoration: line-through; text-decoration-thickness: 1px; }
+  .saved-item .cat { font-family: var(--mono); font-size: 10.5px; color: var(--ink-3); margin-left: auto; }
+
+  .annot { display: flex; flex-direction: column; gap: 18px; }
+  .annot-item { display: flex; flex-direction: column; gap: 4px; padding-left: 14px; border-left: 2px solid var(--accent-soft); }
+  .annot-item h4 { font-size: 14.5px; font-weight: 700; }
+  .annot-item p { font-size: 14.5px; color: var(--ink-2); line-height: 1.5; }
+
+  /* ---- feature groups ---- */
+  .groups { display: flex; flex-direction: column; gap: 34px; }
+  .group { display: flex; flex-direction: column; gap: 14px; }
+  .group-head { display: flex; align-items: baseline; gap: 12px; flex-wrap: wrap; padding-bottom: 10px; border-bottom: 1px solid var(--rule); }
+  .group-head h3 { font-size: 21px; letter-spacing: -0.018em; }
+  .group-head .note { font-size: 14.5px; color: var(--ink-2); }
+
+  .feat { display: flex; flex-direction: column; gap: 9px; }
+  .f {
+    display: grid; grid-template-columns: auto minmax(0,1fr) auto;
+    gap: 12px; align-items: baseline;
+  }
+  .f .id { font-family: var(--mono); font-size: 11.5px; color: var(--ink-3); }
+  .f .txt { font-size: 15.5px; line-height: 1.5; }
+  .f .txt b { font-weight: 600; }
+  .f .txt span { color: var(--ink-2); }
+  .chip {
+    font-family: var(--display); font-size: 9.5px; font-weight: 700;
+    letter-spacing: 0.1em; text-transform: uppercase;
+    padding: 3px 7px; border-radius: 3px; white-space: nowrap;
+  }
+  .chip.core  { background: var(--accent); color: var(--surface); }
+  .chip.next  { background: var(--accent-soft); color: var(--accent); }
+  .chip.later { background: var(--surface-2); color: var(--ink-3); }
+  @media (max-width: 560px) {
+    .f { grid-template-columns: auto minmax(0,1fr); }
+    .f .chip { grid-column: 2; justify-self: start; }
+  }
+
+  /* ---- callout ---- */
+  .callout {
+    background: var(--surface); border: 1px solid var(--rule);
+    border-left: 3px solid var(--signal);
+    padding: clamp(20px, 3vw, 30px);
+    display: flex; flex-direction: column; gap: 14px;
+  }
+  .callout h3 { font-size: 20px; }
+  .callout p { font-size: 15.5px; color: var(--ink-2); line-height: 1.55; max-width: var(--measure); }
+
+  /* ---- out of scope ---- */
+  .out { display: grid; grid-template-columns: repeat(auto-fit, minmax(230px, 1fr)); gap: 1px; background: var(--rule); border: 1px solid var(--rule); }
+  .out div { background: var(--surface); padding: 16px 18px; display: flex; flex-direction: column; gap: 5px; }
+  .out h4 { font-family: var(--display); font-size: 14.5px; font-weight: 700; }
+  .out p { font-size: 13.5px; color: var(--ink-2); line-height: 1.45; }
+
+  /* ---- next steps ---- */
+  .q { display: flex; flex-direction: column; gap: 14px; }
+  .q-item { display: grid; grid-template-columns: auto minmax(0,1fr); gap: 12px; align-items: baseline; }
+  .q-item .n { font-family: var(--mono); font-size: 12px; color: var(--accent); font-weight: 600; }
+  .q-item p { font-size: 15.5px; line-height: 1.5; }
+
+  footer { padding-top: 22px; border-top: 1px solid var(--rule); }
+  footer p { font-family: var(--mono); font-size: 12px; color: var(--ink-3); }
+
+  @media (prefers-reduced-motion: reduce) {
+    * { animation: none !important; transition: none !important; }
+  }
+</style>
+
+<div class="wrap">
+
+  <header class="masthead">
+    <div class="stack-sm col">
+      <p class="eyebrow">Product brief · v0.1</p>
+      <h1>Tripper</h1>
+      <p class="lede">A trip workspace built for the moment you are standing at a pier with one hand free, patchy signal, and a question that needs answering in five seconds.</p>
+    </div>
+    <dl class="masthead-meta">
+      <div><dt>First trip</dt><dd>Thailand · 25 Sep – 4 Oct</dd></div>
+      <div><dt>Travellers</dt><dd>4</dd></div>
+      <div><dt>Stays</dt><dd>6 across 9 nights</dd></div>
+      <div><dt>Transit legs</dt><dd>8</dd></div>
+      <div><dt>Target</dt><dd>Android · Chrome · installable</dd></div>
+    </dl>
+  </header>
+
+  <section>
+    <div class="stack-sm col">
+      <p class="eyebrow">The shift</p>
+      <h2>Every travel app optimises for the wrong half of the trip</h2>
+      <p>Wanderlog, TripIt, Google Travel and the rest are all built for the planning session — sitting at a desk, deciding what to do. That work is largely done by the time you board. What nobody builds for is the other half: the ninety moments during the trip when you need one specific fact, fast, and possibly without signal.</p>
+    </div>
+    <div class="shift">
+      <div class="then">
+        <p class="tag">Plan-time · well served</p>
+        <h3>What should I do?</h3>
+        <p>Browsing, comparing, arranging days, building the schedule. Done once, on a laptop, weeks ahead. Maps and a group chat already cover it.</p>
+      </div>
+      <div class="now">
+        <p class="tag">Use-time · nobody builds here</p>
+        <h3>What do I need right now?</h3>
+        <p>The hostel address in Thai. The ferry time. The confirmation code. The QR at immigration. Fifty times a day, one-handed, often offline.</p>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="stack-sm col">
+      <p class="eyebrow">The spine</p>
+      <h2>A trip is a sequence of segments, not a sequence of days</h2>
+      <p>A day-based model breaks on a real itinerary. The 28th is a single eight-hour travel day spanning two islands. The 30th contains a ferry, a flight and a road transfer. Days answer <em>what is scheduled</em>. Segments answer <strong>where am I and what is next</strong> — which is the question actually being asked.</p>
+      <p>So every trip is an unbroken chain of <strong>stays</strong> (you are somewhere) and <strong>transits</strong> (you are moving). <em>Now</em> is whichever segment contains the current time. Everything else — bookings, documents, saved places — hangs off that chain.</p>
+    </div>
+
+    <div class="strip-scroll">
+      <div class="strip">
+        <div class="stop"><span class="d">25 SEP</span><span class="n">Surat Thani</span><span class="leg">↓ fly in, then 3h30 road</span></div>
+        <div class="stop"><span class="d">26–27 SEP</span><span class="n">Koh Phangan</span><span class="leg">↓ 1h30 road + 2h30 ferry</span></div>
+        <div class="stop heavy"><span class="d">28 SEP</span><span class="n">Phuket</span><span class="leg">↓ ferry + road ≈ 8h</span></div>
+        <div class="stop"><span class="d">29 SEP</span><span class="n">Phi Phi</span><span class="leg">↓ ferry</span></div>
+        <div class="stop heavy"><span class="d">30 SEP</span><span class="n">Pattaya</span><span class="leg">↓ ferry + flight + road ≈ 8h</span></div>
+        <div class="stop"><span class="d">1–3 OCT</span><span class="n">Bangkok</span><span class="leg">↓ 2h road</span></div>
+        <div class="stop"><span class="d">4 OCT</span><span class="n">Fly home</span><span class="leg">↓ afternoon departure</span></div>
+      </div>
+    </div>
+    <p class="meta">Shaded segments are full travel days — the highest-risk parts of the trip, and invisible in a day-based model.</p>
+  </section>
+
+  <section>
+    <div class="stack-sm col">
+      <p class="eyebrow">The core screen</p>
+      <h2>Now</h2>
+      <p>The home screen is not a list or a calendar. It resolves the current segment and answers the four questions that come up most: where am I staying, how do I get there, what is my code, what did I save nearby.</p>
+    </div>
+
+    <div class="mock-row">
+      <div class="phone">
+        <div class="phone-bar"><span>TRIPPER</span><span>OFFLINE ✓</span></div>
+        <div class="phone-body">
+          <div class="blk">
+            <p class="blk-label">Tonight · Koh Phangan</p>
+            <p class="stay-name">Sunset Hill Resort</p>
+            <p class="addr-th">123 หมู่ 5 ตำบลบ้านใต้ เกาะพะงัน</p>
+            <p class="addr-en">Moo 5, Ban Tai, Koh Phangan 84280</p>
+            <div class="btns">
+              <span class="btn fill">Maps</span>
+              <span class="btn">Grab</span>
+              <span class="btn">Call</span>
+              <span class="btn">Copy ไทย</span>
+            </div>
+            <p class="conf">Booking <b>HW-8817234</b> · 2 nights · 4 guests</p>
+          </div>
+          <div class="blk">
+            <p class="blk-label">Next · tomorrow 09:00</p>
+            <p class="stay-name" style="font-size:15px">Ferry → Donsak Pier</p>
+            <p class="conf">2h30 crossing, then 1h30 road</p>
+            <span class="warn">⚠ not booked yet</span>
+          </div>
+          <div class="blk">
+            <p class="blk-label">Saved nearby · 4</p>
+            <div class="saved">
+              <div class="saved-item"><span class="mark">☐</span><span>Fisherman&rsquo;s Restaurant</span><span class="cat">400 m</span></div>
+              <div class="saved-item"><span class="mark">☐</span><span>Amsterdam Bar viewpoint</span><span class="cat">1.2 km</span></div>
+              <div class="saved-item done"><span class="mark">☑</span><span>Zen Beach</span><span class="cat">visited</span></div>
+            </div>
+          </div>
+          <div class="blk">
+            <p class="blk-label">Shortcuts</p>
+            <div class="btns">
+              <span class="btn">7-Eleven</span>
+              <span class="btn">ATM</span>
+              <span class="btn">Pharmacy</span>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="annot">
+        <div class="annot-item">
+          <h4>Thai script is a first-class field</h4>
+          <p>Every stay stores its address twice — Thai for showing a driver, Latin for you. Probably the single most-used field in the app, and no competitor stores it at all.</p>
+        </div>
+        <div class="annot-item">
+          <h4>Unbooked legs surface themselves</h4>
+          <p>Most of your transit is not booked yet. The app knows the difference and says so, rather than quietly showing a gap. This is a safety feature, not a checkbox.</p>
+        </div>
+        <div class="annot-item">
+          <h4>Saved places arrive by proximity</h4>
+          <p>Nothing is assigned to a date, ever. Places belong to an area and surface when you are near them — so spontaneity survives, but what you saved is still findable.</p>
+        </div>
+        <div class="annot-item">
+          <h4>Shortcuts deep-link out</h4>
+          <p>7-Eleven, ATM, pharmacy open a pre-formed Maps search around your current stay. We do not rebuild what Maps does better, and it costs nothing to run.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="stack-sm col">
+      <p class="eyebrow">Feature set</p>
+      <h2>What the app actually does</h2>
+      <p>Seven groups. <strong>Core</strong> is what makes the first version worth opening; <strong>Next</strong> lands during or just after the trip; <strong>Later</strong> is real but deliberately deferred.</p>
+    </div>
+
+    <div class="groups">
+
+      <div class="group">
+        <div class="group-head">
+          <h3>A · Setup &amp; onboarding</h3>
+          <p class="note">You enter your own trip. Nothing is hardcoded, ever.</p>
+        </div>
+        <div class="feat">
+          <div class="f"><span class="id">A1</span><span class="txt"><b>Create a trip</b> <span>— name, country, dates, base currency.</span></span><span class="chip core">Core</span></div>
+          <div class="f"><span class="id">A2</span><span class="txt"><b>Add travellers</b> <span>— yourself and your three companions, or an invite link.</span></span><span class="chip core">Core</span></div>
+          <div class="f"><span class="id">A3</span><span class="txt"><b>Build the route</b> <span>— add stays and transit legs in order. The app checks the chain for gaps and overlaps and tells you what is missing.</span></span><span class="chip core">Core</span></div>
+          <div class="f"><span class="id">A4</span><span class="txt"><b>Paste to fill</b> <span>— drop in a booking email or PDF and the form fills itself. Turns setup from data entry into review.</span></span><span class="chip core">Core</span></div>
+          <div class="f"><span class="id">A5</span><span class="txt"><b>Interests</b> <span>— food, beaches, nightlife, temples. Used to categorise and sort saved places.</span></span><span class="chip next">Next</span></div>
+          <div class="f"><span class="id">A6</span><span class="txt"><b>Bulk import</b> <span>— a Google Maps list or a pasted block of WhatsApp messages, parsed into places.</span></span><span class="chip next">Next</span></div>
+        </div>
+      </div>
+
+      <div class="group">
+        <div class="group-head">
+          <h3>B · The Now layer</h3>
+          <p class="note">The reason to open the app on day three.</p>
+        </div>
+        <div class="feat">
+          <div class="f"><span class="id">B1</span><span class="txt"><b>Now screen</b> <span>— current stay, both addresses, one-tap Maps / Grab / call, confirmation code.</span></span><span class="chip core">Core</span></div>
+          <div class="f"><span class="id">B2</span><span class="txt"><b>Next segment</b> <span>— what is coming, when to leave, and whether it is actually booked.</span></span><span class="chip core">Core</span></div>
+          <div class="f"><span class="id">B3</span><span class="txt"><b>Today&rsquo;s documents</b> <span>— the boarding pass surfaces on a flight day, the arrival QR on arrival day. No hunting.</span></span><span class="chip core">Core</span></div>
+          <div class="f"><span class="id">B4</span><span class="txt"><b>Works offline</b> <span>— everything readable with no signal. A trip app that fails at a pier is worse than a screenshot.</span></span><span class="chip core">Core</span></div>
+          <div class="f"><span class="id">B5</span><span class="txt"><b>Timeline</b> <span>— the whole chain of segments, tap any one for its detail.</span></span><span class="chip core">Core</span></div>
+          <div class="f"><span class="id">B6</span><span class="txt"><b>Leaving reminders</b> <span>— &ldquo;ferry in 90 minutes&rdquo; based on the next segment, not a calendar entry you set.</span></span><span class="chip next">Next</span></div>
+        </div>
+      </div>
+
+      <div class="group">
+        <div class="group-head">
+          <h3>C · Places</h3>
+          <p class="note">The layer that makes a reel you saved six weeks ago mean something.</p>
+        </div>
+        <div class="feat">
+          <div class="f"><span class="id">C1</span><span class="txt"><b>Add via Maps search</b> <span>— search, pick, save with coordinates attached. The reliable path.</span></span><span class="chip core">Core</span></div>
+          <div class="f"><span class="id">C2</span><span class="txt"><b>Categories</b> <span>— restaurant, café, shop, activity, viewpoint, beach, nightlife. Chosen once at save time.</span></span><span class="chip core">Core</span></div>
+          <div class="f"><span class="id">C3</span><span class="txt"><b>&ldquo;Why I saved this&rdquo;</b> <span>— free text plus the source link. This field has no home in any existing tool, and it is what makes the save useful later.</span></span><span class="chip core">Core</span></div>
+          <div class="f"><span class="id">C4</span><span class="txt"><b>Visited toggle</b> <span>— tick it off. Visited places dim rather than disappear.</span></span><span class="chip core">Core</span></div>
+          <div class="f"><span class="id">C5</span><span class="txt"><b>Near me / near my stay</b> <span>— the default filter, because proximity is how you actually decide.</span></span><span class="chip core">Core</span></div>
+          <div class="f"><span class="id">C6</span><span class="txt"><b>Share to save</b> <span>— share a reel, a link or a screenshot straight from Instagram into the app; it extracts the place, category and area. Android Chrome only, which is why we target it.</span></span><span class="chip next">Next</span></div>
+          <div class="f"><span class="id">C7</span><span class="txt"><b>Walkable clusters</b> <span>— &ldquo;these six are within 1.2 km of each other, roughly a three-hour loop.&rdquo; Spontaneous, not scheduled.</span></span><span class="chip next">Next</span></div>
+          <div class="f"><span class="id">C8</span><span class="txt"><b>Map view</b> <span>— all saved places, coloured by category, grouped by area.</span></span><span class="chip next">Next</span></div>
+        </div>
+      </div>
+
+      <div class="group">
+        <div class="group-head">
+          <h3>D · Bookings &amp; documents</h3>
+          <p class="note">The thing you stop searching Gmail and WhatsApp for.</p>
+        </div>
+        <div class="feat">
+          <div class="f"><span class="id">D1</span><span class="txt"><b>Booking vault</b> <span>— flights, stays, ferries, activities. Vendor, code, cost, date, attached to a segment.</span></span><span class="chip core">Core</span></div>
+          <div class="f"><span class="id">D2</span><span class="txt"><b>Document vault</b> <span>— PDFs, screenshots, QRs. Filed by booking, by segment, or by person for passports.</span></span><span class="chip core">Core</span></div>
+          <div class="f"><span class="id">D3</span><span class="txt"><b>QR quick-show</b> <span>— full brightness, no pinching, two taps from anywhere.</span></span><span class="chip core">Core</span></div>
+          <div class="f"><span class="id">D4</span><span class="txt"><b>Gap detection</b> <span>— &ldquo;you have no transport booked between Koh Phangan and Phuket.&rdquo; The app reads its own chain and finds the holes.</span></span><span class="chip core">Core</span></div>
+          <div class="f"><span class="id">D5</span><span class="txt"><b>Per-person documents</b> <span>— four travellers share a trip, not each other&rsquo;s passports.</span></span><span class="chip next">Next</span></div>
+        </div>
+      </div>
+
+      <div class="group">
+        <div class="group-head">
+          <h3>E · Know before you go</h3>
+          <p class="note">You have not travelled internationally in six years. This is the group that covers what you do not know you do not know.</p>
+        </div>
+        <div class="feat">
+          <div class="f"><span class="id">E1</span><span class="txt"><b>Readiness checklist</b> <span>— arrival card, insurance, eSIM, cash, adapters. Per traveller, with deadlines. Thailand&rsquo;s arrival card can only be filed inside a 72-hour window; miss it and there is a problem at immigration.</span></span><span class="chip core">Core</span></div>
+          <div class="f"><span class="id">E2</span><span class="txt"><b>Deep-link shortcuts</b> <span>— ATM, convenience store, pharmacy, hospital. Pre-formed Maps searches around wherever you are.</span></span><span class="chip core">Core</span></div>
+          <div class="f"><span class="id">E3</span><span class="txt"><b>Decision cards</b> <span>— five lines each on the handful of things that are genuinely hard to Google at midnight on hostel wifi: which airport transfer, transit card or single tickets, cash versus QR payment, what a taxi should cost.</span></span><span class="chip next">Next</span></div>
+        </div>
+      </div>
+
+      <div class="group">
+        <div class="group-head">
+          <h3>F · Money</h3>
+          <p class="note">Four people, one currency you do not think in.</p>
+        </div>
+        <div class="feat">
+          <div class="f"><span class="id">F1</span><span class="txt"><b>Expense log</b> <span>— amount in baht, auto-converted, category, who paid.</span></span><span class="chip next">Next</span></div>
+          <div class="f"><span class="id">F2</span><span class="txt"><b>Four-way split</b> <span>— running balance of who owes whom.</span></span><span class="chip next">Next</span></div>
+          <div class="f"><span class="id">F3</span><span class="txt"><b>Payment notes</b> <span>— which card worked where, where cash was required, where the QR was the only option.</span></span><span class="chip later">Later</span></div>
+        </div>
+      </div>
+
+      <div class="group">
+        <div class="group-head">
+          <h3>G · Retrieval</h3>
+          <p class="note">Finding the thing you know you saved.</p>
+        </div>
+        <div class="feat">
+          <div class="f"><span class="id">G1</span><span class="txt"><b>Search everything</b> <span>— places, bookings, documents, and crucially the &ldquo;why I saved this&rdquo; text, because that is often all you remember.</span></span><span class="chip core">Core</span></div>
+          <div class="f"><span class="id">G2</span><span class="txt"><b>Ask your trip</b> <span>— &ldquo;which hotel on the 29th?&rdquo;, &ldquo;what did I save near the hotel?&rdquo; Useful, but slower than a screen that already shows the answer. It supplements the Now screen; it never replaces it.</span></span><span class="chip later">Later</span></div>
+        </div>
+      </div>
+
+    </div>
+  </section>
+
+  <div class="callout">
+    <h3>One principle worth stating plainly</h3>
+    <p><strong>AI does the organising when you save, not the answering when you look.</strong> Extraction from a screenshot or a booking PDF is where a model genuinely beats both manual entry and traditional parsers — those break on exactly the small independent vendors you book with in Thailand. But at a pier, one-handed, on bad signal, typing a question and waiting three seconds is <em>worse</em> than a screen that already shows the address. Structure on the way in; plain fast UI on the way out.</p>
+  </div>
+
+  <section>
+    <div class="stack-sm col">
+      <p class="eyebrow">Not building</p>
+      <h2>Deliberately out of scope</h2>
+      <p>Each of these is attractive, and none of them solves the problem of standing somewhere unfamiliar needing one fact.</p>
+    </div>
+    <div class="out">
+      <div><h4>Booking inside the app</h4><p>A different business entirely, and your flights and stays are already booked.</p></div>
+      <div><h4>Itinerary optimisation</h4><p>Explicitly rejected. You want to decide on the day.</p></div>
+      <div><h4>Recommendations</h4><p>What to do in Bangkok is a question Google and Claude already answer better.</p></div>
+      <div><h4>Social features</h4><p>Sharing trips, following friends, public profiles. None of it helps you at a pier.</p></div>
+      <div><h4>Competing with Maps</h4><p>Navigation, reviews, search. Link out; do not rebuild.</p></div>
+      <div><h4>Post-trip memories</h4><p>Feels meaningful, used once. Photos already live somewhere good.</p></div>
+    </div>
+  </section>
+
+  <section>
+    <div class="stack-sm col">
+      <p class="eyebrow">Next</p>
+      <h2>Into technical discovery</h2>
+      <p>Four decisions worth settling before any code, because each one changes the shape of what gets built.</p>
+    </div>
+    <div class="q">
+      <div class="q-item"><span class="n">01</span><p><strong>Offline depth.</strong> Read-only offline with writes requiring signal is a weekend of work. Full two-way sync is weeks. Read-only covers piers and airports, which is where the need actually is.</p></div>
+      <div class="q-item"><span class="n">02</span><p><strong>Accounts on day one, or a single shared trip link.</strong> Real auth is correct for a product and slower to build. A link the four of you hold is faster and fine for one trip — but passports argue for real accounts.</p></div>
+      <div class="q-item"><span class="n">03</span><p><strong>How places get their coordinates.</strong> Maps autocomplete is accurate and metered; manual pin-drops are free and rough. This decides both the running cost and how good proximity sorting can be.</p></div>
+      <div class="q-item"><span class="n">04</span><p><strong>Where documents live.</strong> Hosted storage is simple and puts passport scans on a server. On-device only is private and loses them with the browser cache. This is the one with a real privacy trade-off.</p></div>
+    </div>
+  </section>
+
+  <footer>
+    <p>Tripper · product brief v0.1 · 21 September 2026 · features only, no architecture yet</p>
+  </footer>
+
+</div>
