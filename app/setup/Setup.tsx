@@ -443,8 +443,13 @@ function HotelField({ draft, update }: { draft: Draft; update: (p: Partial<Draft
   useEffect(() => { setQuery(draft.hotelName); }, [draft.hotelName]);
 
   // Debounced — one request per pause in typing, not per keystroke.
+  //
+  // The "already chosen" signal is hotelPlaceId, not a name comparison: typing
+  // updates the draft name on every keystroke, so comparing query to it is
+  // always true and the search never fires.
   useEffect(() => {
-    if (!query || query === draft.hotelName || query.trim().length < 3) { setHits([]); return; }
+    if (draft.hotelPlaceId) { setHits([]); return; }
+    if (!query || query.trim().length < 3) { setHits([]); return; }
     const t = setTimeout(async () => {
       try {
         const res = await fetch("/api/places/autocomplete", {
@@ -457,7 +462,7 @@ function HotelField({ draft, update }: { draft: Draft; update: (p: Partial<Draft
       } catch { setHits([]); }
     }, 350);
     return () => clearTimeout(t);
-  }, [query, draft.hotelName, draft.placeName]);
+  }, [query, draft.hotelPlaceId, draft.placeName]);
 
   const choose = async (s: Suggestion) => {
     setBusy(true); setHits([]);
