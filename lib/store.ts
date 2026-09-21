@@ -169,8 +169,10 @@ class SupabaseStore implements Store {
     const userId = auth.user?.id;
     if (!userId) throw new Error("Not signed in");
 
-    await sb.from("trips").upsert({
-      id: state.trip.id,
+    const tripId = state.trip.id;
+
+    const { error: tripErr } = await sb.from("trips").upsert({
+      id: tripId,
       user_id: userId,
       name: state.trip.name,
       country_code: state.trip.countryCode,
@@ -178,12 +180,11 @@ class SupabaseStore implements Store {
       end_date: state.trip.endDate,
       timezone: state.trip.timezone,
     });
-
-    await sb.from("segments").delete().eq("trip_id", state.trip.id);
+    if (tripErr) throw new Error(tripErr.message);
 
     const stayRows = state.stays.map((s, i) => ({
       id: s.id,
-      trip_id: state.trip!.id,
+      trip_id: tripId,
       kind: "stay",
       sort_order: i,
       place_name: s.placeName,
@@ -200,12 +201,10 @@ class SupabaseStore implements Store {
       is_booked: false,
     }));
 
-    // Hops. Previously these were never written, so transport set on one device
-    // never reached another.
     const hopRows = Object.entries(state.legFills).flatMap(([key, hops]) =>
       hops.map((h, i) => ({
         id: h.id,
-        trip_id: state.trip!.id,
+        trip_id: tripId,
         kind: "transit",
         sort_order: 1000 + i,
         leg_key: key,
@@ -223,7 +222,28 @@ class SupabaseStore implements Store {
     );
 
     const rows = [...stayRows, ...hopRows];
-    if (rows.length) await sb.from("segments").insert(rows);
+
+    // Write first, prune second.
+    //
+    // The previous order — delete every segment, then insert — meant any failure
+    // in the insert (a missing column, a dropped connection) left the trip with
+    // nothing at all. Upserting first means a failure changes nothing, and a
+    // failed prune only leaves a stale row behind, which is recoverable.
+    const { data: existing, error: readErr } = await sb
+      .from("segments").select("id").eq("trip_id", tripId);
+    if (readErr) throw new Error(readErr.message);
+
+    if (rows.length) {
+      const { error: upErr } = await sb.from("segments").upsert(rows);
+      if (upErr) throw new Error(upErr.message);
+    }
+
+    const keep = new Set(rows.map((r) => r.id));
+    const stale = (existing ?? []).map((r) => r.id as string).filter((id) => !keep.has(id));
+    if (stale.length) {
+      const { error: delErr } = await sb.from("segments").delete().in("id", stale);
+      if (delErr) throw new Error(delErr.message);
+    }
   }
 
   async clear(): Promise<void> {

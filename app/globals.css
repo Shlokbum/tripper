@@ -210,3 +210,10 @@ input[type=time] {
   width:100%; border:1px solid var(--rule); border-radius:6px; padding:11px 10px;
   font-family:var(--body); font-size:16px; background:var(--surface); color:var(--ink);
 }
+
+.topbar .badge.failed { color: var(--signal); }
+.savefail {
+  background: var(--signal-soft); color: var(--signal);
+  padding: 10px 16px; font-size: 13px; line-height: 1.4;
+  border-bottom: 1px solid var(--rule);
+}

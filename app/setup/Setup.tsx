@@ -51,6 +51,8 @@ export default function Setup() {
   const [draft, setDraft] = useState<Draft | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [activeLeg, setActiveLeg] = useState<string | null>(null);
+  const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "error">("idle");
+  const [saveError, setSaveError] = useState("");
 
   const store = useMemo(() => getStore(), []);
   const hydrated = useRef(false);
@@ -72,9 +74,21 @@ export default function Setup() {
   }, [store, canLoad]);
 
   // Persist on every change once the initial load has settled.
+  //
+  // A silent save failure on a trip app is the worst kind: you find out at a
+  // pier. So the outcome is always shown, and an error stays on screen.
   useEffect(() => {
     if (!hydrated.current) return;
-    void store.save({ trip, stays, legFills });
+    let alive = true;
+    setSaveState("saving");
+    store.save({ trip, stays, legFills })
+      .then(() => { if (alive) { setSaveState("saved"); setSaveError(""); } })
+      .catch((e: unknown) => {
+        if (!alive) return;
+        setSaveState("error");
+        setSaveError(e instanceof Error ? e.message : "Could not save");
+      });
+    return () => { alive = false; };
   }, [trip, stays, legFills, store]);
 
   const sorted = useMemo(() => sortStays(stays), [stays]);
@@ -185,7 +199,7 @@ export default function Setup() {
 
   if (view === "done") {
     return (
-      <Shell step="READY">
+      <Shell step="READY" save={{ state: saveState, error: saveError }}>
         <div className="pane">
           <h1 className="ask">{trip?.name || "Your trip"} is ready</h1>
           <p className="hint">
@@ -210,7 +224,7 @@ export default function Setup() {
 
   // chain — the hub
   return (
-    <Shell step="2 / 2">
+    <Shell step="2 / 2" save={{ state: saveState, error: saveError }}>
       <div className="pane">
         <div className="steps"><i className="done" /><i className="on" /></div>
         <h1 className="ask">{trip?.name || "Your trip"}</h1>
@@ -247,17 +261,34 @@ export default function Setup() {
 
 /* ---------- shell ---------- */
 
-function Shell({ step, children }: { step: string; children: React.ReactNode }) {
+function Shell({ step, save, children }: {
+  step: string;
+  save?: { state: "idle" | "saving" | "saved" | "error"; error: string };
+  children: React.ReactNode;
+}) {
   const [backend, setBackend] = useState<"supabase" | "local">("local");
   useEffect(() => { setBackend(getStore().backend); }, []);
+
+  const failed = save?.state === "error";
+  const label = failed
+    ? "◉ NOT SAVED"
+    : save?.state === "saving" ? "◉ SAVING…"
+    : backend === "local" ? "◉ THIS DEVICE" : "◉ SYNCED";
+
   return (
     <main className="shell">
       <div className="topbar">
         <span>TRIPPER</span>
-        <span className={backend === "local" ? "badge local" : "badge"}>
-          {backend === "local" ? "◉ THIS DEVICE" : "◉ SYNCED"} {step && `· ${step}`}
+        <span className={failed ? "badge failed" : backend === "local" ? "badge local" : "badge"}>
+          {label} {step && `· ${step}`}
         </span>
       </div>
+      {failed && (
+        <div className="savefail">
+          Your last change wasn&rsquo;t saved — {save?.error}. Check your connection; it retries
+          on the next edit.
+        </div>
+      )}
       {children}
     </main>
   );
