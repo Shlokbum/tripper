@@ -146,7 +146,7 @@
   <header class="stack-sm col">
     <p class="eyebrow">Interactive prototype · v2</p>
     <h1>Tripper onboarding</h1>
-    <p class="lede">Clickable. Manual entry, explicit dates, editable stays, and an optional pass at transport. Screens are stripped to a question, the fields, and a button.</p>
+    <p class="lede">Clickable. Manual entry, explicit dates, and one screen that holds the whole trip — stays, transport, and what is still missing.</p>
   </header>
 
   <section>
@@ -166,8 +166,8 @@
           <p>Explicit dates mean the chain can be wrong. So the app checks it: two stays overlapping, a night with nowhere to sleep, dates outside the trip. It tells you rather than quietly fixing it.</p>
         </div>
         <div class="nt">
-          <h4>Transport is a separate, skippable pass</h4>
-          <p>Legs appear automatically wherever two consecutive stays are in different places. Step 3 lets you fill in the ones you know and skip the rest. Consecutive legs are allowed, so a ferry followed by a road transfer is two entries, not one vague one.</p>
+          <h4>One screen holds the whole trip</h4>
+          <p>Legs appear automatically wherever two consecutive stays are in different places. Tap one to set how you get there, or leave it — the app tracks what is missing. Consecutive legs are allowed, so a ferry followed by a road transfer is two entries, not one vague one.</p>
         </div>
         <div class="nt">
           <h4>Tap any stay to edit it</h4>
@@ -183,7 +183,7 @@
 
   <div class="note">
     <h3>Real versus faked</h3>
-    <p><strong>Real:</strong> the flow, explicit dates, validation, automatic leg detection, stay editing, and the transport pass.</p>
+    <p><strong>Real:</strong> the flow, explicit dates, validation, automatic leg detection, stay editing, and setting transport per leg.</p>
     <p><strong>Faked:</strong> only place search, which returns a sample list of ten Thai places instead of Google&rsquo;s. Everything else behaves as it will.</p>
   </div>
 
@@ -289,10 +289,10 @@
   function render() {
     var s = st.step, h = "";
     devTitle.textContent = s==="done" ? "TRIPPER" : "NEW TRIP";
-    devStep.textContent = ({welcome:"START",basics:"1 / 3",chain:"2 / 3",stay:"STAY",legs:"3 / 3",leg:"TRANSPORT",done:"READY"})[s]||"SETUP";
+    devStep.textContent = ({welcome:"START",basics:"1 / 2",chain:"2 / 2",stay:"STAY",leg:"TRANSPORT",done:"READY"})[s]||"SETUP";
 
     if (s==="welcome") {
-      h = '<div class="pane"><p class="ask">Set up your trip</p><p class="hint">Three steps. About three minutes.</p>'+
+      h = '<div class="pane"><p class="ask">Set up your trip</p><p class="hint">Two steps. About three minutes.</p>'+
           '<div class="btnrow stack"><button class="fill" data-go="basics">Start</button></div></div>';
     }
 
@@ -309,15 +309,21 @@
     }
 
     else if (s==="chain") {
-      var iss = issues();
-      h = '<div class="pane"><div class="steps"><i class="done"></i><i class="on"></i><i></i></div>'+
-          '<p class="ask">Where do you sleep?</p>';
-      h += iss.length
-        ? '<div class="flags">'+iss.slice(0,3).map(function(i){ return '<span class="flag warn">'+i.m+"</span>"; }).join("")+"</div>"
-        : (st.stays.length ? '<span class="flag ok">✓ every night placed</span>' : '<p class="hint">In order, first night to last.</p>');
+      var iss = issues(), un = legsUnset();
+      h = '<div class="pane"><div class="steps"><i class="done"></i><i class="on"></i></div>'+
+          '<p class="ask">Your trip</p>';
+      if (!st.stays.length) h += '<p class="hint">Add where you sleep, first night to last.</p>';
+      else {
+        h += '<div class="flags">';
+        h += iss.length
+          ? iss.slice(0,3).map(function(i){ return '<span class="flag warn">'+i.m+"</span>"; }).join("")
+          : '<span class="flag ok">✓ every night placed</span>';
+        if (un) h += '<span class="flag warn">'+un+(un===1?" leg":" legs")+" without transport — tap to add</span>";
+        h += "</div>";
+      }
       h += chainHTML();
       h += '<div class="btnrow stack"><button class="fill" data-go="stay">+ Add a stay</button>'+
-           '<button class="ghost" data-go="legs"'+(st.stays.length?"":" disabled")+">Continue</button></div></div>";
+           '<button class="ghost" data-go="done"'+(st.stays.length?"":" disabled")+">Done</button></div></div>";
     }
 
     else if (s==="stay") {
@@ -343,17 +349,6 @@
     }
 
 
-    else if (s==="legs") {
-      var ls = legList();
-      h = '<div class="pane"><div class="steps"><i class="done"></i><i class="done"></i><i class="on"></i></div>'+
-          '<p class="ask">Getting between places</p>';
-      h += ls.length
-        ? '<p class="hint">Fill in what you know. Skip the rest — the app will keep asking.</p>'
-        : '<p class="hint">No city changes to sort out.</p>';
-      h += chainHTML();
-      h += '<div class="btnrow stack"><button class="fill" data-go="done">'+(legsUnset()?"Skip the rest":"Finish")+"</button>"+
-           '<button class="ghost" data-go="chain">Back to stays</button></div></div>';
-    }
 
     else if (s==="leg") {
       var L = st.legs[st.legKey] || { mode:"", booked:false }, parts = (st.legKey||"").split(">");
@@ -365,8 +360,8 @@
           '<div class="fld"><label class="fl">Booked?</label><div class="seg-toggle">'+
           '<button class="'+(L.booked?"":"on")+'" data-booked="0">Not yet</button>'+
           '<button class="'+(L.booked?"on":"")+'" data-booked="1">Booked</button></div></div>'+
-          '<div class="btnrow"><button class="ghost" data-go="legs">Back</button>'+
-          '<button class="fill" data-go="legs">Done</button></div></div>';
+          '<div class="btnrow"><button class="ghost" data-go="chain">Back</button>'+
+          '<button class="fill" data-go="chain">Done</button></div></div>';
     }
 
     else if (s==="done") {

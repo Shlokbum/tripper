@@ -160,3 +160,24 @@ Browser  ◀──structured fields──  review screen, user confirms before s
 
 No OCR library is involved at any point — the PDF or photo goes to the model as
 a content block.
+
+---
+
+## Round 4 (2026-09-21): the verification screen was redundant
+
+The owner spotted that step 3 showed the same chain as step 2 with a different
+heading, and that "Continue" therefore led to a screen that asked him to confirm
+what he had just been looking at.
+
+He was right. The transit nodes were already tappable on the chain screen — the
+separate transport pass added a heading and nothing else.
+
+**Onboarding is now two steps.** The chain screen is the single hub: add stays,
+tap any leg to set transport, and finish from there. It carries every warning —
+unplaced nights, overlaps, and legs without transport — so one screen always
+shows the whole trip and everything still missing.
+
+The general lesson, worth applying to the remaining screens: **a screen that
+only re-presents what the previous screen showed is a step, not a safeguard.**
+Confirmation earns its place when something is about to be irreversible or when
+a machine produced the data — not after the user typed it themselves.
