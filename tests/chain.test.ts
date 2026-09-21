@@ -227,3 +227,56 @@ describe("transit segments", () => {
     expect(segs[0].travelDate).toBe("2026-09-26");
   });
 });
+
+describe("legs to and from home", () => {
+  it("adds no origin legs when no origin is set", () => {
+    expect(deriveLegs(realTrip, {})).toHaveLength(5);
+  });
+
+  it("adds an outbound and a return leg when an origin is set", () => {
+    const legs = deriveLegs(realTrip, {}, "Bangalore");
+    expect(legs).toHaveLength(7);
+    expect(legs[0]).toMatchObject({ fromPlace: "Bangalore", toPlace: "Surat Thani", travelDate: "2026-09-25" });
+    expect(legs[6]).toMatchObject({ fromPlace: "Bangkok", toPlace: "Bangalore", travelDate: "2026-10-04" });
+  });
+
+  it("dates the outbound leg to the first arrival and the return to the last departure", () => {
+    const legs = deriveLegs(realTrip, {}, "Bangalore");
+    expect(legs[0].travelDate).toBe(realTrip[0].arriveDate);
+    expect(legs[6].travelDate).toBe(realTrip[5].departDate);
+  });
+
+  it("adds no origin legs when there are no stays", () => {
+    expect(deriveLegs([], {}, "Bangalore")).toHaveLength(0);
+  });
+
+  it("uses a single stay for both ends of the trip", () => {
+    const one = [stay("only", "Bangkok", "2026-09-25", "2026-10-04")];
+    const legs = deriveLegs(one, {}, "Bangalore");
+    expect(legs).toHaveLength(2);
+    expect(legs[0].toPlace).toBe("Bangkok");
+    expect(legs[1].toPlace).toBe("Bangalore");
+  });
+
+  it("carries hops on the outbound flight", () => {
+    const fills: LegFills = { "origin>s1": [hop("Flight", true)] };
+    const legs = deriveLegs(realTrip, fills, "Bangalore");
+    expect(legSummary(legs[0])).toBe("Flight · booked");
+  });
+
+  it("counts origin legs as unset until filled", () => {
+    expect(unsetLegCount(realTrip, {}, "Bangalore")).toBe(7);
+    expect(unsetLegCount(realTrip, { "origin>s1": [hop("Flight")] }, "Bangalore")).toBe(6);
+  });
+
+  it("keeps origin legs out of the count when no origin is set", () => {
+    expect(unsetLegCount(realTrip, {})).toBe(5);
+  });
+
+  it("includes both flights in the transit segments", () => {
+    const segs = toTransitSegments(realTrip, {}, "Bangalore");
+    expect(segs).toHaveLength(7);
+    expect(segs[0].fromPlace).toBe("Bangalore");
+    expect(segs[6].toPlace).toBe("Bangalore");
+  });
+});

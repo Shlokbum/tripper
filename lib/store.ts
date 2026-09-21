@@ -152,6 +152,7 @@ class SupabaseStore implements Store {
       startDate: t.start_date,
       endDate: t.end_date,
       timezone: t.timezone,
+      originCity: t.origin_city ?? undefined,
     };
 
     const { data: rows } = await sb
@@ -221,6 +222,7 @@ class SupabaseStore implements Store {
       start_date: state.trip.startDate,
       end_date: state.trip.endDate,
       timezone: state.trip.timezone,
+      origin_city: state.trip.originCity ?? null,
     });
     if (tripErr) throw new Error(tripErr.message);
 

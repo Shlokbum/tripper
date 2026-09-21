@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { dayLabel, dayName, formatRange, formatShort, nightsIn } from "@/lib/dates";
 import {
-  chainIssues, deriveLegs, ensureDeparture, legKey, legSummary, nextArrival,
+  chainIssues, deriveLegs, ensureDeparture, legSummary, nextArrival,
   sortStays, unsetLegCount, type Leg, type LegFills,
 } from "@/lib/chain";
 import { getStore, newId, type TripState } from "@/lib/store";
@@ -98,8 +98,8 @@ export default function Setup() {
 
   const sorted = useMemo(() => sortStays(stays), [stays]);
   const issues = useMemo(() => chainIssues(trip, stays), [trip, stays]);
-  const legs = useMemo(() => deriveLegs(stays, legFills), [stays, legFills]);
-  const unsetLegs = unsetLegCount(stays, legFills);
+  const legs = useMemo(() => deriveLegs(stays, legFills, trip?.originCity), [stays, legFills, trip?.originCity]);
+  const unsetLegs = unsetLegCount(stays, legFills, trip?.originCity);
 
   const openAddStay = useCallback(() => {
     setEditingId(null);
@@ -253,7 +253,7 @@ export default function Setup() {
         )}
 
         <Chain
-          stays={sorted} legFills={legFills}
+          legs={legs} stays={sorted}
           onStay={openEditStay}
           onLeg={(key) => { setActiveLeg(key); setView("leg"); }}
         />
@@ -306,6 +306,7 @@ function Shell({ step, save, children }: {
 
 function Basics({ trip, onBack, onSave }: { trip: Trip | null; onBack: () => void; onSave: (t: Trip) => void }) {
   const [name, setName] = useState(trip?.name ?? "");
+  const [origin, setOrigin] = useState(trip?.originCity ?? "");
   const [start, setStart] = useState(trip?.startDate ?? "");
   const [end, setEnd] = useState(trip?.endDate ?? "");
 
@@ -321,6 +322,12 @@ function Basics({ trip, onBack, onSave }: { trip: Trip | null; onBack: () => voi
           <label className="fl" htmlFor="tname">Trip name</label>
           <input id="tname" type="text" value={name} placeholder="Thailand"
                  onChange={(e) => setName(e.target.value)} />
+        </div>
+
+        <div className="fld">
+          <label className="fl" htmlFor="torigin">Flying from</label>
+          <input id="torigin" type="text" value={origin} placeholder="Bangalore"
+                 onChange={(e) => setOrigin(e.target.value)} />
         </div>
 
         <div className="two">
@@ -342,6 +349,7 @@ function Basics({ trip, onBack, onSave }: { trip: Trip | null; onBack: () => voi
             id: trip?.id ?? newId(),
             name: name.trim(), countryCode: "TH",
             startDate: start, endDate: end, timezone: "Asia/Bangkok",
+            originCity: origin.trim() || undefined,
           })}>Continue</button>
         </div>
       </div>
@@ -351,22 +359,41 @@ function Basics({ trip, onBack, onSave }: { trip: Trip | null; onBack: () => voi
 
 /* ---------- the chain ---------- */
 
-function Chain({ stays, legFills, onStay, onLeg }: {
-  stays: Stay[]; legFills: LegFills;
+function Chain({ legs, stays, onStay, onLeg }: {
+  legs: Leg[]; stays: Stay[];
   onStay: (s: Stay) => void; onLeg: (key: string) => void;
 }) {
   if (stays.length === 0) {
     return <div className="empty">Nothing yet.<br />Add your first night.</div>;
   }
+
+  const legBefore = (s: Stay) => legs.find((l) => l.key === `origin>${s.id}`);
+  const legAfter = (s: Stay, next?: Stay) =>
+    legs.find((l) => l.key === (next ? `${s.id}>${next.id}` : `${s.id}>origin`));
+
+  const legNode = (leg: Leg) => (
+    <div className={`node gap${leg.hops.some((h) => h.mode) ? " set" : ""}`} key={leg.key}>
+      <span className="dt">
+        <b>{dayName(leg.travelDate)}</b>
+        {formatShort(leg.travelDate)}
+      </span>
+      <button className="bd" onClick={() => onLeg(leg.key)}>
+        <span className="nm">{leg.fromPlace} → {leg.toPlace}</span>
+        <span className="sub">{legSummary(leg)}</span>
+      </button>
+    </div>
+  );
+
   return (
     <div className="chain">
       {stays.map((s, i) => {
         const next = stays[i + 1];
+        const before = i === 0 ? legBefore(s) : undefined;
+        const after = legAfter(s, next);
         const nights = nightsIn(s.arriveDate, s.departDate);
-        const hops = next && next.placeName !== s.placeName ? (legFills[legKey(s, next)] ?? []) : [];
-        const hasTransport = hops.some((h) => h.mode);
         return (
           <div key={s.id}>
+            {before && legNode(before)}
             <div className="node">
               <span className="dt">
                 <b>{dayLabel(s.arriveDate, s.departDate)}</b>
@@ -381,20 +408,7 @@ function Chain({ stays, legFills, onStay, onLeg }: {
                 {s.notes && <span className="note-mark">✎ note</span>}
               </button>
             </div>
-            {next && next.placeName !== s.placeName && (
-              <div className={`node gap${hasTransport ? " set" : ""}`}>
-                <span className="dt">
-                  <b>{dayName(s.departDate)}</b>
-                  {formatShort(s.departDate)}
-                </span>
-                <button className="bd" onClick={() => onLeg(legKey(s, next))}>
-                  <span className="nm">→ {next.placeName}</span>
-                  <span className="sub">
-                    {legSummary({ key: "", fromPlace: s.placeName, toPlace: next.placeName, travelDate: s.departDate, hops })}
-                  </span>
-                </button>
-              </div>
-            )}
+            {after && legNode(after)}
           </div>
         );
       })}

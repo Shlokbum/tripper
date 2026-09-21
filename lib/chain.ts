@@ -28,9 +28,35 @@ export function legKey(a: Stay, b: Stay): string {
   return `${a.id}>${b.id}`;
 }
 
-export function deriveLegs(stays: Stay[], fills: LegFills = {}): Leg[] {
+/** Keys for the two legs that connect home to the trip. */
+export const OUTBOUND_KEY = (first: Stay) => `origin>${first.id}`;
+export const RETURN_KEY = (last: Stay) => `${last.id}>origin`;
+
+/**
+ * Every leg of the trip, including the flights at either end.
+ *
+ * Inter-stay legs come from consecutive stays in different places. The outbound
+ * and return legs need an origin, because there is no stay at the home end.
+ */
+export function deriveLegs(stays: Stay[], fills: LegFills = {}, originCity?: string): Leg[] {
   const sorted = sortStays(stays);
   const legs: Leg[] = [];
+  const hopsFor = (key: string) => {
+    const stored = fills[key];
+    return Array.isArray(stored) ? stored : [];
+  };
+
+  if (originCity && sorted.length) {
+    const first = sorted[0];
+    legs.push({
+      key: OUTBOUND_KEY(first),
+      fromPlace: originCity,
+      toPlace: first.placeName,
+      travelDate: first.arriveDate,
+      hops: hopsFor(OUTBOUND_KEY(first)),
+    });
+  }
+
   for (let i = 0; i < sorted.length - 1; i++) {
     const a = sorted[i];
     const b = sorted[i + 1];
@@ -47,12 +73,24 @@ export function deriveLegs(stays: Stay[], fills: LegFills = {}): Leg[] {
       hops: Array.isArray(stored) ? stored : [],
     });
   }
+
+  if (originCity && sorted.length) {
+    const last = sorted[sorted.length - 1];
+    legs.push({
+      key: RETURN_KEY(last),
+      fromPlace: last.placeName,
+      toPlace: originCity,
+      travelDate: last.departDate,
+      hops: hopsFor(RETURN_KEY(last)),
+    });
+  }
+
   return legs;
 }
 
 /** A leg counts as unset until at least one hop has a mode chosen. */
-export function unsetLegCount(stays: Stay[], fills: LegFills): number {
-  return deriveLegs(stays, fills).filter((l) => !l.hops.some((h) => h.mode)).length;
+export function unsetLegCount(stays: Stay[], fills: LegFills, originCity?: string): number {
+  return deriveLegs(stays, fills, originCity).filter((l) => !l.hops.some((h) => h.mode)).length;
 }
 
 /** One-line summary of a leg: "Ferry → Van" or "Ferry · booked". */
@@ -126,8 +164,8 @@ export function totalNightsPlaced(stays: Stay[]): number {
   return stays.reduce((sum, s) => sum + nightsIn(s.arriveDate, s.departDate), 0);
 }
 
-export function toTransitSegments(stays: Stay[], fills: LegFills): Transit[] {
-  return deriveLegs(stays, fills).map((l) => ({
+export function toTransitSegments(stays: Stay[], fills: LegFills, originCity?: string): Transit[] {
+  return deriveLegs(stays, fills, originCity).map((l) => ({
     id: l.key,
     kind: "transit" as const,
     fromPlace: l.fromPlace,

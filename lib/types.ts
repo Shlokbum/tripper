@@ -10,6 +10,8 @@ export interface Trip {
   startDate: IsoDate;
   endDate: IsoDate;
   timezone: string;
+  /** Where you fly from and back to. Gives the trip's first and last legs a home. */
+  originCity?: string;
 }
 
 /** A place you sleep. The anchor everything else resolves against. */
