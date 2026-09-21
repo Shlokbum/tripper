@@ -1,0 +1,46 @@
+// Calendar-date helpers. Dates here are "YYYY-MM-DD" strings representing a day
+// on a wall calendar, not instants in time.
+//
+// Never use Date.prototype.toISOString() in this file. It converts to UTC, so
+// anywhere east of Greenwich — IST (+5:30), ICT (+7) — local midnight falls on
+// the previous UTC day and every date silently shifts back one.
+
+export type IsoDate = string;
+
+function parse(iso: IsoDate): Date {
+  return new Date(`${iso}T00:00:00`);
+}
+
+export function toIso(d: Date): IsoDate {
+  const m = String(d.getMonth() + 1).padStart(2, "0");
+  const day = String(d.getDate()).padStart(2, "0");
+  return `${d.getFullYear()}-${m}-${day}`;
+}
+
+export function addDays(iso: IsoDate, n: number): IsoDate {
+  const d = parse(iso);
+  d.setDate(d.getDate() + n);
+  return toIso(d);
+}
+
+/** Whole days from `a` to `b`. Negative when b precedes a. */
+export function daysBetween(a: IsoDate, b: IsoDate): number {
+  return Math.round((parse(b).getTime() - parse(a).getTime()) / 86_400_000);
+}
+
+const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+
+export function formatShort(iso: IsoDate): string {
+  if (!iso) return "";
+  const d = parse(iso);
+  return `${d.getDate()} ${MONTHS[d.getMonth()]}`;
+}
+
+export function formatRange(from: IsoDate, to: IsoDate): string {
+  const nights = Math.max(1, daysBetween(from, to));
+  return nights > 1 ? `${formatShort(from)}–${formatShort(addDays(to, -1))}` : formatShort(from);
+}
+
+export function nightsIn(from: IsoDate, to: IsoDate): number {
+  return Math.max(0, daysBetween(from, to));
+}

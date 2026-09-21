@@ -51,3 +51,8 @@ scratch/
 # --- Personal trip data (keep out of git unless deliberately shared) ---
 # Move anything with booking refs, passport numbers, or addresses here.
 private/
+
+# --- Next.js ---
+.next/
+next-env.d.ts
+.vercel

@@ -1,0 +1,547 @@
+"use client";
+
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { formatRange, formatShort, nightsIn } from "@/lib/dates";
+import {
+  chainIssues, deriveLegs, ensureDeparture, legKey, nextArrival,
+  sortStays, unsetLegCount, type LegFills,
+} from "@/lib/chain";
+import { getStore, newId, type TripState } from "@/lib/store";
+import { SUGGESTED_PLACES, TRANSIT_MODES, type PlaceResult, type Stay, type TransitMode, type Trip } from "@/lib/types";
+
+type View = "loading" | "welcome" | "basics" | "chain" | "stay" | "leg" | "done";
+
+interface Draft {
+  placeName: string;
+  query: string;
+  arriveDate: string;
+  departDate: string;
+  hotelName: string;
+  hotelPlaceId?: string;
+  lat?: number;
+  lng?: number;
+  addressLatin?: string;
+  addressLocal?: string;
+  confirmationCode: string;
+}
+
+const emptyDraft = (arrive: string): Draft => ({
+  placeName: "", query: "", arriveDate: arrive, departDate: "",
+  hotelName: "", confirmationCode: "",
+});
+
+export default function Setup() {
+  const [view, setView] = useState<View>("loading");
+  const [trip, setTrip] = useState<Trip | null>(null);
+  const [stays, setStays] = useState<Stay[]>([]);
+  const [legFills, setLegFills] = useState<LegFills>({});
+  const [draft, setDraft] = useState<Draft | null>(null);
+  const [editingId, setEditingId] = useState<string | null>(null);
+  const [activeLeg, setActiveLeg] = useState<string | null>(null);
+
+  const store = useMemo(() => getStore(), []);
+  const hydrated = useRef(false);
+
+  useEffect(() => {
+    let alive = true;
+    store.load().then((s: TripState) => {
+      if (!alive) return;
+      setTrip(s.trip);
+      setStays(s.stays);
+      setLegFills(s.legFills);
+      hydrated.current = true;
+      setView(s.trip ? "chain" : "welcome");
+    });
+    return () => { alive = false; };
+  }, [store]);
+
+  // Persist on every change once the initial load has settled.
+  useEffect(() => {
+    if (!hydrated.current) return;
+    void store.save({ trip, stays, legFills });
+  }, [trip, stays, legFills, store]);
+
+  const sorted = useMemo(() => sortStays(stays), [stays]);
+  const issues = useMemo(() => chainIssues(trip, stays), [trip, stays]);
+  const legs = useMemo(() => deriveLegs(stays, legFills), [stays, legFills]);
+  const unsetLegs = unsetLegCount(stays, legFills);
+
+  const openAddStay = useCallback(() => {
+    setEditingId(null);
+    setDraft(emptyDraft(nextArrival(trip, stays)));
+    setView("stay");
+  }, [trip, stays]);
+
+  const openEditStay = useCallback((s: Stay) => {
+    setEditingId(s.id);
+    setDraft({
+      placeName: s.placeName, query: s.placeName,
+      arriveDate: s.arriveDate, departDate: s.departDate,
+      hotelName: s.hotelName ?? "", hotelPlaceId: s.hotelPlaceId,
+      lat: s.lat, lng: s.lng, addressLatin: s.addressLatin, addressLocal: s.addressLocal,
+      confirmationCode: s.confirmationCode ?? "",
+    });
+    setView("stay");
+  }, []);
+
+  const commitStay = useCallback(() => {
+    if (!draft || !draft.placeName || !draft.arriveDate || draft.departDate <= draft.arriveDate) return;
+    const rec: Stay = {
+      id: editingId ?? newId(),
+      kind: "stay",
+      placeName: draft.placeName,
+      arriveDate: draft.arriveDate,
+      departDate: draft.departDate,
+      hotelName: draft.hotelName || undefined,
+      hotelPlaceId: draft.hotelPlaceId,
+      lat: draft.lat, lng: draft.lng,
+      addressLatin: draft.addressLatin, addressLocal: draft.addressLocal,
+      confirmationCode: draft.confirmationCode || undefined,
+    };
+    setStays((prev) => (editingId ? prev.map((s) => (s.id === editingId ? rec : s)) : [...prev, rec]));
+    setDraft(null); setEditingId(null); setView("chain");
+  }, [draft, editingId]);
+
+  const deleteStay = useCallback(() => {
+    if (!editingId) return;
+    setStays((prev) => prev.filter((s) => s.id !== editingId));
+    setDraft(null); setEditingId(null); setView("chain");
+  }, [editingId]);
+
+  if (view === "loading") {
+    return <Shell step="">{<div className="pane"><p className="hint">Loading…</p></div>}</Shell>;
+  }
+
+  if (view === "welcome") {
+    return (
+      <Shell step="START">
+        <div className="pane">
+          <h1 className="ask">Set up your trip</h1>
+          <p className="hint">Two steps. About three minutes.</p>
+          {store.backend === "local" && (
+            <p className="notice">
+              Running on this device only — no database is connected yet, so your trip
+              lives in this browser. Add the Supabase keys and it syncs everywhere.
+            </p>
+          )}
+          <div className="btnrow stack">
+            <button className="fill" onClick={() => setView("basics")}>Start</button>
+          </div>
+        </div>
+      </Shell>
+    );
+  }
+
+  if (view === "basics") {
+    return <Basics trip={trip} onBack={() => setView("welcome")} onSave={(t) => { setTrip(t); setView("chain"); }} />;
+  }
+
+  if (view === "stay" && draft) {
+    return (
+      <StayForm
+        draft={draft} setDraft={setDraft} editing={Boolean(editingId)}
+        onCancel={() => { setDraft(null); setEditingId(null); setView("chain"); }}
+        onDelete={deleteStay} onSave={commitStay}
+      />
+    );
+  }
+
+  if (view === "leg" && activeLeg) {
+    const leg = legs.find((l) => l.key === activeLeg);
+    if (leg) {
+      return (
+        <LegForm
+          leg={leg}
+          onSet={(mode, isBooked) => setLegFills((p) => ({ ...p, [activeLeg]: { mode, isBooked } }))}
+          onDone={() => { setActiveLeg(null); setView("chain"); }}
+        />
+      );
+    }
+  }
+
+  if (view === "done") {
+    return (
+      <Shell step="READY">
+        <div className="pane">
+          <h1 className="ask">{trip?.name || "Your trip"} is ready</h1>
+          <p className="hint">
+            {sorted.length} {sorted.length === 1 ? "stay" : "stays"} · {legs.length}{" "}
+            {legs.length === 1 ? "leg" : "legs"} · {sorted.reduce((n, s) => n + nightsIn(s.arriveDate, s.departDate), 0)} nights
+          </p>
+          <div className="flags">
+            <span className="flag ok">✓ Saved</span>
+            {unsetLegs > 0 && (
+              <span className="flag warn">
+                {unsetLegs} {unsetLegs === 1 ? "leg" : "legs"} without transport
+              </span>
+            )}
+          </div>
+          <div className="btnrow stack">
+            <button className="ghost" onClick={() => setView("chain")}>Back to my trip</button>
+          </div>
+        </div>
+      </Shell>
+    );
+  }
+
+  // chain — the hub
+  return (
+    <Shell step="2 / 2">
+      <div className="pane">
+        <div className="steps"><i className="done" /><i className="on" /></div>
+        <h1 className="ask">{trip?.name || "Your trip"}</h1>
+
+        {sorted.length === 0 ? (
+          <p className="hint">Add where you sleep, first night to last.</p>
+        ) : (
+          <div className="flags">
+            {issues.length > 0
+              ? issues.slice(0, 3).map((i, n) => <span key={n} className="flag warn">{i.message}</span>)
+              : <span className="flag ok">✓ every night placed</span>}
+            {unsetLegs > 0 && (
+              <span className="flag warn">
+                {unsetLegs} {unsetLegs === 1 ? "leg" : "legs"} without transport — tap to add
+              </span>
+            )}
+          </div>
+        )}
+
+        <Chain
+          stays={sorted} legFills={legFills}
+          onStay={openEditStay}
+          onLeg={(key) => { setActiveLeg(key); setView("leg"); }}
+        />
+
+        <div className="btnrow stack">
+          <button className="fill" onClick={openAddStay}>+ Add a stay</button>
+          <button className="ghost" disabled={sorted.length === 0} onClick={() => setView("done")}>Done</button>
+        </div>
+      </div>
+    </Shell>
+  );
+}
+
+/* ---------- shell ---------- */
+
+function Shell({ step, children }: { step: string; children: React.ReactNode }) {
+  const [backend, setBackend] = useState<"supabase" | "local">("local");
+  useEffect(() => { setBackend(getStore().backend); }, []);
+  return (
+    <main className="shell">
+      <div className="topbar">
+        <span>TRIPPER</span>
+        <span className={backend === "local" ? "badge local" : "badge"}>
+          {backend === "local" ? "◉ THIS DEVICE" : "◉ SYNCED"} {step && `· ${step}`}
+        </span>
+      </div>
+      {children}
+    </main>
+  );
+}
+
+/* ---------- step 1 ---------- */
+
+function Basics({ trip, onBack, onSave }: { trip: Trip | null; onBack: () => void; onSave: (t: Trip) => void }) {
+  const [name, setName] = useState(trip?.name ?? "");
+  const [start, setStart] = useState(trip?.startDate ?? "");
+  const [end, setEnd] = useState(trip?.endDate ?? "");
+
+  const valid = name.trim() && start && end && end > start;
+
+  return (
+    <Shell step="1 / 2">
+      <div className="pane">
+        <div className="steps"><i className="on" /><i /></div>
+        <h1 className="ask">Where and when?</h1>
+
+        <div className="fld">
+          <label className="fl" htmlFor="tname">Trip name</label>
+          <input id="tname" type="text" value={name} placeholder="Thailand"
+                 onChange={(e) => setName(e.target.value)} />
+        </div>
+
+        <div className="two">
+          <div className="fld">
+            <label className="fl" htmlFor="tstart">Arrive</label>
+            <input id="tstart" type="date" value={start} onChange={(e) => setStart(e.target.value)} />
+          </div>
+          <div className="fld">
+            <label className="fl" htmlFor="tend">Leave</label>
+            <input id="tend" type="date" value={end} onChange={(e) => setEnd(e.target.value)} />
+          </div>
+        </div>
+
+        {start && end && end <= start && <span className="flag warn">Return date must be after arrival</span>}
+
+        <div className="btnrow">
+          <button className="ghost" onClick={onBack}>Back</button>
+          <button className="fill" disabled={!valid} onClick={() => onSave({
+            id: trip?.id ?? newId(),
+            name: name.trim(), countryCode: "TH",
+            startDate: start, endDate: end, timezone: "Asia/Bangkok",
+          })}>Continue</button>
+        </div>
+      </div>
+    </Shell>
+  );
+}
+
+/* ---------- the chain ---------- */
+
+function Chain({ stays, legFills, onStay, onLeg }: {
+  stays: Stay[]; legFills: LegFills;
+  onStay: (s: Stay) => void; onLeg: (key: string) => void;
+}) {
+  if (stays.length === 0) {
+    return <div className="empty">Nothing yet.<br />Add your first night.</div>;
+  }
+  return (
+    <div className="chain">
+      {stays.map((s, i) => {
+        const next = stays[i + 1];
+        const nights = nightsIn(s.arriveDate, s.departDate);
+        const fill = next && next.placeName !== s.placeName ? legFills[legKey(s, next)] : undefined;
+        return (
+          <div key={s.id}>
+            <div className="node">
+              <span className="dt">{formatRange(s.arriveDate, s.departDate)}</span>
+              <button className="bd" onClick={() => onStay(s)}>
+                <span className="nm">{s.placeName}</span>
+                <span className="sub">
+                  {s.hotelName ? `${s.hotelName} · ` : ""}{nights} {nights === 1 ? "night" : "nights"}
+                  {s.confirmationCode ? ` · ${s.confirmationCode}` : ""}
+                </span>
+                {s.addressLocal && <span className="th">{s.addressLocal}</span>}
+              </button>
+            </div>
+            {next && next.placeName !== s.placeName && (
+              <div className={`node gap${fill?.mode ? " set" : ""}`}>
+                <span className="dt">{formatShort(s.departDate)}</span>
+                <button className="bd" onClick={() => onLeg(legKey(s, next))}>
+                  <span className="nm">→ {next.placeName}</span>
+                  <span className="sub">
+                    {fill?.mode ? `${fill.mode} · ${fill.isBooked ? "booked" : "not booked"}` : "tap to add transport"}
+                  </span>
+                </button>
+              </div>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
+
+/* ---------- add / edit a stay ---------- */
+
+function StayForm({ draft, setDraft, editing, onCancel, onDelete, onSave }: {
+  draft: Draft; setDraft: (d: Draft | ((p: Draft | null) => Draft | null)) => void;
+  editing: boolean; onCancel: () => void; onDelete: () => void; onSave: () => void;
+}) {
+  const update = (patch: Partial<Draft>) =>
+    setDraft((p) => (p ? { ...p, ...patch } : p));
+
+  const placeHits = draft.query && draft.query !== draft.placeName
+    ? SUGGESTED_PLACES.filter((p) => p.name.toLowerCase().includes(draft.query.toLowerCase())).slice(0, 5)
+    : [];
+
+  const pickPlace = (name: string) => {
+    const arrive = draft.arriveDate;
+    update({ placeName: name, query: name, departDate: ensureDeparture(arrive, draft.departDate) });
+  };
+
+  const setArrive = (value: string) =>
+    update({ arriveDate: value, departDate: ensureDeparture(value, draft.departDate) });
+
+  const canSave = Boolean(draft.placeName && draft.arriveDate && draft.departDate > draft.arriveDate);
+
+  return (
+    <Shell step="STAY">
+      <div className="pane">
+        <h1 className="ask">{editing ? "Edit stay" : "Add a stay"}</h1>
+
+        <div className="fld">
+          <label className="fl" htmlFor="q">Where</label>
+          <input id="q" type="text" autoComplete="off" placeholder="Town or island"
+                 value={draft.query}
+                 onChange={(e) => update({ query: e.target.value, placeName: e.target.value === draft.placeName ? draft.placeName : "" })} />
+        </div>
+
+        {placeHits.length > 0 && (
+          <div className="sugg">
+            {placeHits.map((p) => (
+              <button key={p.name} onClick={() => pickPlace(p.name)}>
+                {p.name}<span className="sub">{p.region}</span>
+              </button>
+            ))}
+          </div>
+        )}
+
+        {!draft.placeName && draft.query.trim().length > 1 && (
+          <button className="ghost" onClick={() => pickPlace(draft.query.trim())}>
+            Use &ldquo;{draft.query.trim()}&rdquo;
+          </button>
+        )}
+
+        {draft.placeName && (
+          <>
+            <div className="two">
+              <div className="fld">
+                <label className="fl" htmlFor="df">Arrive</label>
+                <input id="df" type="date" value={draft.arriveDate} onChange={(e) => setArrive(e.target.value)} />
+              </div>
+              <div className="fld">
+                <label className="fl" htmlFor="dt">Leave</label>
+                <input id="dt" type="date" value={draft.departDate} min={draft.arriveDate}
+                       onChange={(e) => update({ departDate: e.target.value })} />
+              </div>
+            </div>
+
+            <HotelField draft={draft} update={update} />
+
+            <div className="fld">
+              <label className="fl" htmlFor="cc">Confirmation</label>
+              <input id="cc" type="text" value={draft.confirmationCode} placeholder="you can add this later"
+                     onChange={(e) => update({ confirmationCode: e.target.value })} />
+            </div>
+          </>
+        )}
+
+        <div className="btnrow">
+          {editing
+            ? <button className="ghost" onClick={onDelete}>Delete</button>
+            : <button className="ghost" onClick={onCancel}>Cancel</button>}
+          <button className="fill" disabled={!canSave} onClick={onSave}>{editing ? "Save" : "Add"}</button>
+        </div>
+      </div>
+    </Shell>
+  );
+}
+
+/* ---------- hotel, via Places when a key is configured ---------- */
+
+interface Suggestion { placeId: string; name: string; secondary: string }
+
+function HotelField({ draft, update }: { draft: Draft; update: (p: Partial<Draft>) => void }) {
+  const [query, setQuery] = useState(draft.hotelName);
+  const [hits, setHits] = useState<Suggestion[]>([]);
+  const [configured, setConfigured] = useState<boolean | null>(null);
+  const [busy, setBusy] = useState(false);
+  const session = useRef<string>(newId());
+
+  useEffect(() => { setQuery(draft.hotelName); }, [draft.hotelName]);
+
+  // Debounced — one request per pause in typing, not per keystroke.
+  useEffect(() => {
+    if (!query || query === draft.hotelName || query.trim().length < 3) { setHits([]); return; }
+    const t = setTimeout(async () => {
+      try {
+        const res = await fetch("/api/places/autocomplete", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ query, bias: draft.placeName, sessionToken: session.current }),
+        });
+        const data = await res.json();
+        setConfigured(data.configured);
+        setHits(data.suggestions ?? []);
+      } catch { setHits([]); }
+    }, 350);
+    return () => clearTimeout(t);
+  }, [query, draft.hotelName, draft.placeName]);
+
+  const choose = async (s: Suggestion) => {
+    setBusy(true); setHits([]);
+    update({ hotelName: s.name, hotelPlaceId: s.placeId });
+    try {
+      const res = await fetch("/api/places/details", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ placeId: s.placeId, localLanguage: "th" }),
+      });
+      const data = await res.json();
+      const p: PlaceResult | undefined = data.place;
+      if (p) update({
+        hotelName: p.name || s.name, hotelPlaceId: p.placeId,
+        addressLatin: p.addressLatin, addressLocal: p.addressLocal,
+        lat: p.lat, lng: p.lng,
+      });
+    } catch { /* keep the name; the address can be added later */ }
+    session.current = newId();
+    setBusy(false);
+  };
+
+  return (
+    <div className="fld">
+      <label className="fl" htmlFor="hh">Hotel</label>
+      <input id="hh" type="text" autoComplete="off" value={query}
+             placeholder={configured === false ? "you can add this later" : "search for your hotel"}
+             onChange={(e) => {
+               setQuery(e.target.value);
+               update({ hotelName: e.target.value, hotelPlaceId: undefined, addressLatin: undefined, addressLocal: undefined, lat: undefined, lng: undefined });
+             }} />
+
+      {busy && <p className="hint" style={{ marginTop: 6 }}>Looking up the address…</p>}
+
+      {hits.length > 0 && (
+        <div className="sugg" style={{ marginTop: 8 }}>
+          {hits.map((s) => (
+            <button key={s.placeId} onClick={() => choose(s)}>
+              {s.name}<span className="sub">{s.secondary}</span>
+            </button>
+          ))}
+        </div>
+      )}
+
+      {draft.addressLocal && (
+        <div className="found" style={{ marginTop: 8 }}>
+          <span className="k">Address</span>
+          <span className="thv">{draft.addressLocal}</span>
+          <span className="v" style={{ fontSize: 12.5, color: "var(--ink-2)" }}>{draft.addressLatin}</span>
+        </div>
+      )}
+
+      {configured === false && query.trim().length > 2 && (
+        <p className="hint" style={{ marginTop: 6 }}>
+          Hotel search is off until a Places key is set. The name is saved either way.
+        </p>
+      )}
+    </div>
+  );
+}
+
+/* ---------- transport for one leg ---------- */
+
+function LegForm({ leg, onSet, onDone }: {
+  leg: { fromPlace: string; toPlace: string; mode?: TransitMode; isBooked: boolean };
+  onSet: (mode: TransitMode | undefined, isBooked: boolean) => void;
+  onDone: () => void;
+}) {
+  return (
+    <Shell step="TRANSPORT">
+      <div className="pane">
+        <h1 className="ask">{leg.fromPlace} → {leg.toPlace}</h1>
+        <p className="hint">Add another stay in between if it takes more than one hop.</p>
+
+        <div className="fld">
+          <span className="fl">How</span>
+          <div className="modes">
+            {TRANSIT_MODES.map((m) => (
+              <button key={m} className={leg.mode === m ? "on" : ""} onClick={() => onSet(m, leg.isBooked)}>{m}</button>
+            ))}
+          </div>
+        </div>
+
+        <div className="fld">
+          <span className="fl">Booked?</span>
+          <div className="toggle">
+            <button className={leg.isBooked ? "" : "on"} onClick={() => onSet(leg.mode, false)}>Not yet</button>
+            <button className={leg.isBooked ? "on" : ""} onClick={() => onSet(leg.mode, true)}>Booked</button>
+          </div>
+        </div>
+
+        <div className="btnrow">
+          <button className="ghost" onClick={onDone}>Back</button>
+          <button className="fill" onClick={onDone}>Done</button>
+        </div>
+      </div>
+    </Shell>
+  );
+}

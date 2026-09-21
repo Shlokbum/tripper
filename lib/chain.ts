@@ -1,0 +1,127 @@
+// Derivations over the segment chain. Pure functions — no storage, no React.
+//
+// The chain is the ordered sequence of stays. Transit segments between them are
+// *derived*, not entered: wherever two consecutive stays are in different
+// places, a leg exists. The user fills in how they get there, or doesn't.
+
+import { addDays, daysBetween, nightsIn, type IsoDate } from "./dates";
+import type { Stay, Transit, TransitMode, Trip } from "./types";
+
+export interface Leg {
+  key: string;
+  fromPlace: string;
+  toPlace: string;
+  travelDate: IsoDate;
+  mode?: TransitMode;
+  isBooked: boolean;
+}
+
+export type LegFills = Record<string, { mode?: TransitMode; isBooked: boolean }>;
+
+export function sortStays(stays: Stay[]): Stay[] {
+  return [...stays].sort((a, b) =>
+    a.arriveDate < b.arriveDate ? -1 : a.arriveDate > b.arriveDate ? 1 : 0
+  );
+}
+
+export function legKey(a: Stay, b: Stay): string {
+  return `${a.id}>${b.id}`;
+}
+
+export function deriveLegs(stays: Stay[], fills: LegFills = {}): Leg[] {
+  const sorted = sortStays(stays);
+  const legs: Leg[] = [];
+  for (let i = 0; i < sorted.length - 1; i++) {
+    const a = sorted[i];
+    const b = sorted[i + 1];
+    if (a.placeName === b.placeName) continue;
+    const key = legKey(a, b);
+    const fill = fills[key];
+    legs.push({
+      key,
+      fromPlace: a.placeName,
+      toPlace: b.placeName,
+      travelDate: a.departDate,
+      mode: fill?.mode,
+      isBooked: fill?.isBooked ?? false,
+    });
+  }
+  return legs;
+}
+
+export function unsetLegCount(stays: Stay[], fills: LegFills): number {
+  return deriveLegs(stays, fills).filter((l) => !l.mode).length;
+}
+
+export interface ChainIssue {
+  kind: "gap-start" | "gap-mid" | "overlap" | "gap-end" | "past-end";
+  message: string;
+}
+
+/**
+ * Explicit dates mean the chain can be inconsistent. We report rather than
+ * silently repair — the app never overrides what the user entered.
+ */
+export function chainIssues(trip: Trip | null, stays: Stay[]): ChainIssue[] {
+  const sorted = sortStays(stays);
+  if (!trip || sorted.length === 0) return [];
+  const out: ChainIssue[] = [];
+  const plural = (n: number) => (n === 1 ? "night" : "nights");
+
+  const first = sorted[0];
+  if (first.arriveDate > trip.startDate) {
+    const n = daysBetween(trip.startDate, first.arriveDate);
+    out.push({ kind: "gap-start", message: `${n} ${plural(n)} unplaced at the start` });
+  }
+
+  for (let i = 0; i < sorted.length - 1; i++) {
+    const a = sorted[i];
+    const b = sorted[i + 1];
+    if (b.arriveDate < a.departDate) {
+      out.push({ kind: "overlap", message: `${a.placeName} and ${b.placeName} overlap` });
+    } else if (b.arriveDate > a.departDate) {
+      const n = daysBetween(a.departDate, b.arriveDate);
+      out.push({ kind: "gap-mid", message: `${n} ${plural(n)} with nowhere to sleep after ${a.placeName}` });
+    }
+  }
+
+  const last = sorted[sorted.length - 1];
+  if (last.departDate < trip.endDate) {
+    const n = daysBetween(last.departDate, trip.endDate);
+    out.push({ kind: "gap-end", message: `${n} ${plural(n)} unplaced at the end` });
+  } else if (last.departDate > trip.endDate) {
+    out.push({ kind: "past-end", message: "Last stay runs past your return date" });
+  }
+
+  return out;
+}
+
+/** Where the next stay should default to arriving: when the last one ends. */
+export function nextArrival(trip: Trip | null, stays: Stay[]): IsoDate {
+  const sorted = sortStays(stays);
+  if (sorted.length) return sorted[sorted.length - 1].departDate;
+  return trip?.startDate ?? "";
+}
+
+/** Leave is always at least one night after arrive. */
+export function ensureDeparture(arrive: IsoDate, depart: IsoDate): IsoDate {
+  if (!arrive) return depart;
+  if (!depart || depart <= arrive) return addDays(arrive, 1);
+  return depart;
+}
+
+export function totalNightsPlaced(stays: Stay[]): number {
+  return stays.reduce((sum, s) => sum + nightsIn(s.arriveDate, s.departDate), 0);
+}
+
+export function toTransitSegments(stays: Stay[], fills: LegFills): Transit[] {
+  return deriveLegs(stays, fills).map((l) => ({
+    id: l.key,
+    kind: "transit" as const,
+    fromPlace: l.fromPlace,
+    toPlace: l.toPlace,
+    travelDate: l.travelDate,
+    mode: l.mode,
+    isBooked: l.isBooked,
+  }));
+}
