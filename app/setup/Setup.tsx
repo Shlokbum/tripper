@@ -10,9 +10,12 @@ import { getStore, newId, type TripState } from "@/lib/store";
 import { useSession } from "@/lib/auth";
 import SignIn from "@/components/SignIn";
 import SetPassword from "@/components/SetPassword";
+import Now from "@/components/Now";
+import { localToday } from "@/lib/now";
+import { mapsUrl } from "@/lib/maps";
 import { HOP_LABELS, SUGGESTED_PLACES, TRANSIT_MODES, type Hop, type PlaceResult, type Stay, type TransitMode, type Trip } from "@/lib/types";
 
-type View = "loading" | "welcome" | "basics" | "chain" | "stay" | "leg" | "done";
+type View = "loading" | "welcome" | "basics" | "now" | "chain" | "stay" | "leg" | "done";
 
 interface Draft {
   placeName: string;
@@ -31,16 +34,6 @@ interface Draft {
   /** Coordinates of the destination, used to bias hotel search. */
   placeLat?: number;
   placeLng?: number;
-}
-
-/** Prefer the place id — it resolves to the exact listing, not a name search. */
-function mapsUrl(d: { hotelPlaceId?: string; hotelName?: string; lat?: number; lng?: number }): string {
-  const base = "https://www.google.com/maps/search/?api=1";
-  if (d.hotelPlaceId) {
-    return `${base}&query=${encodeURIComponent(d.hotelName ?? "")}&query_place_id=${d.hotelPlaceId}`;
-  }
-  if (d.lat != null && d.lng != null) return `${base}&query=${d.lat},${d.lng}`;
-  return `${base}&query=${encodeURIComponent(d.hotelName ?? "")}`;
 }
 
 const emptyDraft = (arrive: string): Draft => ({
@@ -73,7 +66,9 @@ export default function Setup() {
       setStays(s.stays);
       setLegFills(s.legFills);
       hydrated.current = true;
-      setView(s.trip ? "chain" : "welcome");
+      // Always open on Now, never where you left off: what is useful depends on
+      // the moment, not on what you were last doing.
+      setView(s.trip ? "now" : "welcome");
     });
     return () => { alive = false; };
   }, [store, canLoad]);
@@ -177,6 +172,20 @@ export default function Setup() {
     );
   }
 
+  if (view === "now") {
+    return (
+      <Shell step="NOW" save={{ state: saveState, error: saveError }} tab="now" onTab={setView}>
+        <Now
+          trip={trip} stays={sorted} legFills={legFills}
+          today={localToday(trip?.timezone ?? "Asia/Bangkok")}
+          onOpenStay={openEditStay}
+          onOpenLeg={(key) => { setActiveLeg(key); setView("leg"); }}
+          onOpenTrip={() => setView("chain")}
+        />
+      </Shell>
+    );
+  }
+
   if (view === "basics") {
     return (
       <Basics
@@ -237,9 +246,8 @@ export default function Setup() {
 
   // chain — the hub
   return (
-    <Shell step="2 / 2" save={{ state: saveState, error: saveError }}>
+    <Shell step="TRIP" save={{ state: saveState, error: saveError }} tab="trip" onTab={setView}>
       <div className="pane">
-        <div className="steps"><i className="done" /><i className="on" /></div>
         <button className="title-edit" onClick={() => setView("basics")}>
           <h1 className="ask">{trip?.name || "Your trip"}</h1>
           <span className="title-sub">
@@ -281,9 +289,11 @@ export default function Setup() {
 
 /* ---------- shell ---------- */
 
-function Shell({ step, save, children }: {
+function Shell({ step, save, tab, onTab, children }: {
   step: string;
   save?: { state: "idle" | "saving" | "saved" | "error"; error: string };
+  tab?: "now" | "trip";
+  onTab?: (v: View) => void;
   children: React.ReactNode;
 }) {
   const [backend, setBackend] = useState<"supabase" | "local">("local");
@@ -310,6 +320,12 @@ function Shell({ step, save, children }: {
         </div>
       )}
       {children}
+      {tab && onTab && (
+        <nav className="tabs">
+          <button className={tab === "now" ? "on" : ""} onClick={() => onTab("now")}>Now</button>
+          <button className={tab === "trip" ? "on" : ""} onClick={() => onTab("chain")}>Trip</button>
+        </nav>
+      )}
     </main>
   );
 }

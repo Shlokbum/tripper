@@ -246,3 +246,47 @@ button.tiny { padding:7px 11px; font-size:12px; min-height:36px; }
   font-family:var(--display); font-size:13px; font-weight:600; text-decoration:underline;
   text-underline-offset:3px; flex:0 0 auto;
 }
+
+/* ---------- Now ---------- */
+.kicker {
+  font-family:var(--display); font-size:10px; font-weight:700; letter-spacing:.14em;
+  text-transform:uppercase; color:var(--ink-3); margin:0;
+}
+.card {
+  border:1px solid var(--rule); border-radius:10px; padding:14px;
+  display:flex; flex-direction:column; gap:7px; background:var(--surface);
+  width:100%; text-align:left; align-items:flex-start;
+}
+.card.hero { background:var(--accent-soft); border-color:transparent; }
+.card.leg { cursor:pointer; min-height:0; font-family:var(--body); font-weight:400; color:var(--ink); }
+.card.leg.warn { background:var(--signal-soft); border-color:transparent; }
+.card-title { font-family:var(--display); font-size:21px; font-weight:700; letter-spacing:-.02em; margin:0; line-height:1.2; }
+.card-addr { font-size:14px; color:var(--ink-2); line-height:1.4; margin:0; }
+.card-meta { font-family:var(--mono); font-size:12px; color:var(--ink-2); margin:0; }
+.card-meta b { color:var(--ink); }
+.card-note {
+  font-size:13.5px; color:var(--ink-2); line-height:1.45; margin:0;
+  padding-left:10px; border-left:2px solid var(--rule);
+}
+.hop-line { font-family:var(--mono); font-size:11.5px; color:var(--ink-2); margin:0; line-height:1.5; }
+.hop-mode { color:var(--ink); font-weight:600; }
+
+.actions { display:flex; gap:7px; flex-wrap:wrap; padding-top:3px; }
+.act {
+  font-family:var(--display); font-weight:600; font-size:13px; text-decoration:none;
+  border:1px solid var(--accent); color:var(--accent); border-radius:6px;
+  padding:10px 14px; min-height:44px; display:inline-flex; align-items:center;
+}
+.act.fill { background:var(--accent); color:var(--surface); }
+
+.tabs {
+  position:sticky; bottom:0; display:grid; grid-template-columns:1fr 1fr;
+  border-top:1px solid var(--rule); background:var(--surface-2);
+  padding-bottom:env(safe-area-inset-bottom);
+}
+.tabs button {
+  border:0; border-radius:0; background:transparent; color:var(--ink-3);
+  font-family:var(--display); font-size:11px; font-weight:700; letter-spacing:.1em;
+  text-transform:uppercase; padding:14px 4px; min-height:48px;
+}
+.tabs button.on { color:var(--accent); box-shadow:inset 0 2px 0 var(--accent); }

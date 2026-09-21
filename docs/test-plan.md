@@ -1,6 +1,6 @@
 # Test plan
 
-**Last run:** 2026-09-21 · 73 unit + 23 live + 40 end-to-end, all passing.
+**Last run:** 2026-09-22 · 97 unit + 29 live + 40 end-to-end, all passing.
 
 ## How to run
 
@@ -86,7 +86,24 @@ store.** Clean-slate tests cannot catch a migration bug.
 - Stays stored as a non-list recover to an empty list
 - `deriveLegs` treats a malformed leg as empty rather than throwing
 
-## 4. Storage — 13 tests
+## 4. Now — 15 tests
+
+What is happening right now, resolved in the trip's timezone rather than the
+device's — you plan from India and use it in Thailand.
+
+- Today is read in the trip's zone: 21:00 UTC on the 24th is already the 25th
+  in Bangkok, and still the 24th in UTC and Los Angeles
+- An unknown timezone falls back to the device date rather than throwing
+- Counts down before departure; reports the trip over afterwards
+- A settled night shows where you sleep and no crossing
+- **A travel day shows both** — the crossing and tonight's bed, because both are
+  true and both are wanted
+- Arrival day counts as a travel day
+- The last day has a flight but no bed
+- Copes with no trip, and with a trip that has no stays yet
+- Never offers a leg that has already happened
+
+## 5. Storage — 13 tests
 
 - Full round-trip loses no field, including the Thai address the UI no longer shows
 - Notes and hop details survive
@@ -97,7 +114,7 @@ store.** Clean-slate tests cannot catch a migration bug.
 - Returns empty server-side where there is no `window`
 - Ids unique across 2,000 generations
 
-## 5. Live infrastructure — 23 checks
+## 6. Live infrastructure — 23 checks
 
 **Supabase**
 - `trips` and `segments` exist; all 36 columns present across both
@@ -116,7 +133,7 @@ store.** Clean-slate tests cannot catch a migration bug.
 **Security**
 - **No Google API key appears in the page HTML or any JS chunk** (10 files scanned)
 
-## 6. End-to-end — 34 checks
+## 7. End-to-end — 34 checks
 
 Driven through the real UI at 375×812.
 
