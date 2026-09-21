@@ -28,6 +28,8 @@ export interface Stay {
   /** Local-script address, for showing a driver. The most-used field in the app. */
   addressLocal?: string;
   confirmationCode?: string;
+  /** International format, so it dials from a roaming handset. */
+  phone?: string;
   /** Free text: directions the map doesn't know, host instructions, door codes. */
   notes?: string;
 }
@@ -83,6 +85,7 @@ export interface PlaceResult {
   addressLocal?: string;
   lat?: number;
   lng?: number;
+  phone?: string;
 }
 
 /** Destinations offered in the place picker. Free text is always allowed. */

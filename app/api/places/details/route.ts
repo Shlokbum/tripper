@@ -6,7 +6,10 @@ import { NextResponse } from "next/server";
 //
 // Field mask keeps this on the cheapest Places SKU.
 
-const FIELDS = "id,displayName,formattedAddress,location";
+// internationalPhoneNumber sits in a pricier Places tier than the address
+// fields, but at a handful of hotels per trip it stays inside the free
+// allowance — and a number you can tap at the door is worth it.
+const FIELDS = "id,displayName,formattedAddress,location,internationalPhoneNumber";
 
 async function fetchPlace(placeId: string, key: string, languageCode: string) {
   const res = await fetch(
@@ -18,6 +21,7 @@ async function fetchPlace(placeId: string, key: string, languageCode: string) {
     displayName?: { text?: string };
     formattedAddress?: string;
     location?: { latitude?: number; longitude?: number };
+    internationalPhoneNumber?: string;
   };
 }
 
@@ -47,6 +51,7 @@ export async function POST(request: Request) {
       addressLocal: local?.formattedAddress ?? "",
       lat: latin.location?.latitude,
       lng: latin.location?.longitude,
+      phone: latin.internationalPhoneNumber ?? "",
     },
   });
 }

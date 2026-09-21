@@ -187,6 +187,20 @@ for (const [label, base, isUp] of [["local", LOCAL, localUp], ["deployed", PROD,
     return `${d.place.lat.toFixed(3)}, ${d.place.lng.toFixed(3)}`;
   });
 
+  await check(label, "details returns a phone number", async () => {
+    skipIf(!isUp, "app not reachable");
+    const r = await fetch(`${base}/api/places/details`, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ placeId: "ChIJ2-AxYT__VDARhn5CC0KKcRg", localLanguage: "th" }),
+    });
+    const d = await r.json();
+    skipIf(!d.configured, "no Places key on this environment");
+    assert(d.place, "no place returned");
+    // International form — a local-format number will not dial from a roaming handset.
+    assert(/^\+\d/.test(d.place.phone ?? ""), `phone missing or not international: ${d.place.phone}`);
+    return d.place.phone;
+  });
+
   await check(label, "a bad place id fails without crashing", async () => {
     skipIf(!isUp, "app not reachable");
     const r = await fetch(`${base}/api/places/details`, {

@@ -26,6 +26,7 @@ interface Draft {
   addressLatin?: string;
   addressLocal?: string;
   confirmationCode: string;
+  phone: string;
   notes: string;
   /** Coordinates of the destination, used to bias hotel search. */
   placeLat?: number;
@@ -44,7 +45,7 @@ function mapsUrl(d: { hotelPlaceId?: string; hotelName?: string; lat?: number; l
 
 const emptyDraft = (arrive: string): Draft => ({
   placeName: "", query: "", arriveDate: arrive, departDate: "",
-  hotelName: "", confirmationCode: "", notes: "",
+  hotelName: "", confirmationCode: "", phone: "", notes: "",
 });
 
 export default function Setup() {
@@ -114,6 +115,7 @@ export default function Setup() {
       hotelName: s.hotelName ?? "", hotelPlaceId: s.hotelPlaceId,
       lat: s.lat, lng: s.lng, addressLatin: s.addressLatin, addressLocal: s.addressLocal,
       confirmationCode: s.confirmationCode ?? "",
+      phone: s.phone ?? "",
       notes: s.notes ?? "",
     });
     setView("stay");
@@ -132,6 +134,7 @@ export default function Setup() {
       lat: draft.lat, lng: draft.lng,
       addressLatin: draft.addressLatin, addressLocal: draft.addressLocal,
       confirmationCode: draft.confirmationCode || undefined,
+      phone: draft.phone || undefined,
       notes: draft.notes || undefined,
     };
     setStays((prev) => (editingId ? prev.map((s) => (s.id === editingId ? rec : s)) : [...prev, rec]));
@@ -477,6 +480,18 @@ function StayForm({ draft, setDraft, editing, onCancel, onDelete, onSave }: {
             </div>
 
             <div className="fld">
+              <label className="fl" htmlFor="ph">Phone</label>
+              <input id="ph" type="tel" inputMode="tel" value={draft.phone}
+                     placeholder="filled from Maps, or add the host's number"
+                     onChange={(e) => update({ phone: e.target.value })} />
+              {draft.phone && (
+                <a className="maplink" href={`tel:${draft.phone.replace(/[^+\d]/g, "")}`}>
+                  Call {draft.phone} →
+                </a>
+              )}
+            </div>
+
+            <div className="fld">
               <label className="fl" htmlFor="nt">Notes</label>
               <textarea id="nt" rows={3} value={draft.notes}
                         placeholder="How to actually get there, door codes, what the host said…"
@@ -545,10 +560,13 @@ function HotelField({ draft, update }: { draft: Draft; update: (p: Partial<Draft
       });
       const data = await res.json();
       const p: PlaceResult | undefined = data.place;
+      // Only fill an empty phone field — never overwrite a host's number the
+      // user typed in with the one on the public listing.
       if (p) update({
         hotelName: p.name || s.name, hotelPlaceId: p.placeId,
         addressLatin: p.addressLatin, addressLocal: p.addressLocal,
         lat: p.lat, lng: p.lng,
+        ...(p.phone && !draft.phone ? { phone: p.phone } : {}),
       });
     } catch { /* keep the name; the address can be added later */ }
     session.current = newId();

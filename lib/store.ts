@@ -111,6 +111,7 @@ interface SegmentRow {
   address_latin: string | null;
   address_local: string | null;
   confirmation_code: string | null;
+  phone: string | null;
   notes: string | null;
   arrive_date: string | null;
   depart_date: string | null;
@@ -177,6 +178,7 @@ class SupabaseStore implements Store {
           addressLatin: row.address_latin ?? undefined,
           addressLocal: row.address_local ?? undefined,
           confirmationCode: row.confirmation_code ?? undefined,
+          phone: row.phone ?? undefined,
           notes: row.notes ?? undefined,
         });
       } else if (row.leg_key) {
@@ -235,6 +237,7 @@ class SupabaseStore implements Store {
       address_latin: s.addressLatin ?? null,
       address_local: s.addressLocal ?? null,
       confirmation_code: s.confirmationCode ?? null,
+      phone: s.phone ?? null,
       notes: s.notes ?? null,
       arrive_date: s.arriveDate,
       depart_date: s.departDate,
