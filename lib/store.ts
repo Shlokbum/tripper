@@ -6,7 +6,7 @@
 
 import { getSupabase, isSupabaseConfigured } from "./supabase";
 import type { LegFills } from "./chain";
-import type { Stay, Trip } from "./types";
+import type { Hop, Stay, Trip } from "./types";
 
 export interface TripState {
   trip: Trip | null;
@@ -79,6 +79,14 @@ interface SegmentRow {
   travel_date: string | null;
   mode: string | null;
   is_booked: boolean | null;
+  leg_key: string | null;
+  hop_order: number | null;
+  carrier: string | null;
+  reference: string | null;
+  from_point: string | null;
+  to_point: string | null;
+  depart_time: string | null;
+  arrive_time: string | null;
 }
 
 class SupabaseStore implements Store {
@@ -131,10 +139,22 @@ class SupabaseStore implements Store {
           confirmationCode: row.confirmation_code ?? undefined,
           notes: row.notes ?? undefined,
         });
-      } else if (row.mode) {
-        // Transit rows are re-derived from the chain on load; we only need the
-        // user's answers, keyed the same way deriveLegs keys them.
-        legFills[row.id] = { mode: row.mode as never, isBooked: row.is_booked ?? false };
+      } else if (row.leg_key) {
+        // Legs themselves are derived from the chain; these rows carry only the
+        // hops the user filled in, keyed the same way deriveLegs keys them.
+        const hop: Hop = {
+          id: row.id,
+          mode: (row.mode as Hop["mode"]) ?? undefined,
+          carrier: row.carrier ?? undefined,
+          reference: row.reference ?? undefined,
+          fromPoint: row.from_point ?? undefined,
+          toPoint: row.to_point ?? undefined,
+          departTime: row.depart_time ?? undefined,
+          arriveTime: row.arrive_time ?? undefined,
+          isBooked: row.is_booked ?? false,
+          notes: row.notes ?? undefined,
+        };
+        (legFills[row.leg_key] ||= []).push(hop);
       }
     }
 
@@ -161,7 +181,7 @@ class SupabaseStore implements Store {
 
     await sb.from("segments").delete().eq("trip_id", state.trip.id);
 
-    const rows = state.stays.map((s, i) => ({
+    const stayRows = state.stays.map((s, i) => ({
       id: s.id,
       trip_id: state.trip!.id,
       kind: "stay",
@@ -180,6 +200,29 @@ class SupabaseStore implements Store {
       is_booked: false,
     }));
 
+    // Hops. Previously these were never written, so transport set on one device
+    // never reached another.
+    const hopRows = Object.entries(state.legFills).flatMap(([key, hops]) =>
+      hops.map((h, i) => ({
+        id: h.id,
+        trip_id: state.trip!.id,
+        kind: "transit",
+        sort_order: 1000 + i,
+        leg_key: key,
+        hop_order: i,
+        mode: h.mode ?? null,
+        carrier: h.carrier ?? null,
+        reference: h.reference ?? null,
+        from_point: h.fromPoint ?? null,
+        to_point: h.toPoint ?? null,
+        depart_time: h.departTime ?? null,
+        arrive_time: h.arriveTime ?? null,
+        notes: h.notes ?? null,
+        is_booked: h.isBooked,
+      }))
+    );
+
+    const rows = [...stayRows, ...hopRows];
     if (rows.length) await sb.from("segments").insert(rows);
   }
 

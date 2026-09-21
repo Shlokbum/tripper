@@ -5,18 +5,18 @@
 // places, a leg exists. The user fills in how they get there, or doesn't.
 
 import { addDays, daysBetween, nightsIn, type IsoDate } from "./dates";
-import type { Stay, Transit, TransitMode, Trip } from "./types";
+import type { Hop, Stay, Transit, Trip } from "./types";
 
 export interface Leg {
   key: string;
   fromPlace: string;
   toPlace: string;
   travelDate: IsoDate;
-  mode?: TransitMode;
-  isBooked: boolean;
+  hops: Hop[];
 }
 
-export type LegFills = Record<string, { mode?: TransitMode; isBooked: boolean }>;
+/** Hops the user has filled in, keyed by leg. */
+export type LegFills = Record<string, Hop[]>;
 
 export function sortStays(stays: Stay[]): Stay[] {
   return [...stays].sort((a, b) =>
@@ -36,21 +36,30 @@ export function deriveLegs(stays: Stay[], fills: LegFills = {}): Leg[] {
     const b = sorted[i + 1];
     if (a.placeName === b.placeName) continue;
     const key = legKey(a, b);
-    const fill = fills[key];
     legs.push({
       key,
       fromPlace: a.placeName,
       toPlace: b.placeName,
       travelDate: a.departDate,
-      mode: fill?.mode,
-      isBooked: fill?.isBooked ?? false,
+      hops: fills[key] ?? [],
     });
   }
   return legs;
 }
 
+/** A leg counts as unset until at least one hop has a mode chosen. */
 export function unsetLegCount(stays: Stay[], fills: LegFills): number {
-  return deriveLegs(stays, fills).filter((l) => !l.mode).length;
+  return deriveLegs(stays, fills).filter((l) => !l.hops.some((h) => h.mode)).length;
+}
+
+/** One-line summary of a leg: "Ferry → Van" or "Ferry · booked". */
+export function legSummary(leg: Leg): string {
+  const set = leg.hops.filter((h) => h.mode);
+  if (set.length === 0) return "tap to add transport";
+  const modes = set.map((h) => h.mode).join(" → ");
+  const allBooked = set.every((h) => h.isBooked);
+  const noneBooked = set.every((h) => !h.isBooked);
+  return `${modes} · ${allBooked ? "booked" : noneBooked ? "not booked" : "partly booked"}`;
 }
 
 export interface ChainIssue {
@@ -121,7 +130,6 @@ export function toTransitSegments(stays: Stay[], fills: LegFills): Transit[] {
     fromPlace: l.fromPlace,
     toPlace: l.toPlace,
     travelDate: l.travelDate,
-    mode: l.mode,
-    isBooked: l.isBooked,
+    hops: l.hops,
   }));
 }

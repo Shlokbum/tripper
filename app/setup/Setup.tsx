@@ -1,15 +1,15 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
-import { formatRange, formatShort, nightsIn } from "@/lib/dates";
+import { dayLabel, dayName, formatRange, formatShort, nightsIn } from "@/lib/dates";
 import {
-  chainIssues, deriveLegs, ensureDeparture, legKey, nextArrival,
-  sortStays, unsetLegCount, type LegFills,
+  chainIssues, deriveLegs, ensureDeparture, legKey, legSummary, nextArrival,
+  sortStays, unsetLegCount, type Leg, type LegFills,
 } from "@/lib/chain";
 import { getStore, newId, type TripState } from "@/lib/store";
 import { useSession } from "@/lib/auth";
 import SignIn from "@/components/SignIn";
-import { SUGGESTED_PLACES, TRANSIT_MODES, type PlaceResult, type Stay, type TransitMode, type Trip } from "@/lib/types";
+import { HOP_LABELS, SUGGESTED_PLACES, TRANSIT_MODES, type Hop, type PlaceResult, type Stay, type TransitMode, type Trip } from "@/lib/types";
 
 type View = "loading" | "welcome" | "basics" | "chain" | "stay" | "leg" | "done";
 
@@ -176,7 +176,7 @@ export default function Setup() {
       return (
         <LegForm
           leg={leg}
-          onSet={(mode, isBooked) => setLegFills((p) => ({ ...p, [activeLeg]: { mode, isBooked } }))}
+          onChange={(hops) => setLegFills((p) => ({ ...p, [activeLeg]: hops }))}
           onDone={() => { setActiveLeg(null); setView("chain"); }}
         />
       );
@@ -324,11 +324,15 @@ function Chain({ stays, legFills, onStay, onLeg }: {
       {stays.map((s, i) => {
         const next = stays[i + 1];
         const nights = nightsIn(s.arriveDate, s.departDate);
-        const fill = next && next.placeName !== s.placeName ? legFills[legKey(s, next)] : undefined;
+        const hops = next && next.placeName !== s.placeName ? (legFills[legKey(s, next)] ?? []) : [];
+        const hasTransport = hops.some((h) => h.mode);
         return (
           <div key={s.id}>
             <div className="node">
-              <span className="dt">{formatRange(s.arriveDate, s.departDate)}</span>
+              <span className="dt">
+                <b>{dayLabel(s.arriveDate, s.departDate)}</b>
+                {formatRange(s.arriveDate, s.departDate)}
+              </span>
               <button className="bd" onClick={() => onStay(s)}>
                 <span className="nm">{s.placeName}</span>
                 <span className="sub">
@@ -339,12 +343,15 @@ function Chain({ stays, legFills, onStay, onLeg }: {
               </button>
             </div>
             {next && next.placeName !== s.placeName && (
-              <div className={`node gap${fill?.mode ? " set" : ""}`}>
-                <span className="dt">{formatShort(s.departDate)}</span>
+              <div className={`node gap${hasTransport ? " set" : ""}`}>
+                <span className="dt">
+                  <b>{dayName(s.departDate)}</b>
+                  {formatShort(s.departDate)}
+                </span>
                 <button className="bd" onClick={() => onLeg(legKey(s, next))}>
                   <span className="nm">→ {next.placeName}</span>
                   <span className="sub">
-                    {fill?.mode ? `${fill.mode} · ${fill.isBooked ? "booked" : "not booked"}` : "tap to add transport"}
+                    {legSummary({ key: "", fromPlace: s.placeName, toPlace: next.placeName, travelDate: s.departDate, hops })}
                   </span>
                 </button>
               </div>
@@ -545,36 +552,98 @@ function HotelField({ draft, update }: { draft: Draft; update: (p: Partial<Draft
 
 /* ---------- transport for one leg ---------- */
 
-function LegForm({ leg, onSet, onDone }: {
-  leg: { fromPlace: string; toPlace: string; mode?: TransitMode; isBooked: boolean };
-  onSet: (mode: TransitMode | undefined, isBooked: boolean) => void;
+function newHop(): Hop {
+  return { id: newId(), isBooked: false };
+}
+
+function LegForm({ leg, onChange, onDone }: {
+  leg: Leg;
+  onChange: (hops: Hop[]) => void;
   onDone: () => void;
 }) {
+  const hops = leg.hops.length ? leg.hops : [newHop()];
+
+  const patch = (id: string, p: Partial<Hop>) =>
+    onChange(hops.map((h) => (h.id === id ? { ...h, ...p } : h)));
+
   return (
     <Shell step="TRANSPORT">
       <div className="pane">
         <h1 className="ask">{leg.fromPlace} → {leg.toPlace}</h1>
-        <p className="hint">Add another stay in between if it takes more than one hop.</p>
+        <p className="hint">
+          Add a leg for each part of the journey — a ferry then a taxi is two legs.
+        </p>
 
-        <div className="fld">
-          <span className="fl">How</span>
-          <div className="modes">
-            {TRANSIT_MODES.map((m) => (
-              <button key={m} className={leg.mode === m ? "on" : ""} onClick={() => onSet(m, leg.isBooked)}>{m}</button>
-            ))}
-          </div>
-        </div>
+        {hops.map((hop, i) => (
+          <div className="hop" key={hop.id}>
+            <div className="hop-head">
+              <span className="hop-n">Leg {i + 1}</span>
+              {hops.length > 1 && (
+                <button className="hop-x" aria-label={`Remove leg ${i + 1}`}
+                        onClick={() => onChange(hops.filter((h) => h.id !== hop.id))}>×</button>
+              )}
+            </div>
 
-        <div className="fld">
-          <span className="fl">Booked?</span>
-          <div className="toggle">
-            <button className={leg.isBooked ? "" : "on"} onClick={() => onSet(leg.mode, false)}>Not yet</button>
-            <button className={leg.isBooked ? "on" : ""} onClick={() => onSet(leg.mode, true)}>Booked</button>
+            <div className="modes">
+              {TRANSIT_MODES.map((m) => (
+                <button key={m} className={hop.mode === m ? "on" : ""}
+                        onClick={() => patch(hop.id, { mode: m })}>{m}</button>
+              ))}
+            </div>
+
+            {hop.mode && (
+              <>
+                <div className="two">
+                  <div className="fld">
+                    <label className="fl" htmlFor={`car-${hop.id}`}>{HOP_LABELS[hop.mode].carrier}</label>
+                    <input id={`car-${hop.id}`} type="text" value={hop.carrier ?? ""}
+                           onChange={(e) => patch(hop.id, { carrier: e.target.value })} />
+                  </div>
+                  <div className="fld">
+                    <label className="fl" htmlFor={`ref-${hop.id}`}>{HOP_LABELS[hop.mode].reference}</label>
+                    <input id={`ref-${hop.id}`} type="text" value={hop.reference ?? ""}
+                           onChange={(e) => patch(hop.id, { reference: e.target.value })} />
+                  </div>
+                </div>
+
+                <div className="two">
+                  <div className="fld">
+                    <label className="fl" htmlFor={`fp-${hop.id}`}>{HOP_LABELS[hop.mode].from}</label>
+                    <input id={`fp-${hop.id}`} type="text" value={hop.fromPoint ?? ""}
+                           onChange={(e) => patch(hop.id, { fromPoint: e.target.value })} />
+                  </div>
+                  <div className="fld">
+                    <label className="fl" htmlFor={`tp-${hop.id}`}>{HOP_LABELS[hop.mode].to}</label>
+                    <input id={`tp-${hop.id}`} type="text" value={hop.toPoint ?? ""}
+                           onChange={(e) => patch(hop.id, { toPoint: e.target.value })} />
+                  </div>
+                </div>
+
+                <div className="two">
+                  <div className="fld">
+                    <label className="fl" htmlFor={`dt-${hop.id}`}>Departs</label>
+                    <input id={`dt-${hop.id}`} type="time" value={hop.departTime ?? ""}
+                           onChange={(e) => patch(hop.id, { departTime: e.target.value })} />
+                  </div>
+                  <div className="fld">
+                    <label className="fl" htmlFor={`at-${hop.id}`}>Arrives</label>
+                    <input id={`at-${hop.id}`} type="time" value={hop.arriveTime ?? ""}
+                           onChange={(e) => patch(hop.id, { arriveTime: e.target.value })} />
+                  </div>
+                </div>
+
+                <div className="toggle">
+                  <button className={hop.isBooked ? "" : "on"} onClick={() => patch(hop.id, { isBooked: false })}>Not yet</button>
+                  <button className={hop.isBooked ? "on" : ""} onClick={() => patch(hop.id, { isBooked: true })}>Booked</button>
+                </div>
+              </>
+            )}
           </div>
-        </div>
+        ))}
+
+        <button className="ghost" onClick={() => onChange([...hops, newHop()])}>+ Add another leg</button>
 
         <div className="btnrow">
-          <button className="ghost" onClick={onDone}>Back</button>
           <button className="fill" onClick={onDone}>Done</button>
         </div>
       </div>

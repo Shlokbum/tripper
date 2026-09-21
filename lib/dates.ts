@@ -29,6 +29,18 @@ export function daysBetween(a: IsoDate, b: IsoDate): number {
 }
 
 const MONTHS = ["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];
+const DAYS = ["Sun","Mon","Tue","Wed","Thu","Fri","Sat"];
+
+export function dayName(iso: IsoDate): string {
+  return iso ? DAYS[parse(iso).getDay()] : "";
+}
+
+/** Day names for a stay: "Fri" for one night, "Sat–Sun" for several. */
+export function dayLabel(from: IsoDate, to: IsoDate): string {
+  const nights = Math.max(1, daysBetween(from, to));
+  if (nights <= 1) return dayName(from);
+  return `${dayName(from)}–${dayName(addDays(to, -1))}`;
+}
 
 export function formatShort(iso: IsoDate): string {
   if (!iso) return "";
