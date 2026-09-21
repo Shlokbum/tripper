@@ -1,0 +1,669 @@
+<title>Tripper Screen Designs</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;600;700;800&family=Source+Serif+4:opsz,wght@8..60,400;8..60,600&family=IBM+Plex+Mono:wght@400;500;600&display=swap">
+
+<style>
+  :root {
+    --paper:      #EFF2F1;
+    --surface:    #FFFFFF;
+    --surface-2:  #E4EAE8;
+    --ink:        #14262A;
+    --ink-2:      #4A6168;
+    --ink-3:      #7C9199;
+    --accent:     #17697F;
+    --accent-soft:#D9E7EA;
+    --signal:     #B35C14;
+    --signal-soft:#F5E3D2;
+    --good:       #2F6B4F;
+    --good-soft:  #DCEAE2;
+    --rule:       #D2DAD8;
+    --screen-rule:#E2E8E6;
+
+    --display: "Archivo", "Helvetica Neue", Arial, sans-serif;
+    --body: "Source Serif 4", Georgia, "Times New Roman", serif;
+    --mono: "IBM Plex Mono", ui-monospace, "SF Mono", Menlo, monospace;
+    --thai: "Noto Sans Thai", "Thonburi", "Leelawadee UI", sans-serif;
+
+    --measure: 66ch;
+    --gutter: clamp(18px, 5vw, 56px);
+  }
+
+  @media (prefers-color-scheme: dark) {
+    :root:not([data-theme="light"]) {
+      --paper:      #0E1719;
+      --surface:    #162226;
+      --surface-2:  #1E2E33;
+      --ink:        #E6EDEB;
+      --ink-2:      #9FB3B8;
+      --ink-3:      #6E868D;
+      --accent:     #5FBDD4;
+      --accent-soft:#163038;
+      --signal:     #E3A160;
+      --signal-soft:#2E2318;
+      --good:       #6FBF95;
+      --good-soft:  #172A21;
+      --rule:       #27383D;
+      --screen-rule:#233238;
+    }
+  }
+
+  :root[data-theme="dark"] {
+    --paper:      #0E1719;
+    --surface:    #162226;
+    --surface-2:  #1E2E33;
+    --ink:        #E6EDEB;
+    --ink-2:      #9FB3B8;
+    --ink-3:      #6E868D;
+    --accent:     #5FBDD4;
+    --accent-soft:#163038;
+    --signal:     #E3A160;
+    --signal-soft:#2E2318;
+    --good:       #6FBF95;
+    --good-soft:  #172A21;
+    --rule:       #27383D;
+    --screen-rule:#233238;
+  }
+
+  * { box-sizing: border-box; }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--body);
+    font-size: 17px;
+    line-height: 1.6;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  .wrap {
+    max-width: 1140px;
+    margin: 0 auto;
+    padding-inline: var(--gutter);
+    padding-block: clamp(36px, 7vw, 72px) 96px;
+    display: flex; flex-direction: column;
+    gap: clamp(48px, 7vw, 74px);
+  }
+
+  .col { max-width: var(--measure); }
+
+  h1, h2, h3, h4 { font-family: var(--display); text-wrap: balance; margin: 0; }
+  h1 { font-size: clamp(36px, 6.5vw, 58px); font-weight: 800; letter-spacing: -0.035em; line-height: 1.03; }
+  h2 { font-size: clamp(24px, 3.3vw, 32px); font-weight: 700; letter-spacing: -0.022em; line-height: 1.13; }
+  h3 { font-size: 18px; font-weight: 700; letter-spacing: -0.012em; }
+  p { margin: 0; }
+  strong { font-weight: 600; }
+  em { font-style: italic; }
+
+  .eyebrow {
+    font-family: var(--display); font-size: 11.5px; font-weight: 700;
+    letter-spacing: 0.15em; text-transform: uppercase; color: var(--accent);
+  }
+  .lede { font-size: clamp(18px, 2.2vw, 21px); line-height: 1.48; color: var(--ink-2); }
+  .meta { font-family: var(--mono); font-size: 12.5px; color: var(--ink-3); }
+
+  section { display: flex; flex-direction: column; gap: 24px; }
+  .stack-sm { display: flex; flex-direction: column; gap: 12px; }
+
+  .masthead-meta {
+    display: flex; flex-wrap: wrap; gap: 10px 26px;
+    padding-top: 18px; border-top: 2px solid var(--ink);
+  }
+  .masthead-meta div { display: flex; flex-direction: column; gap: 2px; }
+  .masthead-meta dt {
+    font-family: var(--display); font-size: 10.5px; font-weight: 700;
+    letter-spacing: 0.13em; text-transform: uppercase; color: var(--ink-3);
+  }
+  .masthead-meta dd { margin: 0; font-family: var(--mono); font-size: 13px; }
+
+  /* ============ phone component ============ */
+  .grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(258px, 1fr)); gap: 26px; align-items: start; }
+  .unit { display: flex; flex-direction: column; gap: 12px; }
+  .unit-cap { display: flex; flex-direction: column; gap: 4px; }
+  .unit-cap .when {
+    font-family: var(--mono); font-size: 11px; letter-spacing: 0.06em;
+    text-transform: uppercase; color: var(--accent);
+  }
+  .unit-cap h4 { font-size: 15.5px; font-weight: 700; }
+  .unit-cap p { font-size: 14px; line-height: 1.45; color: var(--ink-2); }
+
+  .ph {
+    background: var(--surface); border: 1px solid var(--rule);
+    border-radius: 15px; overflow: hidden;
+    box-shadow: 0 16px 36px -26px rgba(10,30,35,.5);
+    display: flex; flex-direction: column;
+  }
+  .ph-bar {
+    background: var(--ink); color: var(--paper);
+    padding: 8px 13px; display: flex; justify-content: space-between; align-items: center;
+    font-family: var(--mono); font-size: 9.5px; letter-spacing: 0.07em;
+  }
+  .ph-bar .off { color: var(--good); }
+  .ph-body { display: flex; flex-direction: column; flex: 1; }
+
+  .b { padding: 13px; border-bottom: 1px solid var(--screen-rule); display: flex; flex-direction: column; gap: 6px; }
+  .b:last-child { border-bottom: 0; }
+  .b-lab {
+    font-family: var(--display); font-size: 9.5px; font-weight: 700;
+    letter-spacing: 0.14em; text-transform: uppercase; color: var(--ink-3);
+    display: flex; justify-content: space-between; align-items: baseline; gap: 8px;
+  }
+  .b-lab .r { color: var(--accent); letter-spacing: 0.06em; }
+  .b.hero { background: var(--accent-soft); }
+  .b.alarm { background: var(--signal-soft); }
+
+  .big { font-family: var(--display); font-weight: 700; font-size: 17px; letter-spacing: -0.015em; line-height: 1.2; }
+  .mid { font-family: var(--display); font-weight: 600; font-size: 14.5px; letter-spacing: -0.01em; }
+  .th { font-family: var(--thai); font-size: 14px; line-height: 1.45; }
+  .sm { font-size: 12.5px; color: var(--ink-2); line-height: 1.4; }
+  .code { font-family: var(--mono); font-size: 11.5px; color: var(--ink-2); }
+  .code b { color: var(--ink); font-weight: 600; }
+  .count { font-family: var(--mono); font-size: 22px; font-weight: 600; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+
+  .row { display: flex; gap: 5px; flex-wrap: wrap; padding-top: 2px; }
+  .bt {
+    font-family: var(--display); font-size: 10.5px; font-weight: 600;
+    padding: 5px 9px; border: 1px solid var(--accent); color: var(--accent);
+    border-radius: 4px; white-space: nowrap;
+  }
+  .bt.fill { background: var(--accent); color: var(--surface); }
+  .bt.ghost { border-color: var(--rule); color: var(--ink-2); }
+
+  .flag {
+    display: inline-flex; align-items: center; gap: 5px; align-self: flex-start;
+    font-family: var(--mono); font-size: 10px; font-weight: 500;
+    padding: 3px 7px; border-radius: 3px;
+  }
+  .flag.warn { color: var(--signal); background: var(--signal-soft); }
+  .flag.ok { color: var(--good); background: var(--good-soft); }
+
+  .li { display: flex; align-items: baseline; gap: 7px; font-size: 12.5px; }
+  .li .mk { font-family: var(--mono); font-size: 11px; color: var(--ink-3); }
+  .li .far { font-family: var(--mono); font-size: 10px; color: var(--ink-3); margin-left: auto; }
+  .li.done { color: var(--ink-3); text-decoration: line-through; text-decoration-thickness: 1px; }
+
+  .list { display: flex; flex-direction: column; gap: 5px; }
+
+  .nav {
+    margin-top: auto; display: grid; grid-template-columns: repeat(4, 1fr);
+    border-top: 1px solid var(--rule); background: var(--surface-2);
+  }
+  .nav span {
+    padding: 8px 2px; text-align: center;
+    font-family: var(--display); font-size: 9px; font-weight: 700;
+    letter-spacing: 0.08em; text-transform: uppercase; color: var(--ink-3);
+  }
+  .nav span.on { color: var(--accent); box-shadow: inset 0 2px 0 var(--accent); }
+
+  /* timeline inside phone */
+  .seg { display: grid; grid-template-columns: 46px 1fr; gap: 9px; align-items: start; font-size: 12.5px; }
+  .seg .dt { font-family: var(--mono); font-size: 10px; color: var(--ink-3); padding-top: 2px; }
+  .seg .bd { display: flex; flex-direction: column; gap: 2px; padding-left: 10px; border-left: 2px solid var(--accent-soft); padding-bottom: 10px; }
+  .seg.move .bd { border-left-style: dotted; border-left-color: var(--ink-3); }
+  .seg.here .bd { border-left-color: var(--accent); border-left-width: 3px; }
+  .seg .nm { font-family: var(--display); font-weight: 600; font-size: 13px; }
+  .seg .sub { font-size: 11px; color: var(--ink-2); }
+
+  /* form bits */
+  .field { display: flex; flex-direction: column; gap: 3px; }
+  .field label { font-family: var(--display); font-size: 9.5px; font-weight: 700; letter-spacing: 0.1em; text-transform: uppercase; color: var(--ink-3); }
+  .field .inp {
+    border: 1px solid var(--rule); border-radius: 4px; padding: 7px 9px;
+    font-size: 12.5px; background: var(--surface); color: var(--ink);
+  }
+  .field .inp.ph-txt { color: var(--ink-3); }
+  .field .inp.filled { border-color: var(--good); background: var(--good-soft); }
+  .paste {
+    border: 1px dashed var(--accent); border-radius: 5px; padding: 11px;
+    font-size: 11.5px; color: var(--ink-2); line-height: 1.45; background: var(--accent-soft);
+  }
+  .step {
+    display: flex; gap: 5px; align-items: center;
+    font-family: var(--mono); font-size: 10px; color: var(--ink-3);
+  }
+  .step i { width: 16px; height: 3px; border-radius: 2px; background: var(--rule); display: block; }
+  .step i.on { background: var(--accent); }
+  .step i.done { background: var(--good); }
+
+  .chipset { display: flex; flex-wrap: wrap; gap: 4px; }
+  .cat {
+    font-family: var(--display); font-size: 9.5px; font-weight: 600;
+    padding: 3px 7px; border-radius: 10px; border: 1px solid var(--rule); color: var(--ink-2);
+  }
+  .cat.on { background: var(--accent); color: var(--surface); border-color: var(--accent); }
+
+  /* ============ prose blocks ============ */
+  .note {
+    background: var(--surface); border: 1px solid var(--rule); border-left: 3px solid var(--accent);
+    padding: clamp(18px, 2.6vw, 26px); display: flex; flex-direction: column; gap: 11px;
+  }
+  .note h3 { font-size: 18px; }
+  .note p { font-size: 15.5px; color: var(--ink-2); line-height: 1.55; max-width: var(--measure); }
+  .note.decide { border-left-color: var(--signal); }
+
+  .inv { width: 100%; border-collapse: collapse; font-size: 14.5px; }
+  .inv th, .inv td { text-align: left; padding: 9px 12px 9px 0; border-bottom: 1px solid var(--rule); vertical-align: top; }
+  .inv th {
+    font-family: var(--display); font-size: 10px; font-weight: 700;
+    letter-spacing: 0.12em; text-transform: uppercase; color: var(--ink-3);
+  }
+  .inv td:first-child { font-family: var(--display); font-weight: 600; white-space: nowrap; padding-right: 18px; }
+  .inv td:last-child { color: var(--ink-2); }
+  .inv-scroll { overflow-x: auto; }
+
+  .qs { display: flex; flex-direction: column; gap: 15px; }
+  .qs > div { display: grid; grid-template-columns: auto 1fr; gap: 12px; align-items: baseline; }
+  .qs .n { font-family: var(--mono); font-size: 12px; font-weight: 600; color: var(--accent); }
+  .qs p { font-size: 15.5px; line-height: 1.5; }
+
+  footer { padding-top: 22px; border-top: 1px solid var(--rule); }
+  footer p { font-family: var(--mono); font-size: 12px; color: var(--ink-3); }
+
+  @media (prefers-reduced-motion: reduce) { * { animation: none !important; transition: none !important; } }
+</style>
+
+<div class="wrap">
+
+  <header style="display:flex;flex-direction:column;gap:20px">
+    <div class="stack-sm col">
+      <p class="eyebrow">Screen designs · v0.1</p>
+      <h1>Tripper</h1>
+      <p class="lede">Nine screens for a phone held in one hand, often with no signal. The Now screen is shown three times — at three real moments of the Thailand trip — because that is the only honest way to design it.</p>
+    </div>
+    <dl class="masthead-meta">
+      <div><dt>Platform</dt><dd>Android · Chrome · installed</dd></div>
+      <div><dt>Account</dt><dd>Single user</dd></div>
+      <div><dt>Offline</dt><dd>Read-only</dd></div>
+      <div><dt>Nav</dt><dd>4 tabs, thumb-reachable</dd></div>
+    </dl>
+  </header>
+
+  <section>
+    <div class="stack-sm col">
+      <p class="eyebrow">Navigation</p>
+      <h2>Four tabs, and Now is always home</h2>
+      <p>Everything lives under four tabs at the bottom of the screen, where a thumb reaches without shifting grip. <strong>Now</strong> is the default and the app always opens there — never on the last screen you left, because the useful screen depends on the moment, not on what you did last. Search sits in the header of every screen.</p>
+      <p><strong>Now</strong> is what is happening · <strong>Trip</strong> is the whole chain · <strong>Places</strong> is what you saved · <strong>Docs</strong> is what you need to show someone.</p>
+    </div>
+  </section>
+
+  <section>
+    <div class="stack-sm col">
+      <p class="eyebrow">The hard problem</p>
+      <h2>Now, at three moments</h2>
+      <p>You said you were not sure what you would want on screen when you land. That is the right answer — it changes. On an itinerary with eight legs in nine days you are in motion about as often as you are settled, so the screen has to read the moment and lead with the thing that is actually urgent.</p>
+      <p>Here is the same screen resolving three real points in your trip. <strong>React to these rather than answering in the abstract.</strong></p>
+    </div>
+
+    <div class="grid">
+
+      <div class="unit">
+        <div class="unit-cap">
+          <span class="when">25 Sep · 14:10 · just landed</span>
+          <h4>Arrival mode</h4>
+          <p>You have a three-and-a-half hour road leg ahead. The screen leads with getting out of the airport, not with a hotel you will not see for hours.</p>
+        </div>
+        <div class="ph">
+          <div class="ph-bar"><span>NOW</span><span class="off">◉ OFFLINE READY</span></div>
+          <div class="ph-body">
+            <div class="b hero">
+              <p class="b-lab">You&rsquo;ve landed · Phuket <span class="r">HKT</span></p>
+              <p class="big">Get to Surat Thani</p>
+              <p class="sm">3 h 30 by road · arrive ~18:00</p>
+              <span class="flag warn">⚠ transport not booked</span>
+              <div class="row">
+                <span class="bt fill">Find transport</span>
+                <span class="bt">Grab</span>
+              </div>
+            </div>
+            <div class="b">
+              <p class="b-lab">First things</p>
+              <div class="list">
+                <div class="li"><span class="mk">☐</span><span>Pick up eSIM / SIM</span></div>
+                <div class="li"><span class="mk">☐</span><span>Cash from airport ATM</span></div>
+                <div class="li done"><span class="mk">☑</span><span>Arrival card scanned</span></div>
+              </div>
+            </div>
+            <div class="b">
+              <p class="b-lab">Tonight</p>
+              <p class="mid">Ban Thai Guesthouse</p>
+              <p class="th">45 ถ.ตลาดใหม่ เมืองสุราษฎร์ธานี</p>
+              <p class="code">Conf <b>HW-4471092</b></p>
+              <div class="row"><span class="bt ghost">Maps</span><span class="bt ghost">Copy ไทย</span></div>
+            </div>
+            <div class="nav"><span class="on">Now</span><span>Trip</span><span>Places</span><span>Docs</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="unit">
+        <div class="unit-cap">
+          <span class="when">27 Sep · 20:15 · settled</span>
+          <h4>Settled mode</h4>
+          <p>Nothing is moving. The stay comes first, and saved places nearby become the most useful thing on screen — this is when you decide what to do tomorrow.</p>
+        </div>
+        <div class="ph">
+          <div class="ph-bar"><span>NOW</span><span class="off">◉ OFFLINE READY</span></div>
+          <div class="ph-body">
+            <div class="b hero">
+              <p class="b-lab">Tonight · Koh Phangan <span class="r">night 2 of 2</span></p>
+              <p class="big">Sunset Hill Resort</p>
+              <p class="th">123 หมู่ 5 ตำบลบ้านใต้ เกาะพะงัน</p>
+              <p class="sm">Moo 5, Ban Tai, Koh Phangan 84280</p>
+              <div class="row">
+                <span class="bt fill">Maps</span>
+                <span class="bt">Grab</span>
+                <span class="bt">Call</span>
+                <span class="bt">Copy ไทย</span>
+              </div>
+              <p class="code">Conf <b>HW-8817234</b> · 4 guests</p>
+            </div>
+            <div class="b">
+              <p class="b-lab">Saved nearby <span class="r">see all 11</span></p>
+              <div class="list">
+                <div class="li"><span class="mk">☐</span><span>Fisherman&rsquo;s Restaurant</span><span class="far">400 m</span></div>
+                <div class="li"><span class="mk">☐</span><span>Amsterdam Bar</span><span class="far">1.2 km</span></div>
+                <div class="li"><span class="mk">☐</span><span>Bottle Beach</span><span class="far">6 km</span></div>
+                <div class="li done"><span class="mk">☑</span><span>Zen Beach</span><span class="far">visited</span></div>
+              </div>
+            </div>
+            <div class="b">
+              <p class="b-lab">Tomorrow 09:00</p>
+              <p class="mid">Ferry → Donsak, then Phuket</p>
+              <p class="sm">Long day — about 8 h door to door</p>
+              <span class="flag warn">⚠ ferry not booked</span>
+            </div>
+            <div class="nav"><span class="on">Now</span><span>Trip</span><span>Places</span><span>Docs</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="unit">
+        <div class="unit-cap">
+          <span class="when">30 Sep · 06:40 · travel day</span>
+          <h4>Moving mode</h4>
+          <p>Ferry, then a flight, then a road transfer. Everything else drops away. The only things on screen are the next hop, the time you must leave, and the document you will be asked for.</p>
+        </div>
+        <div class="ph">
+          <div class="ph-bar"><span>NOW</span><span class="off">◉ OFFLINE READY</span></div>
+          <div class="ph-body">
+            <div class="b alarm">
+              <p class="b-lab">Leave in <span class="r">travel day · 3 legs</span></p>
+              <p class="count">1 : 05</p>
+              <p class="big">Ferry → Phuket (Rassada)</p>
+              <p class="sm">Departs 09:00 from Tonsai Pier · 2 h</p>
+              <div class="row"><span class="bt fill">Walk to pier</span><span class="bt">Ticket</span></div>
+            </div>
+            <div class="b">
+              <p class="b-lab">Then today</p>
+              <div class="seg move"><span class="dt">12:00</span><span class="bd"><span class="nm">Pier → HKT airport</span><span class="sub">45 min · Grab</span></span></div>
+              <div class="seg move"><span class="dt">15:20</span><span class="bd"><span class="nm">HKT → BKK</span><span class="sub">Flight · boarding pass ready</span></span></div>
+              <div class="seg move"><span class="dt">18:00</span><span class="bd"><span class="nm">BKK → Pattaya</span><span class="sub">2 h road</span></span></div>
+            </div>
+            <div class="b">
+              <p class="b-lab">Needed today</p>
+              <div class="row"><span class="bt fill">Boarding pass</span><span class="bt">Ferry ticket</span></div>
+            </div>
+            <div class="nav"><span class="on">Now</span><span>Trip</span><span>Places</span><span>Docs</span></div>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <div class="note decide">
+      <h3>The decision hiding in those three screens</h3>
+      <p>They are one screen with three modes — <strong>arrival</strong>, <strong>settled</strong>, <strong>moving</strong> — and the app picks the mode from the current segment and the clock. That is genuinely better than a fixed layout, and it is also more to build and more to get wrong.</p>
+      <p>The safe alternative is <strong>one fixed layout</strong>: stay first, next leg second, saved places third, always in that order. Less clever, never wrong, and about a day cheaper. <em>This is the main thing I need you to rule on.</em></p>
+    </div>
+  </section>
+
+  <section>
+    <div class="stack-sm col">
+      <p class="eyebrow">Setup</p>
+      <h2>Onboarding is a route builder, not a form</h2>
+      <p>You have roughly thirty records to enter — six stays, eight legs, three flights, a dozen places. A long blank form is where that dies. So setup asks in <strong>trip order</strong>, the way you already think about the journey: where do you land, where do you sleep, how do you get between them, repeat. Each answer is one screen.</p>
+      <p>Paste-to-fill is the escape hatch: drop in a booking email and the fields come back filled for you to check rather than type. <strong>Every extracted field shows where it came from and stays editable</strong> — a wrong confirmation code you did not notice is worse than typing it yourself.</p>
+    </div>
+
+    <div class="grid">
+      <div class="unit">
+        <div class="unit-cap">
+          <span class="when">Setup · step 3</span>
+          <h4>Route builder</h4>
+          <p>Asks in journey order. The chain builds itself as you answer, and the app tells you what is still missing.</p>
+        </div>
+        <div class="ph">
+          <div class="ph-bar"><span>NEW TRIP</span><span>STEP 3 / 5</span></div>
+          <div class="ph-body">
+            <div class="b">
+              <div class="step"><i class="done"></i><i class="done"></i><i class="on"></i><i></i><i></i></div>
+              <p class="big" style="padding-top:4px">Where do you sleep on the 26th?</p>
+              <p class="sm">You land in Phuket on the 25th and sleep in Surat Thani. What comes next?</p>
+            </div>
+            <div class="b">
+              <div class="field"><label>Place</label><div class="inp">Koh Phangan</div></div>
+              <div class="field"><label>Stay</label><div class="inp ph-txt">Search or paste a booking…</div></div>
+              <div class="field"><label>Nights</label><div class="inp">2</div></div>
+              <div class="row"><span class="bt fill">Next</span><span class="bt ghost">Add later</span></div>
+            </div>
+            <div class="b">
+              <p class="b-lab">Chain so far</p>
+              <div class="seg"><span class="dt">25 Sep</span><span class="bd"><span class="nm">Surat Thani</span><span class="sub">1 night</span></span></div>
+              <div class="seg move"><span class="dt">26 Sep</span><span class="bd"><span class="nm">How do you get there?</span><span class="sub">gap — we&rsquo;ll ask next</span></span></div>
+              <div class="seg here"><span class="dt">26 Sep</span><span class="bd"><span class="nm">Koh Phangan</span><span class="sub">2 nights</span></span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="unit">
+        <div class="unit-cap">
+          <span class="when">Setup · any step</span>
+          <h4>Paste to fill</h4>
+          <p>The difference between setup taking thirty minutes and setup never getting finished.</p>
+        </div>
+        <div class="ph">
+          <div class="ph-bar"><span>ADD BOOKING</span><span>PASTE</span></div>
+          <div class="ph-body">
+            <div class="b">
+              <div class="paste">Paste a booking email, or attach the PDF.<br><br><span style="color:var(--ink-3)">Hostelworld · Booking confirmed · Sunset Hill Resort, Koh Phangan · 26–28 Sep · 4 guests · ref HW-8817234 …</span></div>
+            </div>
+            <div class="b">
+              <p class="b-lab">Found <span class="r">check before saving</span></p>
+              <div class="field"><label>Stay</label><div class="inp filled">Sunset Hill Resort</div></div>
+              <div class="field"><label>Dates</label><div class="inp filled">26 – 28 Sep · 2 nights</div></div>
+              <div class="field"><label>Confirmation</label><div class="inp filled">HW-8817234</div></div>
+              <div class="field"><label>Address · ไทย</label><div class="inp ph-txt">not found — add from Maps</div></div>
+              <p class="code">From: Hostelworld email, 12 Sep</p>
+              <div class="row"><span class="bt fill">Save</span><span class="bt ghost">Edit</span></div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div class="unit">
+        <div class="unit-cap">
+          <span class="when">Trip tab</span>
+          <h4>The chain</h4>
+          <p>The whole trip as one scrollable chain. Solid rules are stays, dotted are movement. Gaps announce themselves.</p>
+        </div>
+        <div class="ph">
+          <div class="ph-bar"><span>TRIP</span><span>9 NIGHTS · 6 STAYS</span></div>
+          <div class="ph-body">
+            <div class="b">
+              <span class="flag warn">⚠ 3 legs without transport</span>
+            </div>
+            <div class="b">
+              <div class="seg"><span class="dt">25 Sep</span><span class="bd"><span class="nm">Surat Thani</span><span class="sub">Ban Thai Guesthouse · 1 night</span></span></div>
+              <div class="seg move"><span class="dt">26 Sep</span><span class="bd"><span class="nm">Road + ferry → Koh Phangan</span><span class="sub">4 h · not booked</span></span></div>
+              <div class="seg here"><span class="dt">26–27</span><span class="bd"><span class="nm">Koh Phangan</span><span class="sub">Sunset Hill Resort · 2 nights</span></span></div>
+              <div class="seg move"><span class="dt">28 Sep</span><span class="bd"><span class="nm">Ferry + road → Phuket</span><span class="sub">8 h · not booked</span></span></div>
+              <div class="seg"><span class="dt">28 Sep</span><span class="bd"><span class="nm">Phuket</span><span class="sub">1 night</span></span></div>
+              <div class="seg move"><span class="dt">29 Sep</span><span class="bd"><span class="nm">Ferry → Phi Phi</span><span class="sub">2 h</span></span></div>
+            </div>
+            <div class="nav"><span>Now</span><span class="on">Trip</span><span>Places</span><span>Docs</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="stack-sm col">
+      <p class="eyebrow">The other tabs</p>
+      <h2>Places, Docs, Search</h2>
+      <p>Places defaults to <strong>near me</strong>, not to a full list, because proximity is how you actually decide. Docs is organised by <strong>when you will be asked for it</strong> rather than by file type. Search covers the &ldquo;why I saved this&rdquo; text, because that is often the only thing you remember.</p>
+    </div>
+
+    <div class="grid">
+      <div class="unit">
+        <div class="unit-cap">
+          <span class="when">Places tab</span>
+          <h4>Near me first</h4>
+          <p>Visited places dim but stay visible — you saved them for a reason and might send one to a friend.</p>
+        </div>
+        <div class="ph">
+          <div class="ph-bar"><span>PLACES</span><span>🔍 SEARCH</span></div>
+          <div class="ph-body">
+            <div class="b">
+              <div class="chipset">
+                <span class="cat on">Near me</span><span class="cat">Koh Phangan</span><span class="cat">Bangkok</span><span class="cat">All</span>
+              </div>
+              <div class="chipset" style="padding-top:2px">
+                <span class="cat">Eat</span><span class="cat">Café</span><span class="cat">Beach</span><span class="cat">Shop</span><span class="cat">Night</span>
+              </div>
+            </div>
+            <div class="b">
+              <p class="mid">Fisherman&rsquo;s Restaurant</p>
+              <p class="sm">Seafood · 400 m · saved from a reel</p>
+              <p class="code">&ldquo;the grilled snapper one&rdquo;</p>
+              <div class="row"><span class="bt ghost">Maps</span><span class="bt ghost">Mark visited</span></div>
+            </div>
+            <div class="b">
+              <p class="mid">Amsterdam Bar</p>
+              <p class="sm">Viewpoint · 1.2 km</p>
+              <p class="code">&ldquo;sunset spot, get there by 6&rdquo;</p>
+            </div>
+            <div class="b" style="opacity:.55">
+              <p class="mid">Zen Beach</p>
+              <p class="sm">Beach · visited 26 Sep</p>
+            </div>
+            <div class="nav"><span>Now</span><span>Trip</span><span class="on">Places</span><span>Docs</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="unit">
+        <div class="unit-cap">
+          <span class="when">Docs tab</span>
+          <h4>Ordered by when you&rsquo;ll need it</h4>
+          <p>Not by file type. A boarding pass on a flight day outranks a passport scan you may never open.</p>
+        </div>
+        <div class="ph">
+          <div class="ph-bar"><span>DOCS</span><span class="off">◉ ALL CACHED</span></div>
+          <div class="ph-body">
+            <div class="b hero">
+              <p class="b-lab">Today</p>
+              <p class="big">Boarding pass · HKT → BKK</p>
+              <p class="sm">15:20 · seat 14C</p>
+              <div class="row"><span class="bt fill">Show QR</span></div>
+            </div>
+            <div class="b">
+              <p class="b-lab">This trip</p>
+              <div class="list">
+                <div class="li"><span class="mk">▸</span><span>Ferry ticket · Phi Phi</span><span class="far">30 Sep</span></div>
+                <div class="li"><span class="mk">▸</span><span>Hostel confirmations</span><span class="far">6</span></div>
+                <div class="li"><span class="mk">▸</span><span>Return flight · BKK → BLR</span><span class="far">4 Oct</span></div>
+              </div>
+            </div>
+            <div class="b">
+              <p class="b-lab">Always</p>
+              <div class="list">
+                <div class="li"><span class="mk">▸</span><span>Passport</span></div>
+                <div class="li"><span class="mk">▸</span><span>Travel insurance</span></div>
+                <div class="li"><span class="mk">▸</span><span>Arrival card QR</span></div>
+              </div>
+            </div>
+            <div class="nav"><span>Now</span><span>Trip</span><span>Places</span><span class="on">Docs</span></div>
+          </div>
+        </div>
+      </div>
+
+      <div class="unit">
+        <div class="unit-cap">
+          <span class="when">Any screen</span>
+          <h4>One search over everything</h4>
+          <p>Places, bookings, documents and your own notes in one result list. Typing &ldquo;snapper&rdquo; finds a restaurant whose name you never knew.</p>
+        </div>
+        <div class="ph">
+          <div class="ph-bar"><span>SEARCH</span><span>OFFLINE</span></div>
+          <div class="ph-body">
+            <div class="b">
+              <div class="field"><div class="inp">snapper</div></div>
+            </div>
+            <div class="b">
+              <p class="b-lab">Places</p>
+              <p class="mid">Fisherman&rsquo;s Restaurant</p>
+              <p class="code">matched your note: &ldquo;the grilled <b>snapper</b> one&rdquo;</p>
+            </div>
+            <div class="b">
+              <p class="b-lab">Nothing else matched</p>
+              <p class="sm">Searched 14 places, 9 bookings, 11 documents.</p>
+            </div>
+            <div class="nav"><span>Now</span><span>Trip</span><span class="on">Places</span><span>Docs</span></div>
+          </div>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section>
+    <div class="stack-sm col">
+      <p class="eyebrow">Inventory</p>
+      <h2>Every screen in the build</h2>
+    </div>
+    <div class="inv-scroll">
+      <table class="inv">
+        <thead><tr><th>Screen</th><th>Job</th><th>Notes</th></tr></thead>
+        <tbody>
+          <tr><td>Now</td><td>What is happening and what do I need</td><td>Home. Three modes, or one fixed layout — your call.</td></tr>
+          <tr><td>Trip</td><td>The whole chain, gaps included</td><td>Scroll. Tap any segment for detail.</td></tr>
+          <tr><td>Segment detail</td><td>One stay or one leg in full</td><td>Address both scripts, confirmation, attached docs.</td></tr>
+          <tr><td>Places</td><td>What did I save, what is near</td><td>Defaults to near me. Filters by area and category.</td></tr>
+          <tr><td>Place detail</td><td>One place, why I saved it</td><td>Maps deep link, visited toggle, source link.</td></tr>
+          <tr><td>Add place</td><td>Save something new</td><td>Maps autocomplete, category, note.</td></tr>
+          <tr><td>Docs</td><td>Show someone a document</td><td>Grouped by today / trip / always.</td></tr>
+          <tr><td>Doc viewer</td><td>Show a QR at a gate</td><td>Full brightness, no pinch, two taps from anywhere.</td></tr>
+          <tr><td>Search</td><td>Find the thing I half-remember</td><td>Covers notes, not just names. Works offline.</td></tr>
+          <tr><td>Setup</td><td>Build the trip</td><td>Five steps in journey order, paste-to-fill throughout.</td></tr>
+        </tbody>
+      </table>
+    </div>
+  </section>
+
+  <div class="note">
+    <h3>Three rules the screens follow</h3>
+    <p><strong>The app opens on Now, always.</strong> Never on the screen you left. What is useful depends on the moment, not on what you were last doing.</p>
+    <p><strong>Nothing important is more than two taps away.</strong> Boarding pass, hostel address, confirmation code. If it takes three, the design is wrong.</p>
+    <p><strong>Offline state is visible, not silent.</strong> The header says what is cached. An app that looks fine and is quietly stale is worse than one that admits it.</p>
+  </div>
+
+  <section>
+    <div class="stack-sm col">
+      <p class="eyebrow">Over to you</p>
+      <h2>What I need you to rule on</h2>
+    </div>
+    <div class="qs">
+      <div><span class="n">01</span><p><strong>Three modes or one fixed layout?</strong> The adaptive version is better and costs about a day more. Given the calendar, I lean fixed for v1 with modes added after — but it is your trip and your build.</p></div>
+      <div><span class="n">02</span><p><strong>Does the arrival checklist earn its place?</strong> SIM, cash, transport. It only appears on landing day. You moved <em>Know before you go</em> out of Core, and this is the one piece of it that lives inside the Now screen.</p></div>
+      <div><span class="n">03</span><p><strong>Is &ldquo;Docs grouped by when you need it&rdquo; right,</strong> or would you rather browse by type — flights, stays, IDs? Mine is a guess about how you think under pressure.</p></div>
+      <div><span class="n">04</span><p><strong>What is missing.</strong> Look at the three Now screens and tell me what you would have wanted on them that is not there.</p></div>
+    </div>
+  </section>
+
+  <footer>
+    <p>Tripper · screen designs v0.1 · 21 September 2026 · mockups only, nothing wired yet</p>
+  </footer>
+
+</div>
