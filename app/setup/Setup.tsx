@@ -27,6 +27,9 @@ interface Draft {
   addressLocal?: string;
   confirmationCode: string;
   notes: string;
+  /** Coordinates of the destination, used to bias hotel search. */
+  placeLat?: number;
+  placeLng?: number;
 }
 
 /** Prefer the place id — it resolves to the exact listing, not a name search. */
@@ -410,8 +413,12 @@ function StayForm({ draft, setDraft, editing, onCancel, onDelete, onSave }: {
     : [];
 
   const pickPlace = (name: string) => {
-    const arrive = draft.arriveDate;
-    update({ placeName: name, query: name, departDate: ensureDeparture(arrive, draft.departDate) });
+    const known = SUGGESTED_PLACES.find((p) => p.name === name);
+    update({
+      placeName: name, query: name,
+      departDate: ensureDeparture(draft.arriveDate, draft.departDate),
+      placeLat: known?.lat, placeLng: known?.lng,
+    });
   };
 
   const setArrive = (value: string) =>
@@ -514,7 +521,11 @@ function HotelField({ draft, update }: { draft: Draft; update: (p: Partial<Draft
       try {
         const res = await fetch("/api/places/autocomplete", {
           method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ query, bias: draft.placeName, sessionToken: session.current }),
+          body: JSON.stringify({
+            query, bias: draft.placeName,
+            biasLat: draft.placeLat, biasLng: draft.placeLng,
+            sessionToken: session.current,
+          }),
         });
         const data = await res.json();
         setConfigured(data.configured);
@@ -522,7 +533,7 @@ function HotelField({ draft, update }: { draft: Draft; update: (p: Partial<Draft
       } catch { setHits([]); }
     }, 350);
     return () => clearTimeout(t);
-  }, [query, draft.hotelPlaceId, draft.placeName]);
+  }, [query, draft.hotelPlaceId, draft.placeName, draft.placeLat, draft.placeLng]);
 
   const choose = async (s: Suggestion) => {
     setBusy(true); setHits([]);

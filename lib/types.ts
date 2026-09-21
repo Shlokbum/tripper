@@ -86,20 +86,20 @@ export interface PlaceResult {
 }
 
 /** Destinations offered in the place picker. Free text is always allowed. */
-export const SUGGESTED_PLACES: { name: string; region: string }[] = [
-  { name: "Bangkok",      region: "Bangkok" },
-  { name: "Phuket",       region: "Phuket Province" },
-  { name: "Koh Phangan",  region: "Surat Thani Province" },
-  { name: "Koh Samui",    region: "Surat Thani Province" },
-  { name: "Surat Thani",  region: "Surat Thani Province" },
-  { name: "Koh Phi Phi",  region: "Krabi Province" },
-  { name: "Krabi",        region: "Krabi Province" },
-  { name: "Koh Tao",      region: "Surat Thani Province" },
-  { name: "Koh Lanta",    region: "Krabi Province" },
-  { name: "Pattaya",      region: "Chonburi Province" },
-  { name: "Hua Hin",      region: "Prachuap Khiri Khan" },
-  { name: "Chiang Mai",   region: "Chiang Mai Province" },
-  { name: "Chiang Rai",   region: "Chiang Rai Province" },
-  { name: "Ayutthaya",    region: "Phra Nakhon Si Ayutthaya" },
-  { name: "Kanchanaburi", region: "Kanchanaburi Province" },
+export const SUGGESTED_PLACES: { name: string; region: string; lat: number; lng: number }[] = [
+  { name: "Bangkok",      region: "Bangkok",                  lat: 13.7563, lng: 100.5018 },
+  { name: "Phuket",       region: "Phuket Province",          lat:  7.8804, lng:  98.3923 },
+  { name: "Koh Phangan",  region: "Surat Thani Province",     lat:  9.7500, lng: 100.0136 },
+  { name: "Koh Samui",    region: "Surat Thani Province",     lat:  9.5120, lng: 100.0136 },
+  { name: "Surat Thani",  region: "Surat Thani Province",     lat:  9.1382, lng:  99.3215 },
+  { name: "Koh Phi Phi",  region: "Krabi Province",           lat:  7.7407, lng:  98.7784 },
+  { name: "Krabi",        region: "Krabi Province",           lat:  8.0863, lng:  98.9063 },
+  { name: "Koh Tao",      region: "Surat Thani Province",     lat: 10.0956, lng:  99.8403 },
+  { name: "Koh Lanta",    region: "Krabi Province",           lat:  7.6167, lng:  99.0500 },
+  { name: "Pattaya",      region: "Chonburi Province",        lat: 12.9236, lng: 100.8825 },
+  { name: "Hua Hin",      region: "Prachuap Khiri Khan",      lat: 12.5684, lng:  99.9577 },
+  { name: "Chiang Mai",   region: "Chiang Mai Province",      lat: 18.7883, lng:  98.9853 },
+  { name: "Chiang Rai",   region: "Chiang Rai Province",      lat: 19.9105, lng:  99.8406 },
+  { name: "Ayutthaya",    region: "Phra Nakhon Si Ayutthaya", lat: 14.3532, lng: 100.5689 },
+  { name: "Kanchanaburi", region: "Kanchanaburi Province",    lat: 14.0227, lng:  99.5328 },
 ];

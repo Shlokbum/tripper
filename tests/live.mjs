@@ -127,6 +127,34 @@ for (const [label, base, isUp] of [["local", LOCAL, localUp], ["deployed", PROD,
     return `${d.suggestions.length} results`;
   });
 
+  await check(label, "finds a property Google does not classify as lodging", async () => {
+    skipIf(!isUp, "app not reachable");
+    // Regression: the search was restricted to includedPrimaryTypes ["lodging"],
+    // which silently hid guesthouses and villas — including one the owner was
+    // actually booked into — and returned loose name matches instead.
+    const r = await fetch(`${base}/api/places/autocomplete`, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ query: "Villa Archie", biasLat: 9.75, biasLng: 100.0136, sessionToken: `live-${Date.now()}` }),
+    });
+    const d = await r.json();
+    skipIf(!d.configured, "no Places key on this environment");
+    const hit = d.suggestions.find((s) => /villa archie/i.test(s.name));
+    assert(hit, `exact match missing; got: ${d.suggestions.map((s) => s.name).join(", ") || "nothing"}`);
+    return hit.name;
+  });
+
+  await check(label, "coordinate bias keeps results near the destination", async () => {
+    skipIf(!isUp, "app not reachable");
+    const r = await fetch(`${base}/api/places/autocomplete`, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ query: "Sunset Hill", biasLat: 9.75, biasLng: 100.0136, sessionToken: `live-${Date.now()}` }),
+    });
+    const d = await r.json();
+    skipIf(!d.configured, "no Places key on this environment");
+    assert(/phangan/i.test(d.suggestions[0]?.secondary ?? ""), `top hit is not on Koh Phangan: ${d.suggestions[0]?.secondary}`);
+    return d.suggestions[0].name;
+  });
+
   await check(label, "a too-short query returns nothing rather than erroring", async () => {
     skipIf(!isUp, "app not reachable");
     const r = await fetch(`${base}/api/places/autocomplete`, {
