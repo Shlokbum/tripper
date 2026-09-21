@@ -45,8 +45,10 @@ export interface Hop {
   mode?: TransitMode;
   /** Airline, ferry operator, bus company. */
   carrier?: string;
-  /** Flight number, or a booking reference. */
+  /** Flight or service number — 6E1049. */
   reference?: string;
+  /** Booking reference. A PNR on a flight; what a check-in desk asks for. */
+  bookingRef?: string;
   /** Airport, pier, station or pick-up point. */
   fromPoint?: string;
   toPoint?: string;
@@ -70,13 +72,15 @@ export interface Transit {
 export type Segment = Stay | Transit;
 
 /** Field names change with the mode — an airline is not a ferry operator. */
-export const HOP_LABELS: Record<TransitMode, { carrier: string; reference: string; from: string; to: string }> = {
-  Flight: { carrier: "Airline",  reference: "Flight number", from: "From airport", to: "To airport" },
-  Ferry:  { carrier: "Operator", reference: "Booking ref",   from: "From pier",    to: "To pier" },
-  Train:  { carrier: "Operator", reference: "Booking ref",   from: "From station", to: "To station" },
-  Bus:    { carrier: "Operator", reference: "Booking ref",   from: "From stop",    to: "To stop" },
-  Van:    { carrier: "Operator", reference: "Booking ref",   from: "Pick-up",      to: "Drop-off" },
-  Taxi:   { carrier: "Company",  reference: "Booking ref",   from: "Pick-up",      to: "Drop-off" },
+export const HOP_LABELS: Record<TransitMode, {
+  carrier: string; reference: string; bookingRef: string; from: string; to: string;
+}> = {
+  Flight: { carrier: "Airline",  reference: "Flight number",  bookingRef: "PNR",         from: "From airport", to: "To airport" },
+  Ferry:  { carrier: "Operator", reference: "Service",        bookingRef: "Booking ref", from: "From pier",    to: "To pier" },
+  Train:  { carrier: "Operator", reference: "Train number",   bookingRef: "Booking ref", from: "From station", to: "To station" },
+  Bus:    { carrier: "Operator", reference: "Service",        bookingRef: "Booking ref", from: "From stop",    to: "To stop" },
+  Van:    { carrier: "Operator", reference: "Service",        bookingRef: "Booking ref", from: "Pick-up",      to: "Drop-off" },
+  Taxi:   { carrier: "Company",  reference: "Service",        bookingRef: "Booking ref", from: "Pick-up",      to: "Drop-off" },
 };
 
 /** A hotel result from Places, or a plain name when Places isn't configured. */

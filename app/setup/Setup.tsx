@@ -696,6 +696,13 @@ function LegForm({ leg, onChange, onDone }: {
                   </div>
                 </div>
 
+                <div className="fld">
+                  <label className="fl" htmlFor={`bk-${hop.id}`}>{HOP_LABELS[hop.mode].bookingRef}</label>
+                  <input id={`bk-${hop.id}`} type="text" value={hop.bookingRef ?? ""}
+                         autoCapitalize="characters" spellCheck={false}
+                         onChange={(e) => patch(hop.id, { bookingRef: e.target.value.toUpperCase() })} />
+                </div>
+
                 <div className="two">
                   <div className="fld">
                     <label className="fl" htmlFor={`fp-${hop.id}`}>{HOP_LABELS[hop.mode].from}</label>

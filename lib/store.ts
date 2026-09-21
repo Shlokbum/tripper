@@ -124,6 +124,7 @@ interface SegmentRow {
   hop_order: number | null;
   carrier: string | null;
   reference: string | null;
+  booking_ref: string | null;
   from_point: string | null;
   to_point: string | null;
   depart_time: string | null;
@@ -190,6 +191,7 @@ class SupabaseStore implements Store {
           mode: (row.mode as Hop["mode"]) ?? undefined,
           carrier: row.carrier ?? undefined,
           reference: row.reference ?? undefined,
+          bookingRef: row.booking_ref ?? undefined,
           fromPoint: row.from_point ?? undefined,
           toPoint: row.to_point ?? undefined,
           departTime: row.depart_time ?? undefined,
@@ -257,6 +259,7 @@ class SupabaseStore implements Store {
         mode: h.mode ?? null,
         carrier: h.carrier ?? null,
         reference: h.reference ?? null,
+        booking_ref: h.bookingRef ?? null,
         from_point: h.fromPoint ?? null,
         to_point: h.toPoint ?? null,
         depart_time: h.departTime ?? null,
