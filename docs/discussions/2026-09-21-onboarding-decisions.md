@@ -124,3 +124,39 @@ Fixed by formatting from local getters instead of `toISOString()`.
 **Rule for the real app: never use `toISOString()` for calendar dates.** Trip
 dates are local calendar dates, not instants. This class of bug is silent, and
 it would have shifted the entire chain.
+
+---
+
+## Round 3 (2026-09-21): upload deferred
+
+**Owner's call: no upload or extraction in v1. Every stay is typed in by hand.**
+
+Consequence worth stating plainly: **v1 needs no Claude integration at all.**
+No API key, no server route, no per-request cost, no latency, and no class of
+silently-wrong extracted data. The extraction design in the sections above stays
+on record for when upload returns.
+
+Removed from the prototype: the Search/Upload toggle, the paste pane, the
+extraction review step, and all related code.
+
+## How Claude integration will work when it returns
+
+The one rule that matters: **the API key never reaches the browser.** Next.js
+already has the server, so:
+
+```
+Browser  ──POST file/text──▶  /api/extract   (Next.js route handler, server-side)
+                                   │
+                                   ├─ Anthropic SDK, key from process.env
+                                   │  PDF or image as a document/image block
+                                   │  output_config.format pins the JSON schema
+                                   ▼
+Browser  ◀──structured fields──  review screen, user confirms before save
+```
+
+- Never `NEXT_PUBLIC_ANTHROPIC_API_KEY` — that ships the key to every visitor.
+- Structured outputs pin the response shape so the model cannot invent fields.
+- The review screen stays; extraction proposes, the user confirms.
+
+No OCR library is involved at any point — the PDF or photo goes to the model as
+a content block.

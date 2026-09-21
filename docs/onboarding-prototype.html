@@ -114,13 +114,6 @@
   .flag.ok { color:var(--good); background:var(--good-soft); }
   .flags { display:flex; flex-direction:column; gap:5px; }
 
-  .xf { display:flex; flex-direction:column; gap:3px; padding:9px 10px; border-radius:5px; border:1px solid var(--rule); }
-  .xf.found { border-color:var(--good); background:var(--good-soft); }
-  .xf.missing { border-style:dashed; border-color:var(--signal); background:var(--signal-soft); }
-  .xf .k { font-family:var(--display); font-size:9px; font-weight:700; letter-spacing:0.11em; text-transform:uppercase; color:var(--ink-3); }
-  .xf .v { font-size:13.5px; }
-  .xf.missing .v { color:var(--signal); font-size:12px; font-style:italic; }
-  .xlist { display:flex; flex-direction:column; gap:7px; }
 
   .seg-toggle { display:grid; grid-template-columns:1fr 1fr; border:1px solid var(--rule); border-radius:5px; overflow:hidden; }
   .seg-toggle button { border:0; border-radius:0; background:var(--surface); color:var(--ink-2); font-size:12.5px; padding:9px 6px; }
@@ -130,9 +123,6 @@
   .modes button { padding:9px 4px; font-size:11.5px; border-color:var(--rule); color:var(--ink-2); }
   .modes button.on { border-color:var(--accent); background:var(--accent); color:var(--surface); }
 
-  .drop { border:1px dashed var(--accent); border-radius:6px; padding:20px 14px; text-align:center; cursor:pointer;
-          font-family:var(--display); font-weight:600; font-size:13.5px; color:var(--accent); background:var(--accent-soft); }
-  .drop span { display:block; font-family:var(--mono); font-weight:400; font-size:10.5px; color:var(--ink-3); margin-top:4px; }
 
   .notes { display:flex; flex-direction:column; gap:18px; }
   .nt { display:flex; flex-direction:column; gap:4px; padding-left:14px; border-left:2px solid var(--accent-soft); }
@@ -156,7 +146,7 @@
   <header class="stack-sm col">
     <p class="eyebrow">Interactive prototype · v2</p>
     <h1>Tripper onboarding</h1>
-    <p class="lede">Clickable. Explicit dates, editable stays, and an optional pass at transport. Screens are stripped to a question, the fields, and a button.</p>
+    <p class="lede">Clickable. Manual entry, explicit dates, editable stays, and an optional pass at transport. Screens are stripped to a question, the fields, and a button.</p>
   </header>
 
   <section>
@@ -184,8 +174,8 @@
           <p>You will fill this in across several sittings. Everything stays editable, and progress is kept if you close the tab.</p>
         </div>
         <div class="nt">
-          <h4>Try the upload path</h4>
-          <p>Upload is not wired here, so paste this instead: <code>Hostelworld confirmed - Sunset Hill Resort, Koh Phangan, 26 Sep to 28 Sep, ref HW-8817234</code> — then delete the ref and watch the field refuse to guess.</p>
+          <h4>Upload comes later</h4>
+          <p>Reading a booking PDF and filling the form from it is deferred. For now every stay is typed in by hand, which removes the model, the API key and a whole class of wrong-data bugs from the first version.</p>
         </div>
       </div>
     </div>
@@ -193,8 +183,8 @@
 
   <div class="note">
     <h3>Real versus faked</h3>
-    <p><strong>Real:</strong> the flow, explicit dates, validation, automatic leg detection, editing, the transport pass, and the extraction review including how it reports what it could not find.</p>
-    <p><strong>Faked:</strong> place search returns a sample list instead of Google&rsquo;s, file upload is not wired, and extraction is pattern matching rather than a model — deliberately worse than the real thing. This tests the shape, not the accuracy.</p>
+    <p><strong>Real:</strong> the flow, explicit dates, validation, automatic leg detection, stay editing, and the transport pass.</p>
+    <p><strong>Faked:</strong> only place search, which returns a sample list of ten Thai places instead of Google&rsquo;s. Everything else behaves as it will.</p>
   </div>
 
   <footer><p>Tripper · onboarding prototype v2 · 21 September 2026 · last prototype before real code</p></footer>
@@ -215,7 +205,7 @@
 
   var st = {
     step:"welcome", trip:{ name:"", country:"TH", start:"", end:"" },
-    stays:[], legs:{}, draft:null, editIdx:null, mode:"search", paste:"", extracted:null, legKey:null, toast:"", uid:1
+    stays:[], legs:{}, draft:null, editIdx:null, legKey:null, uid:1
   };
 
   try { var sv = localStorage.getItem("tripper.ob2"); if (sv) { var p = JSON.parse(sv); if (p && p.trip) st = Object.assign(st, p); } }
@@ -289,33 +279,7 @@
     return h+"</div>";
   }
 
-  function extract(text) {
-    var o = { hotel:null, place:null, from:null, to:null, conf:null, dates:null }, t=(text||"").trim();
-    if (!t) return o;
-    var c = t.match(/\b([A-Z]{2,4}[-\s]?\d{5,10})\b/); if (c) o.conf = c[1].replace(/\s/g,"-");
-    var M = MON.join("|");
-    var r = t.match(new RegExp("(\\d{1,2})\\s*("+M+")[a-z]*\\s*(?:to|-|–|until)\\s*(\\d{1,2})\\s*("+M+")?","i"));
-    if (r) {
-      var y = (st.trip.start||"2026-01-01").slice(0,4);
-      var m1 = MON.findIndex(function(m){ return m.toLowerCase()===r[2].toLowerCase(); });
-      var m2 = r[4] ? MON.findIndex(function(m){ return m.toLowerCase()===r[4].toLowerCase(); }) : m1;
-      if (m1 >= 0) {
-        o.from = y+"-"+String(m1+1).padStart(2,"0")+"-"+String(parseInt(r[1],10)).padStart(2,"0");
-        o.to   = y+"-"+String(m2+1).padStart(2,"0")+"-"+String(parseInt(r[3],10)).padStart(2,"0");
-        o.dates = fmt(o.from)+" – "+fmt(o.to);
-      }
-    }
-    for (var i=0;i<PLACES.length;i++) if (t.toLowerCase().indexOf(PLACES[i].n.toLowerCase())!==-1) { o.place=PLACES[i].n; break; }
-    var nm = t.match(/(?:—|-|:)\s*([A-Z][A-Za-z'&.]+(?:\s+[A-Z][A-Za-z'&.]+){1,4})/);
-    if (nm) o.hotel = nm[1].replace(/,+$/,"").trim();
-    return o;
-  }
 
-  function xf(label,val,note) {
-    return val
-      ? '<div class="xf found"><span class="k">'+esc(label)+'</span><span class="v">'+esc(val)+'</span></div>'
-      : '<div class="xf missing"><span class="k">'+esc(label)+'</span><span class="v">not found — you&rsquo;ll add this</span></div>';
-  }
 
   function nextFrom() {
     var ss = sorted();
@@ -325,7 +289,7 @@
   function render() {
     var s = st.step, h = "";
     devTitle.textContent = s==="done" ? "TRIPPER" : "NEW TRIP";
-    devStep.textContent = ({welcome:"START",basics:"1 / 3",chain:"2 / 3",stay:"STAY",paste:"PASTE",review:"CHECK",legs:"3 / 3",leg:"TRANSPORT",done:"READY"})[s]||"SETUP";
+    devStep.textContent = ({welcome:"START",basics:"1 / 3",chain:"2 / 3",stay:"STAY",legs:"3 / 3",leg:"TRANSPORT",done:"READY"})[s]||"SETUP";
 
     if (s==="welcome") {
       h = '<div class="pane"><p class="ask">Set up your trip</p><p class="hint">Three steps. About three minutes.</p>'+
@@ -360,11 +324,7 @@
       var d = st.draft || { place:"", from:nextFrom(), to:"", hotel:"", conf:"", q:"" };
       var editing = st.editIdx !== null;
       h = '<div class="pane"><p class="ask">'+(editing?"Edit stay":"Add a stay")+"</p>";
-      if (!editing) h += '<div class="seg-toggle"><button class="'+(st.mode==="search"?"on":"")+'" data-mode="search">Search</button>'+
-                         '<button class="'+(st.mode==="paste"?"on":"")+'" data-mode="paste">Upload booking</button></div>';
-
-      if (editing || st.mode==="search") {
-        h += '<div class="fld"><label class="fl" for="q">Where</label><input type="text" id="q" value="'+esc(d.q||d.place)+'" placeholder="Town, island or hotel" autocomplete="off"></div>';
+      h += '<div class="fld"><label class="fl" for="q">Where</label><input type="text" id="q" value="'+esc(d.q||d.place)+'" placeholder="Town, island or hotel" autocomplete="off"></div>';
         var q=(d.q||"").toLowerCase();
         var hits = (q && q!==d.place.toLowerCase()) ? PLACES.filter(function(p){return p.n.toLowerCase().indexOf(q)!==-1;}).slice(0,4) : [];
         if (hits.length) h += '<div class="sugg">'+hits.map(function(p){
@@ -374,29 +334,14 @@
                '<div class="fld"><label class="fl" for="dt">Leave</label><input type="date" id="dt" value="'+esc(d.to)+'"></div></div>'+
                '<div class="fld"><label class="fl" for="hh">Hotel</label>'+
                '<input type="text" id="hh" value="'+esc(d.hotel)+'" placeholder="you can add this later"></div>';
-        }
-      } else {
-        h += '<div class="drop">Tap to upload the invoice<span>PDF, photo or screenshot</span></div>'+
-             '<p class="hint">or paste the text</p>'+
-             '<div class="fld"><textarea id="pp" placeholder="Paste it here…">'+esc(st.paste)+"</textarea></div>"+
-             '<button class="fill" id="doExtract">Read it</button>';
       }
 
       h += '<div class="btnrow">'+
            (editing ? '<button class="ghost" id="delStay">Delete</button>' : '<button class="ghost" data-go="chain">Cancel</button>')+
-           ((editing || st.mode==="search") ? '<button class="fill" id="addStay"'+(d.place&&d.from&&d.to&&d.to>d.from?"":" disabled")+">"+(editing?"Save":"Add")+"</button>" : "")+
+           '<button class="fill" id="addStay"'+(d.place&&d.from&&d.to&&d.to>d.from?"":" disabled")+">"+(editing?"Save":"Add")+"</button>"+
            "</div></div>";
     }
 
-    else if (s==="review") {
-      var x = st.extracted||{};
-      h = '<div class="pane"><p class="ask">Check before saving</p>'+
-          '<p class="hint">Anything it could not read is left blank, not guessed.</p>'+
-          '<div class="xlist">'+xf("Stay",x.hotel)+xf("Place",x.place)+xf("Dates",x.dates)+xf("Confirmation",x.conf)+"</div>"+
-          (x.place&&x.from ? "" : '<span class="flag warn">Needs a place and dates to save</span>')+
-          '<div class="btnrow"><button class="ghost" data-go="stay">Back</button>'+
-          '<button class="fill" id="acceptX"'+(x.place&&x.from?"":" disabled")+">Save</button></div></div>";
-    }
 
     else if (s==="legs") {
       var ls = legList();
@@ -437,7 +382,7 @@
       h = '<div class="pane"><p class="ask">'+esc(st.trip.name||"Your trip")+" is ready</p>"+
           '<p class="hint">'+ss3.length+" stays · "+legList().length+" legs · "+(st.trip.start&&st.trip.end?diff(st.trip.start,st.trip.end):0)+" nights</p>"+
           '<div class="flags"><span class="flag ok">✓ Now screen will work</span>'+
-          (legsUnset()?'<span class="flag warn">'+legsUnset()+" legs without transport</span>":"")+"</div>"+
+          (legsUnset()?'<span class="flag warn">'+legsUnset()+(legsUnset()===1?" leg":" legs")+" without transport</span>":"")+"</div>"+
           '<div class="btnrow"><button class="ghost" data-go="chain">Keep editing</button><button class="fill" id="reset">Start over</button></div></div>';
     }
 
@@ -448,11 +393,10 @@
     screen.querySelectorAll("[data-go]").forEach(function (b) {
       b.addEventListener("click", function () {
         var t = b.getAttribute("data-go");
-        if (t==="stay") { st.draft = { place:"", from:nextFrom(), to:"", hotel:"", conf:"", q:"" }; st.editIdx=null; st.paste=""; st.extracted=null; st.mode="search"; }
+        if (t==="stay") { st.draft = { place:"", from:nextFrom(), to:"", hotel:"", conf:"", q:"" }; st.editIdx=null; }
         st.step = t; render();
       });
     });
-    screen.querySelectorAll("[data-mode]").forEach(function(b){ b.addEventListener("click",function(){ st.mode=b.getAttribute("data-mode"); render(); }); });
 
     screen.querySelectorAll("[data-edit]").forEach(function (b) {
       b.addEventListener("click", function () {
@@ -531,23 +475,13 @@
       st.draft=null; st.editIdx=null; st.step="chain"; render();
     });
 
-    var dx = document.getElementById("doExtract");
-    if (dx) dx.addEventListener("click", function () {
-      st.paste = document.getElementById("pp").value; st.extracted = extract(st.paste); st.step="review"; render();
-    });
 
-    var ax = document.getElementById("acceptX");
-    if (ax) ax.addEventListener("click", function () {
-      var x = st.extracted;
-      st.stays.push({ id:st.uid++, place:x.place, from:x.from, to:x.to||addDays(x.from,1), hotel:x.hotel||"", conf:x.conf||"" });
-      st.extracted=null; st.paste=""; st.mode="search"; st.step="chain"; render();
-    });
 
 
     var rs = document.getElementById("reset");
     if (rs) rs.addEventListener("click", function () {
       st.trip={ name:"", country:"TH", start:"", end:"" }; st.stays=[]; st.legs={}; st.draft=null;
-      st.editIdx=null; st.paste=""; st.extracted=null; st.toast=""; st.uid=1; st.step="welcome"; render();
+      st.editIdx=null; st.uid=1; st.step="welcome"; render();
     });
   }
 
