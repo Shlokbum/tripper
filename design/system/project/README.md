@@ -111,6 +111,8 @@ Rules for every scene, and for any new terrain:
 - **The top-left is for words.** A two-line name with a via line reaches about 236px down; keep shapes out of that area on the left, and out of the name's line on the right.
 - Draw back to front: sky, light, far land, near land, water, ripples.
 - About a dozen shapes. If it needs more, it's a picture — simplify.
+- Scenes are drawn on a 390px canvas and centred, so a narrower phone crops both edges evenly. Water, and any band that spans the full 390px, stretches to the screen's width.
+- On a narrow phone the place name shrinks until its longest word fits; it never breaks inside a word.
 
 ## Type
 
@@ -132,7 +134,7 @@ Two families, both from Google Fonts: **Unbounded** for display, **Figtree** for
 
 - Keyboard focus is a solid 2px ring in `brand` with a 2px offset. On a poster it is 2px in that palette's `ink`.
 - A disabled control — the pager's arrow on the first or last day — drops to 40% opacity and stays in place, so the layout doesn't shift.
-- A day that is today gets the elongated pager dot; past days are half-strength dots; future days are faint.
+- The day on screen gets the elongated pager dot; days before it are half-strength, days after it faint. Away from today, the sheet offers "Back to today".
 
 ## Iconography
 

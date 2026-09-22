@@ -93,14 +93,20 @@ export function unsetLegCount(stays: Stay[], fills: LegFills, originCity?: strin
   return deriveLegs(stays, fills, originCity).filter((l) => !l.hops.some((h) => h.mode)).length;
 }
 
-/** One-line summary of a leg: "Ferry → Van" or "Ferry · booked". */
+/**
+ * One-line summary of a leg: "Ferry → Van · on the day" or "Flight · 6E1049".
+ *
+ * Never "not booked": ferries and taxis are sorted on the day, and that's the
+ * normal case, not a problem (design system, idea 4).
+ */
 export function legSummary(leg: Leg): string {
   const set = leg.hops.filter((h) => h.mode);
-  if (set.length === 0) return "tap to add transport";
+  if (set.length === 0) return "How are you getting there?";
   const modes = set.map((h) => h.mode).join(" → ");
-  const allBooked = set.every((h) => h.isBooked);
-  const noneBooked = set.every((h) => !h.isBooked);
-  return `${modes} · ${allBooked ? "booked" : noneBooked ? "not booked" : "partly booked"}`;
+  const refs = set.map((h) => h.reference || h.bookingRef).filter(Boolean);
+  const detailed = set.some((h) => h.carrier || h.reference || h.bookingRef || h.departTime || h.arriveTime);
+  if (refs.length) return `${modes} · ${refs.join(", ")}`;
+  return detailed ? modes : `${modes} · on the day`;
 }
 
 export interface ChainIssue {

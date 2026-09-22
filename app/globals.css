@@ -1,36 +1,17 @@
-/* Design tokens. Light is the base; dark redefines only the values.
-   Every colour is declared here first so nothing depends on a media query. */
+/* The app's older names for colours, mapped onto the design system's tokens
+   (app/design.css, generated from design/system/project/tokens.json).
+   Tripper is light-only: the poster carries the colour. */
 :root {
-  --paper:#EFF2F1; --surface:#FFFFFF; --surface-2:#E4EAE8;
-  --ink:#14262A; --ink-2:#4A6168; --ink-3:#7C9199;
-  --accent:#17697F; --accent-soft:#D9E7EA;
-  --signal:#B35C14; --signal-soft:#F5E3D2;
-  --good:#2F6B4F; --good-soft:#DCEAE2;
-  --rule:#D2DAD8; --screen-rule:#E2E8E6;
+  --paper:var(--surface-sunk); --surface-2:var(--surface-sunk);
+  --ink-2:var(--ink-muted); --ink-3:var(--ink-muted);
+  --accent:var(--brand); --accent-soft:var(--brand-soft);
+  --good:var(--brand); --good-soft:var(--brand-soft);
+  --rule:var(--line); --screen-rule:var(--line);
 
-  --display:"Archivo","Helvetica Neue",Arial,sans-serif;
-  --body:"Source Serif 4",Georgia,"Times New Roman",serif;
-  --mono:"IBM Plex Mono",ui-monospace,"SF Mono",Menlo,monospace;
+  --display:var(--font-text);
+  --body:var(--font-text);
+  --mono:var(--font-text);
   --thai:"Noto Sans Thai","Thonburi","Leelawadee UI",sans-serif;
-}
-
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme="light"]) {
-    --paper:#0E1719; --surface:#162226; --surface-2:#1E2E33;
-    --ink:#E6EDEB; --ink-2:#9FB3B8; --ink-3:#6E868D;
-    --accent:#5FBDD4; --accent-soft:#163038;
-    --signal:#E3A160; --signal-soft:#2E2318;
-    --good:#6FBF95; --good-soft:#172A21;
-    --rule:#27383D; --screen-rule:#233238;
-  }
-}
-:root[data-theme="dark"] {
-  --paper:#0E1719; --surface:#162226; --surface-2:#1E2E33;
-  --ink:#E6EDEB; --ink-2:#9FB3B8; --ink-3:#6E868D;
-  --accent:#5FBDD4; --accent-soft:#163038;
-  --signal:#E3A160; --signal-soft:#2E2318;
-  --good:#6FBF95; --good-soft:#172A21;
-  --rule:#27383D; --screen-rule:#233238;
 }
 
 * { box-sizing: border-box; }
@@ -61,20 +42,22 @@ body {
 }
 
 .topbar {
-  background: var(--ink); color: var(--paper);
-  padding: 10px 16px; display:flex; justify-content:space-between; align-items:center;
-  font-family: var(--mono); font-size: 10.5px; letter-spacing: .07em;
+  background: var(--surface); color: var(--ink-muted);
+  border-bottom: 1px solid var(--line);
+  padding: 10px 18px; display:flex; justify-content:space-between; align-items:center;
+  font-size: 13px; line-height: 18px; font-weight: 600;
   position: sticky; top: 0; z-index: 5;
 }
-.topbar .badge { color: var(--good); }
-.topbar .badge.local { color: var(--signal); }
+.topbar .brandmark { font-family: var(--font-display); font-weight: 800; font-size: 14px; color: var(--ink); }
+.topbar .badge { color: var(--ink-muted); }
+.topbar .badge.local { color: var(--ink-muted); }
 
 .pane {
   padding: 20px 18px calc(20px + env(safe-area-inset-bottom));
   display:flex; flex-direction:column; gap:16px; flex:1;
 }
 
-.ask { font-family:var(--display); font-size:23px; font-weight:700; letter-spacing:-.025em; line-height:1.15; margin:0; }
+.ask { font-family:var(--font-display); font-size:23px; font-weight:700; letter-spacing:-.025em; line-height:1.15; margin:0; }
 .hint { font-size:13px; color:var(--ink-3); line-height:1.4; margin:0; }
 
 .steps { display:flex; gap:4px; }
@@ -130,8 +113,8 @@ button[disabled] { opacity:.4; cursor:not-allowed; }
 .node .nm { font-family:var(--display); font-weight:600; font-size:15px; letter-spacing:-.01em; color:var(--ink); }
 .node .sub { font-size:12px; color:var(--ink-2); font-family:var(--body); font-weight:400; }
 .node .th { font-family:var(--thai); font-size:12.5px; color:var(--ink-2); }
-.node.gap .bd { border-left:2px dotted var(--signal); }
-.node.gap .nm { color:var(--signal); font-size:13px; }
+.node.gap .bd { border-left:2px dotted var(--line-dashed); }
+.node.gap .nm { color:var(--ink-muted); font-size:13px; }
 /* Transit stays dotted once filled in — only the colour changes.
    A solid rule means "you are somewhere"; dotted means "you are moving", and
    that distinction is the whole point of the chain. */
@@ -148,6 +131,7 @@ button[disabled] { opacity:.4; cursor:not-allowed; }
   display:inline-flex; gap:6px; align-self:flex-start; font-family:var(--mono);
   font-size:11px; padding:5px 9px; border-radius:4px; line-height:1.3;
 }
+.flag { color:var(--on-chip); background:var(--chip); }
 .flag.warn { color:var(--signal); background:var(--signal-soft); }
 .flag.ok { color:var(--good); background:var(--good-soft); }
 
@@ -247,46 +231,25 @@ button.tiny { padding:7px 11px; font-size:12px; min-height:36px; }
   text-underline-offset:3px; flex:0 0 auto;
 }
 
-/* ---------- Now ---------- */
-.kicker {
-  font-family:var(--display); font-size:10px; font-weight:700; letter-spacing:.14em;
-  text-transform:uppercase; color:var(--ink-3); margin:0;
+/* ---------- Now, Tickets, tabs: built from the design system ---------- */
+.tp-poster .scene { position:absolute; top:0; bottom:0; left:50%; width:390px; margin-left:-195px; }
+.now { display:flex; flex-direction:column; flex:1; }
+.now .tp-sheet { flex-grow:1; padding-bottom:calc(18px + env(safe-area-inset-bottom)); }
+.now-aside { margin:0; font-size:13px; line-height:18px; color:var(--ink-muted); }
+button.now-aside.link {
+  align-self:flex-start; border:0; background:transparent; padding:0; min-height:0;
+  color:var(--brand); font-weight:700; text-decoration:underline; text-underline-offset:3px;
 }
-.card {
-  border:1px solid var(--rule); border-radius:10px; padding:14px;
-  display:flex; flex-direction:column; gap:7px; background:var(--surface);
-  width:100%; text-align:left; align-items:flex-start;
+/* The name breaks only at spaces, so its longest word must fit the screen:
+   the design size, or smaller on a narrow phone. Unbounded 800 runs about
+   0.84em a character. */
+.tp-poster .tp-place {
+  overflow-wrap:normal; word-break:keep-all;
+  font-size:min(var(--base, 54px), calc((min(100vw, 460px) - 44px) / (var(--len, 7) * 0.84)));
 }
-.card.hero { background:var(--accent-soft); border-color:transparent; }
-.card.leg { cursor:pointer; min-height:0; font-family:var(--body); font-weight:400; color:var(--ink); }
-.card.leg.warn { background:var(--signal-soft); border-color:transparent; }
-.card-title { font-family:var(--display); font-size:21px; font-weight:700; letter-spacing:-.02em; margin:0; line-height:1.2; }
-.card-addr { font-size:14px; color:var(--ink-2); line-height:1.4; margin:0; }
-.card-meta { font-family:var(--mono); font-size:12px; color:var(--ink-2); margin:0; }
-.card-meta b { color:var(--ink); }
-.card-note {
-  font-size:13.5px; color:var(--ink-2); line-height:1.45; margin:0;
-  padding-left:10px; border-left:2px solid var(--rule);
-}
-.hop-line { font-family:var(--mono); font-size:11.5px; color:var(--ink-2); margin:0; line-height:1.5; }
-.hop-mode { color:var(--ink); font-weight:600; }
-
-.actions { display:flex; gap:7px; flex-wrap:wrap; padding-top:3px; }
-.act {
-  font-family:var(--display); font-weight:600; font-size:13px; text-decoration:none;
-  border:1px solid var(--accent); color:var(--accent); border-radius:6px;
-  padding:10px 14px; min-height:44px; display:inline-flex; align-items:center;
-}
-.act.fill { background:var(--accent); color:var(--surface); }
-
-.tabs {
-  position:sticky; bottom:0; display:grid; grid-template-columns:1fr 1fr;
-  border-top:1px solid var(--rule); background:var(--surface-2);
-  padding-bottom:env(safe-area-inset-bottom);
-}
-.tabs button {
-  border:0; border-radius:0; background:transparent; color:var(--ink-3);
-  font-family:var(--display); font-size:11px; font-weight:700; letter-spacing:.1em;
-  text-transform:uppercase; padding:14px 4px; min-height:48px;
-}
-.tabs button.on { color:var(--accent); box-shadow:inset 0 2px 0 var(--accent); }
+.tp-actions.two { grid-template-columns:repeat(2,minmax(0,1fr)); }
+button.tp-ticket { width:100%; padding:0; text-align:left; font:inherit; color:var(--ink); cursor:pointer; }
+.tp-stay .linkish { align-self:flex-start; }
+.tickets { gap:18px; }
+.ticket-group { display:flex; flex-direction:column; gap:10px; }
+.tp-tabs { position:sticky; bottom:0; z-index:5; padding-bottom:env(safe-area-inset-bottom); }

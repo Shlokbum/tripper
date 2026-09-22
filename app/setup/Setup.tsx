@@ -4,18 +4,21 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { dayLabel, dayName, formatRange, formatShort, nightsIn } from "@/lib/dates";
 import {
   chainIssues, deriveLegs, ensureDeparture, legSummary, nextArrival,
-  sortStays, unsetLegCount, type Leg, type LegFills,
+  sortStays, type Leg, type LegFills,
 } from "@/lib/chain";
 import { getStore, newId, type TripState } from "@/lib/store";
 import { useSession } from "@/lib/auth";
 import SignIn from "@/components/SignIn";
 import SetPassword from "@/components/SetPassword";
 import Now from "@/components/Now";
+import Tickets from "@/components/Tickets";
 import { localToday } from "@/lib/now";
+import { buildDays, openingIndex } from "@/lib/days";
 import { mapsUrl } from "@/lib/maps";
 import { HOP_LABELS, SUGGESTED_PLACES, TRANSIT_MODES, type Hop, type PlaceResult, type Stay, type TransitMode, type Trip } from "@/lib/types";
 
-type View = "loading" | "welcome" | "basics" | "now" | "chain" | "stay" | "leg" | "done";
+type View = "loading" | "welcome" | "basics" | "now" | "chain" | "tickets" | "stay" | "leg" | "done";
+type Tab = "now" | "trip" | "tickets";
 
 interface Draft {
   placeName: string;
@@ -49,6 +52,10 @@ export default function Setup() {
   const [draft, setDraft] = useState<Draft | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [activeLeg, setActiveLeg] = useState<string | null>(null);
+  /** Where a stay or leg form returns to: the tab it was opened from. */
+  const [back, setBack] = useState<View>("chain");
+  /** The day Now is showing. Null until the trip loads, then it opens on today. */
+  const [dayIdx, setDayIdx] = useState<number | null>(null);
   const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "error">("idle");
   const [saveError, setSaveError] = useState("");
 
@@ -91,19 +98,29 @@ export default function Setup() {
     return () => { alive = false; };
   }, [trip, stays, legFills, store]);
 
+  // A new screen starts at its top, not wherever the last one was scrolled to.
+  useEffect(() => { window.scrollTo(0, 0); }, [view]);
+
   const sorted = useMemo(() => sortStays(stays), [stays]);
   const issues = useMemo(() => chainIssues(trip, stays), [trip, stays]);
   const legs = useMemo(() => deriveLegs(stays, legFills, trip?.originCity), [stays, legFills, trip?.originCity]);
-  const unsetLegs = unsetLegCount(stays, legFills, trip?.originCity);
+  const days = useMemo(() => buildDays(trip, stays, legFills), [trip, stays, legFills]);
+  const today = localToday(trip?.timezone ?? "Asia/Bangkok");
 
-  const openAddStay = useCallback(() => {
+  const openAddStay = useCallback((from: View = "chain", arrive?: string) => {
     setEditingId(null);
-    setDraft(emptyDraft(nextArrival(trip, stays)));
+    setDraft(emptyDraft(arrive ?? nextArrival(trip, stays)));
+    setBack(from);
     setView("stay");
   }, [trip, stays]);
 
-  const openEditStay = useCallback((s: Stay) => {
+  const openLeg = useCallback((key: string, from: View) => {
+    setActiveLeg(key); setBack(from); setView("leg");
+  }, []);
+
+  const openEditStay = useCallback((s: Stay, from: View = "chain") => {
     setEditingId(s.id);
+    setBack(from);
     setDraft({
       placeName: s.placeName, query: s.placeName,
       arriveDate: s.arriveDate, departDate: s.departDate,
@@ -133,14 +150,18 @@ export default function Setup() {
       notes: draft.notes || undefined,
     };
     setStays((prev) => (editingId ? prev.map((s) => (s.id === editingId ? rec : s)) : [...prev, rec]));
-    setDraft(null); setEditingId(null); setView("chain");
-  }, [draft, editingId]);
+    setDraft(null); setEditingId(null); setView(back);
+  }, [draft, editingId, back]);
 
   const deleteStay = useCallback(() => {
     if (!editingId) return;
     setStays((prev) => prev.filter((s) => s.id !== editingId));
-    setDraft(null); setEditingId(null); setView("chain");
-  }, [editingId]);
+    setDraft(null); setEditingId(null); setView(back);
+  }, [editingId, back]);
+
+  const onTab = useCallback((t: Tab) => {
+    setView(t === "now" ? "now" : t === "trip" ? "chain" : "tickets");
+  }, []);
 
   if (session.status === "loading") {
     return <Shell step="">{<div className="pane"><p className="hint">Loading…</p></div>}</Shell>;
@@ -173,15 +194,27 @@ export default function Setup() {
   }
 
   if (view === "now") {
+    const inTrip = days.length > 0 && today >= days[0].date && today <= days[days.length - 1].date;
+    const todayIndex = inTrip ? openingIndex(days, today) : null;
+    const index = Math.min(dayIdx ?? openingIndex(days, today), Math.max(0, days.length - 1));
     return (
-      <Shell step="NOW" save={{ state: saveState, error: saveError }} tab="now" onTab={setView}>
+      <Shell step="NOW" bare save={{ state: saveState, error: saveError }} tab="now" onTab={onTab}>
         <Now
-          trip={trip} stays={sorted} legFills={legFills}
-          today={localToday(trip?.timezone ?? "Asia/Bangkok")}
-          onOpenStay={openEditStay}
-          onOpenLeg={(key) => { setActiveLeg(key); setView("leg"); }}
+          days={days} index={index} todayIndex={todayIndex} today={today}
+          onIndex={setDayIdx}
+          onOpenStay={(s) => openEditStay(s, "now")}
+          onAddStay={() => openAddStay("now", days[index]?.date)}
+          onOpenLeg={(key) => openLeg(key, "now")}
           onOpenTrip={() => setView("chain")}
         />
+      </Shell>
+    );
+  }
+
+  if (view === "tickets") {
+    return (
+      <Shell step="TICKETS" save={{ state: saveState, error: saveError }} tab="tickets" onTab={onTab}>
+        <Tickets legs={legs} onOpenLeg={(key) => openLeg(key, "tickets")} />
       </Shell>
     );
   }
@@ -200,7 +233,7 @@ export default function Setup() {
     return (
       <StayForm
         draft={draft} setDraft={setDraft} editing={Boolean(editingId)}
-        onCancel={() => { setDraft(null); setEditingId(null); setView("chain"); }}
+        onCancel={() => { setDraft(null); setEditingId(null); setView(back); }}
         onDelete={deleteStay} onSave={commitStay}
       />
     );
@@ -213,7 +246,7 @@ export default function Setup() {
         <LegForm
           leg={leg}
           onChange={(hops) => setLegFills((p) => ({ ...p, [activeLeg]: hops }))}
-          onDone={() => { setActiveLeg(null); setView("chain"); }}
+          onDone={() => { setActiveLeg(null); setView(back); }}
         />
       );
     }
@@ -229,14 +262,10 @@ export default function Setup() {
             {legs.length === 1 ? "leg" : "legs"} · {sorted.reduce((n, s) => n + nightsIn(s.arriveDate, s.departDate), 0)} nights
           </p>
           <div className="flags">
-            <span className="flag ok">✓ Saved</span>
-            {unsetLegs > 0 && (
-              <span className="flag warn">
-                {unsetLegs} {unsetLegs === 1 ? "leg" : "legs"} without transport
-              </span>
-            )}
+            <span className="flag ok">Saved</span>
           </div>
           <div className="btnrow stack">
+            <button className="fill" onClick={() => { setDayIdx(null); setView("now"); }}>See today</button>
             <button className="ghost" onClick={() => setView("chain")}>Back to my trip</button>
           </div>
         </div>
@@ -246,7 +275,7 @@ export default function Setup() {
 
   // chain — the hub
   return (
-    <Shell step="TRIP" save={{ state: saveState, error: saveError }} tab="trip" onTab={setView}>
+    <Shell step="TRIP" save={{ state: saveState, error: saveError }} tab="trip" onTab={onTab}>
       <div className="pane">
         <button className="title-edit" onClick={() => setView("basics")}>
           <h1 className="ask">{trip?.name || "Your trip"}</h1>
@@ -262,24 +291,22 @@ export default function Setup() {
         ) : (
           <div className="flags">
             {issues.length > 0
-              ? issues.slice(0, 3).map((i, n) => <span key={n} className="flag warn">{i.message}</span>)
-              : <span className="flag ok">✓ every night placed</span>}
-            {unsetLegs > 0 && (
-              <span className="flag warn">
-                {unsetLegs} {unsetLegs === 1 ? "leg" : "legs"} without transport — tap to add
-              </span>
-            )}
+              ? issues.slice(0, 3).map((i, n) => (
+                  // Missing is not wrong: only overlapping dates are a real conflict.
+                  <span key={n} className={i.kind === "overlap" || i.kind === "past-end" ? "flag warn" : "flag"}>{i.message}</span>
+                ))
+              : <span className="flag ok">Every night placed</span>}
           </div>
         )}
 
         <Chain
           legs={legs} stays={sorted}
-          onStay={openEditStay}
-          onLeg={(key) => { setActiveLeg(key); setView("leg"); }}
+          onStay={(st) => openEditStay(st, "chain")}
+          onLeg={(key) => openLeg(key, "chain")}
         />
 
         <div className="btnrow stack">
-          <button className="fill" onClick={openAddStay}>+ Add a stay</button>
+          <button className="fill" onClick={() => openAddStay("chain")}>Add a stay</button>
           <button className="ghost" disabled={sorted.length === 0} onClick={() => setView("done")}>Done</button>
         </div>
       </div>
@@ -289,11 +316,13 @@ export default function Setup() {
 
 /* ---------- shell ---------- */
 
-function Shell({ step, save, tab, onTab, children }: {
+function Shell({ step, save, tab, onTab, bare, children }: {
   step: string;
   save?: { state: "idle" | "saving" | "saved" | "error"; error: string };
-  tab?: "now" | "trip";
-  onTab?: (v: View) => void;
+  tab?: Tab;
+  onTab?: (t: Tab) => void;
+  /** No top bar: the Now poster runs to the top edge. A failed save still shows. */
+  bare?: boolean;
   children: React.ReactNode;
 }) {
   const [backend, setBackend] = useState<"supabase" | "local">("local");
@@ -301,29 +330,32 @@ function Shell({ step, save, tab, onTab, children }: {
 
   const failed = save?.state === "error";
   const label = failed
-    ? "◉ NOT SAVED"
-    : save?.state === "saving" ? "◉ SAVING…"
-    : backend === "local" ? "◉ THIS DEVICE" : "◉ SYNCED";
+    ? "Not saved"
+    : save?.state === "saving" ? "Saving…"
+    : backend === "local" ? "On this device" : "Synced";
 
   return (
     <main className="shell">
-      <div className="topbar">
-        <span>TRIPPER</span>
-        <span className={failed ? "badge failed" : backend === "local" ? "badge local" : "badge"}>
-          {label} {step && `· ${step}`}
-        </span>
-      </div>
+      {!bare && (
+        <div className="topbar">
+          <span className="brandmark">Tripper</span>
+          <span className={failed ? "badge failed" : backend === "local" ? "badge local" : "badge"}>
+            {label}
+          </span>
+        </div>
+      )}
       {failed && (
-        <div className="savefail">
+        <div className="savefail" role="alert">
           Your last change wasn&rsquo;t saved — {save?.error}. Check your connection; it retries
           on the next edit.
         </div>
       )}
       {children}
       {tab && onTab && (
-        <nav className="tabs">
-          <button className={tab === "now" ? "on" : ""} onClick={() => onTab("now")}>Now</button>
-          <button className={tab === "trip" ? "on" : ""} onClick={() => onTab("chain")}>Trip</button>
+        <nav className="tp-tabs" aria-label="Sections">
+          <button type="button" className="tp-tab" aria-current={tab === "now" ? "page" : undefined} onClick={() => onTab("now")}>Now</button>
+          <button type="button" className="tp-tab" aria-current={tab === "trip" ? "page" : undefined} onClick={() => onTab("trip")}>Trip</button>
+          <button type="button" className="tp-tab" aria-current={tab === "tickets" ? "page" : undefined} onClick={() => onTab("tickets")}>Tickets</button>
         </nav>
       )}
     </main>
@@ -745,10 +777,6 @@ function LegForm({ leg, onChange, onDone }: {
                   </div>
                 </div>
 
-                <div className="toggle">
-                  <button className={hop.isBooked ? "" : "on"} onClick={() => patch(hop.id, { isBooked: false })}>Not yet</button>
-                  <button className={hop.isBooked ? "on" : ""} onClick={() => patch(hop.id, { isBooked: true })}>Booked</button>
-                </div>
               </>
             )}
           </div>

@@ -4,7 +4,7 @@
 .tp-root :focus-visible{outline:2px solid var(--brand);outline-offset:2px;}
 
 /* ---- poster: a terrain drawn in a palette ---- */
-.tp-poster{position:relative;height:var(--size-poster);overflow:hidden;background:var(--p-sky);color:var(--p-ink);}
+.tp-poster{position:relative;height:var(--size-poster);overflow:hidden;overflow:clip;background:var(--p-sky);color:var(--p-ink);}
 .tp-poster :focus-visible{outline-color:currentColor;}
 .tp-poster.dawn{--p-sky:var(--scene-dawn-sky);--p-light:var(--scene-dawn-light);--p-land:var(--scene-dawn-land);--p-land-near:var(--scene-dawn-land-near);--p-water:var(--scene-dawn-water);--p-ripple:var(--scene-dawn-ripple);--p-glow:var(--scene-dawn-glow);--p-ink:var(--scene-dawn-ink);--p-btn:rgba(255,255,255,.45);}
 .tp-poster.day{--p-sky:var(--scene-day-sky);--p-light:var(--scene-day-light);--p-land:var(--scene-day-land);--p-land-near:var(--scene-day-land-near);--p-water:var(--scene-day-water);--p-ripple:var(--scene-day-ripple);--p-glow:var(--scene-day-glow);--p-ink:var(--scene-day-ink);--p-btn:rgba(255,255,255,.5);}

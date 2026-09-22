@@ -4,8 +4,20 @@
     {
       "name": "tripper",
       "runtimeExecutable": "npm",
-      "runtimeArgs": ["run", "dev"],
+      "runtimeArgs": [
+        "run",
+        "dev"
+      ],
       "port": 3000
+    },
+    {
+      "name": "tripper-local",
+      "runtimeExecutable": "sh",
+      "runtimeArgs": [
+        "-c",
+        "NEXT_PUBLIC_STORAGE=local npx next dev -p 3001"
+      ],
+      "port": 3001
     }
   ]
 }

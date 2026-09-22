@@ -87,7 +87,7 @@ describe("loading a trip saved by an older version", () => {
   it("keeps the transport the user had already entered", async () => {
     vi.stubGlobal("window", { localStorage: fakeStorage(JSON.stringify(legacyState)) });
     const state = await getStore().load();
-    expect(legSummary(deriveLegs(state.stays, state.legFills)[0])).toBe("Ferry · booked");
+    expect(legSummary(deriveLegs(state.stays, state.legFills)[0])).toBe("Ferry · on the day");
   });
 
   it("recovers when stays were stored as something other than a list", async () => {

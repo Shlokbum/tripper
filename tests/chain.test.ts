@@ -99,30 +99,35 @@ describe("unset leg counting", () => {
 describe("leg summary", () => {
   const leg = (hops: Hop[]) => ({ key: "k", fromPlace: "A", toPlace: "B", travelDate: "2026-09-26", hops });
 
-  it("prompts when empty", () => {
-    expect(legSummary(leg([]))).toBe("tap to add transport");
+  it("asks when empty", () => {
+    expect(legSummary(leg([]))).toBe("How are you getting there?");
   });
 
-  it("reports a single booked hop", () => {
-    expect(legSummary(leg([hop("Ferry", true)]))).toBe("Ferry · booked");
-  });
-
-  it("reports a single unbooked hop", () => {
-    expect(legSummary(leg([hop("Ferry", false)]))).toBe("Ferry · not booked");
+  it("calls a mode-only hop 'on the day', never 'not booked'", () => {
+    expect(legSummary(leg([hop("Ferry", false)]))).toBe("Ferry · on the day");
+    expect(legSummary(leg([hop("Ferry", true)]))).toBe("Ferry · on the day");
   });
 
   it("chains multiple modes", () => {
-    expect(legSummary(leg([hop("Ferry", true), hop("Van", true)]))).toBe("Ferry → Van · booked");
+    expect(legSummary(leg([hop("Ferry"), hop("Van")]))).toBe("Ferry → Van · on the day");
   });
 
-  it("flags a mix as partly booked", () => {
-    expect(legSummary(leg([hop("Ferry", true), hop("Flight", false)])))
-      .toBe("Ferry → Flight · partly booked");
+  it("shows the flight number or booking reference once there is one", () => {
+    const flight: Hop = { id: "f", mode: "Flight", isBooked: true, reference: "6E1049" };
+    const ferry: Hop = { id: "b", mode: "Ferry", isBooked: false, departTime: "09:00" };
+    expect(legSummary(leg([ferry, flight]))).toBe("Ferry → Flight · 6E1049");
+    expect(legSummary(leg([ferry]))).toBe("Ferry");
   });
 
   it("ignores hops with no mode chosen", () => {
-    expect(legSummary(leg([hop("Ferry", true), { id: "blank", isBooked: false }])))
-      .toBe("Ferry · booked");
+    expect(legSummary(leg([hop("Ferry"), { id: "blank", isBooked: false }])))
+      .toBe("Ferry · on the day");
+  });
+
+  it("never says 'booked' in any form", () => {
+    for (const hops of [[hop("Ferry", true)], [hop("Ferry", false), hop("Van", true)], []]) {
+      expect(legSummary(leg(hops))).not.toMatch(/booked/i);
+    }
   });
 });
 
@@ -261,7 +266,7 @@ describe("legs to and from home", () => {
   it("carries hops on the outbound flight", () => {
     const fills: LegFills = { "origin>s1": [hop("Flight", true)] };
     const legs = deriveLegs(realTrip, fills, "Bangalore");
-    expect(legSummary(legs[0])).toBe("Flight · booked");
+    expect(legSummary(legs[0])).toBe("Flight · on the day");
   });
 
   it("counts origin legs as unset until filled", () => {
