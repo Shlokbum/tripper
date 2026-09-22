@@ -2,7 +2,9 @@
 
 The top of a day: a flat scene of tonight's place with the place name set large over it.
 
-**Provide:** tonight's place (which picks the scene), the kicker ("Tonight", "Tonight · 3 nights", "Tonight · Home"), the place name, an optional *via* line for travel days, and a DayPager.
+**Provide:** tonight's place (which picks the scene and is the only thing set large), an optional *via* line for travel days, and a DayPager.
+
+Nothing labels the place name. It was once headed "TONIGHT", which read as wrong on every day but today; which night of a stay it is belongs in the sheet, where the stay is.
 
 The palette class sets eight role variables (`--p-sky` … `--p-ink`) from the `scene-*` tokens. Terrain markup only names roles (`s-light`, `s-land`, `s-water`, `s-ripple`), so every terrain works in every palette.
 

@@ -22,7 +22,6 @@ CSS = r"""
 .s-water{left:0;right:0;bottom:0;background:var(--p-water);}
 .s-ripple{background:var(--p-ripple);} .s-glow{background:var(--p-glow);}
 .tp-words{position:absolute;left:var(--space-22);right:var(--space-22);top:84px;display:flex;flex-direction:column;gap:var(--space-6);}
-.tp-kicker{font-size:12px;line-height:16px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;}
 .tp-place{margin:0;font-family:var(--font-display);font-size:54px;line-height:.95;font-weight:800;letter-spacing:-.02em;}
 .tp-via{font-size:14px;line-height:20px;font-weight:600;}
 
@@ -223,9 +222,9 @@ def pager(caption, today, prev=True, nxt=True):
     return (f'<div class="tp-pager">{p}<div class="tp-pager-mid"><span class="tp-pager-cap">{caption}</span>'
             f'{dots(today)}</div>{n}</div>')
 
-def poster(place, kicker, place_html=None, caption=None, today=1, via=None, prev=True, nxt=True, with_pager=True, scene=None):
+def poster(place, place_html=None, caption=None, today=1, via=None, prev=True, nxt=True, with_pager=True, scene=None):
     terrain_name, palette = scene or scene_for(place)
-    words = f'<span class="tp-kicker">{kicker}</span><h2 class="tp-place">{place_html or place}</h2>'
+    words = f'<h2 class="tp-place">{place_html or place}</h2>'
     if via: words += f'<span class="tp-via">{via}</span>'
     pg = pager(caption, today, prev, nxt) if with_pager else ""
     return f'<div class="tp-poster {palette}">\n{terrain(terrain_name)}\n{pg}\n<div class="tp-words">{words}</div>\n</div>'
@@ -329,23 +328,23 @@ def write(comp, marker, body, readme, pad=True):
     (d / "README.md").write_text(readme.strip() + "\n")
 
 # ================================================================ components
-TRIP = [  # the Thailand trip, day by day: date, tonight, kicker, via, kind
-  ("Fri 25 Sep", "Surat Thani", "Tonight", "from Bangalore, via Phuket", "travel"),
-  ("Sat 26 Sep", "Koh Phangan", "Tonight · 2 nights", "from Surat Thani", "travel"),
-  ("Sun 27 Sep", "Koh Phangan", "Tonight · night 2 of 2", None, "rest"),
-  ("Mon 28 Sep", "Phuket", "Tonight", "from Koh Phangan", "travel"),
-  ("Tue 29 Sep", "Koh Phi Phi", "Tonight", "from Phuket", "travel"),
-  ("Wed 30 Sep", "Pattaya", "Tonight", "from Koh Phi Phi, via Phuket and Bangkok", "travel"),
-  ("Thu 1 Oct", "Bangkok", "Tonight · 3 nights", "from Pattaya", "travel"),
-  ("Fri 2 Oct", "Bangkok", "Tonight · night 2 of 3", None, "rest"),
-  ("Sat 3 Oct", "Bangkok", "Tonight · night 3 of 3", None, "rest"),
-  ("Sun 4 Oct", "Bangalore", "Tonight · Home", "from Bangkok", "travel"),
+TRIP = [  # the Thailand trip, day by day: date, tonight, via, kind
+  ("Fri 25 Sep", "Surat Thani", "from Bangalore, via Phuket", "travel"),
+  ("Sat 26 Sep", "Koh Phangan", "from Surat Thani", "travel"),
+  ("Sun 27 Sep", "Koh Phangan", None, "rest"),
+  ("Mon 28 Sep", "Phuket", "from Koh Phangan", "travel"),
+  ("Tue 29 Sep", "Koh Phi Phi", "from Phuket", "travel"),
+  ("Wed 30 Sep", "Pattaya", "from Koh Phi Phi, via Phuket and Bangkok", "travel"),
+  ("Thu 1 Oct", "Bangkok", "from Pattaya", "travel"),
+  ("Fri 2 Oct", "Bangkok", None, "rest"),
+  ("Sat 3 Oct", "Bangkok", None, "rest"),
+  ("Sun 4 Oct", "Bangalore", "from Bangkok", "travel"),
 ]
 def name_html(place):
     return place.replace(" ", "<br>", 1) if place.startswith("Koh ") else place.replace(" ", "<br>")
 def trip_poster(i, pager_on=True):
-    date, place, kicker, via, _ = TRIP[i]
-    return poster(place, kicker, name_html(place), f"Day {i+1} of 10 · {date}", today=i, via=via,
+    date, place, via, _ = TRIP[i]
+    return poster(place, name_html(place), f"Day {i+1} of 10 · {date}", today=i, via=via,
                   prev=i > 0, nxt=i < 9, with_pager=pager_on)
 
 write("DayScreen", '<!-- @dsCard group="Screens" height=1000 width=390 subtitle="A travel day, assembled" -->',
@@ -403,7 +402,9 @@ write("ScenePoster", '<!-- @dsCard group="Scene" height=372 width=390 subtitle="
 
 The top of a day: a flat scene of tonight's place with the place name set large over it.
 
-**Provide:** tonight's place (which picks the scene), the kicker ("Tonight", "Tonight · 3 nights", "Tonight · Home"), the place name, an optional *via* line for travel days, and a DayPager.
+**Provide:** tonight's place (which picks the scene and is the only thing set large), an optional *via* line for travel days, and a DayPager.
+
+Nothing labels the place name. It was once headed "TONIGHT", which read as wrong on every day but today; which night of a stay it is belongs in the sheet, where the stay is.
 
 The palette class sets eight role variables (`--p-sky` … `--p-ink`) from the `scene-*` tokens. Terrain markup only names roles (`s-light`, `s-land`, `s-water`, `s-ripple`), so every terrain works in every palette.
 
@@ -420,7 +421,7 @@ cells = []
 for place, cap in places:
     cells.append(f'<figure style="margin:0;display:flex;flex-direction:column;gap:6px;">'
                  f'<div style="zoom:.42;width:390px;border-radius:32px;overflow:hidden;">'
-                 f'{poster(place, "Tonight", name_html(place), with_pager=False)}</div>'
+                 f'{poster(place, name_html(place), with_pager=False)}</div>'
                  f'<figcaption class="tp-meta"><b style="color:var(--ink)">{place}</b><br>{cap}</figcaption></figure>')
 place_rows = "\n".join(f"| {p} | {v['terrain']} | {v['palette']} |" for p, v in SCENES["places"].items())
 terrain_rows = "\n".join(f"| {k} | {v['for']} |" for k, v in SCENES["terrains"].items())
@@ -452,7 +453,7 @@ write("TripDays", '<!-- @dsCard group="Screens" height=820 width=390 subtitle="A
   '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 10px;">'
   + "".join(f'<figure style="margin:0;display:flex;flex-direction:column;gap:6px;">'
             f'<div style="zoom:.44;width:390px;border-radius:32px;overflow:hidden;">{trip_poster(i)}</div>'
-            f'<figcaption class="tp-meta"><b style="color:var(--ink)">Day {i+1} · {d[0]}</b><br>{"Travel" if d[4]=="travel" else "No travel"}</figcaption></figure>'
+            f'<figcaption class="tp-meta"><b style="color:var(--ink)">Day {i+1} · {d[0]}</b><br>{"Travel" if d[3]=="travel" else "No travel"}</figcaption></figure>'
             for i, d in enumerate(TRIP))
   + '</div>',
   """# TripDays

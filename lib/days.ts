@@ -17,7 +17,6 @@ export interface DayPlan {
   kind: "travel" | "rest" | "last";
   /** The poster's place: tonight's, or home on the last day. */
   place: string;
-  kicker: string;
   /** "from Koh Phi Phi, via Phuket and Bangkok" — travel days only. */
   via?: string;
   legs: Leg[];
@@ -73,10 +72,6 @@ export function buildDays(trip: Trip | null, stays: Stay[], fills: LegFills): Da
         ? trip.originCity || "Home"
         : today[today.length - 1]?.toPlace || trip.name;
 
-    let kicker = "Tonight";
-    if (last) kicker = "Tonight · Home";
-    else if (stay && of > 1) kicker = n === 1 ? `Tonight · ${of} nights` : `Tonight · night ${n} of ${of}`;
-
     // Where the day changes: every leg's start after the first, and wherever a
     // hop ends short of its leg's destination (a ferry to Phuket, then a flight).
     const stops: string[] = [];
@@ -96,7 +91,7 @@ export function buildDays(trip: Trip | null, stays: Stay[], fills: LegFills): Da
     const kind: DayPlan["kind"] = last ? "last" : today.length ? "travel" : "rest";
 
     days.push({
-      date, index, total, kind, place, kicker, via,
+      date, index, total, kind, place, via,
       legs: today,
       stay,
       night: stay ? { n, of } : undefined,

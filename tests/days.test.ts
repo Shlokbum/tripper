@@ -51,12 +51,12 @@ describe("the trip as days", () => {
     expect(days[9].via).toBe("from Bangkok");
   });
 
-  it("counts nights in the kicker", () => {
-    expect(days[0].kicker).toBe("Tonight");
-    expect(days[1].kicker).toBe("Tonight · 2 nights");
-    expect(days[2].kicker).toBe("Tonight · night 2 of 2");
-    expect(days[8].kicker).toBe("Tonight · night 3 of 3");
-    expect(days[9].kicker).toBe("Tonight · Home");
+  it("counts which night of a stay each day is", () => {
+    expect(days[0].night).toEqual({ n: 1, of: 1 });
+    expect(days[1].night).toEqual({ n: 1, of: 2 });
+    expect(days[2].night).toEqual({ n: 2, of: 2 });
+    expect(days[8].night).toEqual({ n: 3, of: 3 });
+    expect(days[9].night).toBeUndefined();
   });
 
   it("shows tomorrow's move on a rest day, and only then", () => {

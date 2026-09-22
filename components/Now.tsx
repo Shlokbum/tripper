@@ -133,7 +133,6 @@ function Poster({ day, onPrev, onNext }: { day: DayPlan; onPrev: () => void; onN
       </div>
 
       <div className="tp-words">
-        <span className="tp-kicker">{day.kicker}</span>
         <h1 className="tp-place" style={{
           "--base": `${placeSize(day.place)}px`,
           "--len": Math.max(...day.place.split(/\s+/).map((w) => w.length)),

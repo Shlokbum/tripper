@@ -12,7 +12,7 @@ Tripper is a phone-first trip workspace built for **use-time**, not plan-time: t
 
 Top to bottom, always in this order:
 
-1. **Poster** (`size-poster`, 372px) — the scene, the day pager, the kicker ("TONIGHT") and the place name in `place`.
+1. **Poster** (`size-poster`, 372px) — the scene, the day pager, the place name in `place`, and the via line on a travel day. Nothing labels the name: the day *is* that place.
 2. **Sheet** — `surface`, `radius-sheet` on its top corners, rising `space-24` over the poster, padded `space-20` at the sides and `space-12` at the top, with a 40×4 grabber in `line`. Sections sit `space-14` apart.
 3. **Tab bar** — `size-tab`, three tabs: **Now · Trip · Tickets**.
 
@@ -62,7 +62,7 @@ The design was chosen from three directions. They no longer compete; each has on
 ## Content
 
 - **Plain, calm, short.** "No travel today." "Your second night on the island." Not "Relax! You've got nothing planned 🌴".
-- Sentence case everywhere, except `kicker` and `label`, which are uppercase and letter-spaced.
+- Sentence case everywhere, except `label`, which is uppercase and letter-spaced.
 - Dates as `Sat 26 Sep`. Weekday first, always — you reason about a day, not a number. Times in 24-hour local time: `09:00`.
 - Journeys with an arrow: `Surat Thani → Koh Phangan`. Multiple modes the same way: `Ferry → Taxi`.
 - Say what to do, not what's wrong: "How are you getting there?", not "Missing transport".
@@ -131,7 +131,7 @@ Two families, both from Google Fonts: **Unbounded** for display, **Figtree** for
 - The place name is `place` — Unbounded 800 at 54px, tight leading. It breaks only at a space it already has, and never runs past two lines. If its longest word won't fit the width, step the size down (46px, then 40px) rather than breaking the word.
 - Stay names are `title`. A ticket's two ends are `endpoint`.
 - Everything else is Figtree: `item` for the first line of a stub, `meta` for its second, `body` for addresses and notes, `action` for buttons and tabs, `chip` inside pills.
-- Uppercase is only ever `kicker` (poster) or `label` (sheet).
+- Uppercase is only ever `label`, in the sheet. Nothing on the poster is uppercase.
 
 ## Space, shape and touch
 
