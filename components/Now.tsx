@@ -347,8 +347,8 @@ function StayCard({ stay, night, onEdit }: {
         </a>
         {stay.phone && <a className="tp-act" href={telUrl(stay.phone)}><Icon name="call" size={17} />Call</a>}
         {wa && (
-          <a className="tp-act" href={wa} target="_blank" rel="noreferrer">
-            <Icon name="whatsapp" size={17} />WhatsApp
+          <a className="tp-act" href={wa} target="_blank" rel="noreferrer" aria-label="WhatsApp">
+            <Icon name="whatsapp" size={17} />WA
           </a>
         )}
       </div>

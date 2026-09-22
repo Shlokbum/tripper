@@ -219,7 +219,7 @@ def actions(tel="+66840715171", m=VILLA_MAP):
     return (f'<div class="tp-actions">'
             f'<a class="tp-act primary" href="{m}">{icon("map",17)}Map</a>'
             f'<a class="tp-act" href="tel:{tel}">{icon("call",17)}Call</a>'
-            f'<a class="tp-act" href="{wa}">{icon("whatsapp",17)}WhatsApp</a></div>')
+            f'<a class="tp-act" href="{wa}" aria-label="WhatsApp">{icon("whatsapp",17)}WA</a></div>')
 
 NOTE = (f'<div class="tp-note">{icon("note",20)}<div class="tp-lines">'
         f'<span class="tp-note-by">From your host</span>'
@@ -419,7 +419,7 @@ Where you sleep: the name, the address, one tap to get there or call, the host's
 - No hotel added yet? Use an AddPrompt ("Where are you staying?") instead of a StayCard.
 """)
 
-write("Actions", '<!-- @dsCard group="Stay" height=90 width=390 subtitle="Map · Call · WhatsApp" -->',
+write("Actions", '<!-- @dsCard group="Stay" height=90 width=390 subtitle="Map · Call · WA" -->',
   actions(),
   """# Actions
 
@@ -428,6 +428,7 @@ The three things you do with a stay: open it in Maps, call it, message or call i
 **Provide:** a Google Maps place link using the place id (`/maps/search/?api=1&query=…&query_place_id=…`), a `tel:` link in international form, and a `https://wa.me/<digits>` link from the same number.
 
 - Map is the one primary action — filled `brand`. Directions are one tap away on the Maps place page, so there is no separate Go button: a bare `/maps/dir/` link hung on Android instead of routing.
+- WhatsApp is labelled "WA" beside its icon, to keep the row even; its `aria-label` says "WhatsApp".
 - Call and WhatsApp are `brand-soft`. Both need the phone number; with no number, Map fills the row alone.
 - WhatsApp needs the country code. A local number starting with 0 gets the trip country's code (66 for Thailand).
 - Don't rebuild maps, directions or messaging in the app — these links hand off to Maps, the dialler and WhatsApp.
