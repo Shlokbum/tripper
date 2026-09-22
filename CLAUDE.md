@@ -10,7 +10,23 @@ decide what to do. First trip is Thailand, 25 Sep – 4 Oct 2026.
 
 ## Status
 
-Onboarding is built and deployed. The Now screen is not.
+Onboarding and a first Now screen are built and deployed. A redesign of Now —
+one screen per day, a poster per place — is specified in the design system and
+not yet built.
+
+## Design system
+
+**`design/system/project/README.md` governs every screen.** Read it before
+touching UI. Tokens are in `tokens.json`, component rules in
+`components/*/README.md`. Browsable at
+https://claude.ai/artifact/9dPuhrPLP5oHezivzcDGBZ.
+
+The short version: one screen per day, opening on today in the trip's timezone;
+a day belongs to where you sleep; the poster is the place and the sheet is the
+facts; missing is not wrong, so no "not booked" and no warning colours for
+absent details; link out to Maps rather than rebuilding it.
+
+New screens follow the system, or the system changes first.
 
 ## Stack
 
@@ -26,6 +42,7 @@ spine) and 0003 (offline, auth, places, documents) before changing the model.
 - `lib/` — framework-free logic: `chain.ts`, `dates.ts`, `store.ts`, `auth.ts`.
 - `tests/` — vitest unit suites plus `live.mjs` for real infrastructure.
 - `supabase/migrations/` — run these by hand in the Supabase SQL editor.
+- `design/system/` — the design system: brand book, tokens, components.
 - `docs/` — brief, product definition, ADRs, discussion notes, test plan.
 
 ## Running it

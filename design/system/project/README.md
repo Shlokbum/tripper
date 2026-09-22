@@ -1,0 +1,136 @@
+Tripper is a phone-first trip workspace built for **use-time**, not plan-time: the moment you are standing at a pier with one hand free and patchy signal, needing one fact. Every rule below serves that moment.
+
+## The five ideas
+
+1. **One screen per day.** Now is a stack of day screens, one per calendar day of the trip. It opens on today — resolved in the trip's timezone, never the phone's — and you page left and right through the days. Before the trip starts it opens on day 1; after it ends, on the last day.
+2. **A day belongs to where you sleep that night.** The poster names tonight's place. That one rule settles every multi-city day: 30 Sep passes through Koh Phi Phi, Phuket and Bangkok, and the poster simply says **Pattaya**, with "from Koh Phi Phi, via Phuket and Bangkok" beneath it. The last day, with no bed, shows the flight home.
+3. **The poster is the place; the sheet is the facts.** The top of every day is a flat, screen-printed scene that says *where*. The white sheet that rises over it says *what to do*: addresses, tickets, buttons. Emotion above, utility below — never mixed.
+4. **Missing is not wrong.** Ferries and taxis get sorted on the day; that is the normal case, not a problem. Absent information is shown calmly, never in warning colours. `signal` exists only for things that are actually broken.
+5. **Link out; don't rebuild.** Directions, maps and calls open Google Maps and the phone dialler. Tripper holds the facts Maps doesn't know — the booking, the host's directions, the PNR — and hands off the rest.
+
+## Anatomy of a day screen
+
+Top to bottom, always in this order:
+
+1. **Poster** (`size-poster`, 372px) — the scene, the day pager, the kicker ("TONIGHT") and the place name in `place`.
+2. **Sheet** — `surface`, `radius-sheet` on its top corners, rising `space-24` over the poster, padded `space-20` at the sides and `space-12` at the top, with a 40×4 grabber in `line`. Sections sit `space-14` apart.
+3. **Tab bar** — `size-tab`, three tabs: **Now · Trip · Tickets**.
+
+What goes in the sheet depends on the day:
+
+| Day kind | Order in the sheet |
+| --- | --- |
+| Travel day | TODAY'S JOURNEY (every hop, in order) → tonight's stay |
+| Rest day | a `calm` block ("No travel today") → tonight's stay → TOMORROW, if tomorrow moves |
+| Last day | TODAY'S JOURNEY (the flight home) → nothing else |
+| Before the trip | the first leg → the first night |
+
+On a travel day the journey comes first because it is what you need first. On a rest day the stay comes first because it is all there is.
+
+## Transit: three states, no warnings
+
+Every leg of a journey is in exactly one of three states. None of them is an error.
+
+| What's been entered | Component | Looks like |
+| --- | --- | --- |
+| Full details — carrier, number, times, PNR | **Ticket** | a stub on `surface-sunk` with a perforation and the PNR below it |
+| Only the mode — "ferry" | **TransitStub** | a slim row with a `chip` reading "On the day" |
+| Nothing | **AddPrompt** | a dashed outline asking a question: "How are you getting there?" |
+
+Write "On the day", never "Not booked". Never colour an unbooked leg amber. Never count missing legs as a warning.
+
+**Gaps the app can see:** when a flight lands somewhere other than tonight's place — Phuket to Bangkok, sleeping in Pattaya — add an AddPrompt for the missing hop ("Your flight lands in Bangkok. How are you getting to Pattaya?"). When a night has no hotel, the stay slot is an AddPrompt too ("Where are you staying?").
+
+## How the three explored directions are used
+
+The design was chosen from three directions. They no longer compete; each has one job.
+
+- **Place** (the poster and sheet) is the **Now** tab.
+- **Ticket** (perforated stubs, big endpoints) is how a hop **with details** is drawn — inside a day, and as the whole **Tickets** tab.
+- **Route** (a vertical transit line, solid for stays, dotted for movement, with a you-are-here marker) is the **Trip** tab. On it, stays are solid rules and transit is always dotted — booked or not. Only the colour changes.
+
+## Content
+
+- **Plain, calm, short.** "No travel today." "Your second night on the island." Not "Relax! You've got nothing planned 🌴".
+- Sentence case everywhere, except `kicker` and `label`, which are uppercase and letter-spaced.
+- Dates as `Sat 26 Sep`. Weekday first, always — you reason about a day, not a number. Times in 24-hour local time: `09:00`.
+- Journeys with an arrow: `Surat Thani → Koh Phangan`. Multiple modes the same way: `Ferry → Taxi`.
+- Say what to do, not what's wrong: "How are you getting there?", not "Missing transport".
+- Show only what was entered or fetched. A value that isn't known is left out, or shown as a labelled prompt — never guessed.
+- No exclamation marks. No emoji, anywhere.
+
+## Colour
+
+- Tripper is **light-only**. The poster supplies all the colour; the sheet stays `surface`.
+- Text is `ink` or `ink-muted`. Nothing else is a text colour in the sheet except `brand` on `brand-soft` and `on-chip` on `chip`.
+- **One primary action per card**, filled `brand` with `on-brand` text: Go. Every other action is `brand-soft` with `brand` text: Call, Map.
+- `signal` on `signal-soft` is reserved for real failures — a save that didn't happen. It is not for missing information.
+- Borders are `line`. Dashed edges, perforations and hop connectors are `line-dashed`, which is decorative: the text beside it must carry the meaning.
+
+## Scenes
+
+A poster is **a terrain drawn in a palette**. Terrain sets the shapes; the time of day sets the colours. Any terrain works in any palette.
+
+**Palettes** follow the clock. Today's poster uses the trip's current local time; other days use a fixed palette so paging is stable — **travel days use dusk** (you arrive in the evening), **rest days use day**.
+
+| Palette | Hours | Sky | Ink |
+| --- | --- | --- | --- |
+| dawn | 05:00–09:00 | `scene-dawn-sky` coral | `scene-dawn-ink` |
+| day | 09:00–16:00 | `scene-day-sky` blue | `scene-day-ink` |
+| dusk | 16:00–19:00 | `scene-dusk-sky` apricot | `scene-dusk-ink` |
+| night | 19:00–05:00 | `scene-night-sky` indigo | `scene-night-ink` — light text |
+
+Every palette has the same eight roles — `sky`, `light`, `land`, `land-near`, `water`, `ripple`, `glow`, `ink` — so a terrain names roles, never hex values.
+
+**Terrains** drawn so far:
+
+| Terrain | Shapes | Used for |
+| --- | --- | --- |
+| island | a sun or moon disc; two overlapping half-round hills (`land`, then `land-near` in front); water with three ripple bars | Koh Phangan, Koh Samui, Koh Tao, Phuket |
+| coast | a large low disc half behind the horizon; a row of 7 plain rectangular buildings in `land`; water with three glint bars narrowing toward the horizon | Pattaya, Hua Hin |
+| city | a small disc; a skyline of rectangles of different heights, one tall spire with a fully rounded top; a few small lit windows in `glow`; a river with scattered `ripple` glints | Bangkok, Chiang Mai, Bangalore |
+
+Not drawn yet: **karst** (Koh Phi Phi, Krabi — tall rounded limestone pillars) and **river town** (Surat Thani, Ayutthaya). Until they exist, karst places use island and river towns use coast.
+
+Rules for every scene, and for any new terrain:
+
+- **Flat bands and plain shapes only**: rectangles, discs and half-rounds with hard edges. No gradients, no shadows, no photographs, no illustrations of people or things.
+- Horizon at about 288px of the 372px poster. Water below it, sky above.
+- **The top-left is for words.** Keep the area under the pager and place name clear of any shape that would cut through the text.
+- Draw back to front: sky, light, far land, near land, water, ripples.
+- About a dozen shapes. If it needs more, it's a picture — simplify.
+
+## Type
+
+Two families, both from Google Fonts: **Unbounded** for display, **Figtree** for text.
+
+- The place name is `place` — Unbounded 800 at 54px, tight leading. It breaks only at a space it already has, and never runs past two lines.
+- Stay names are `title`. A ticket's two ends are `endpoint`.
+- Everything else is Figtree: `item` for the first line of a stub, `meta` for its second, `body` for addresses and notes, `action` for buttons and tabs, `chip` inside pills.
+- Uppercase is only ever `kicker` (poster) or `label` (sheet).
+
+## Space, shape and touch
+
+- Every tap target is at least `size-touch`, 44px. Actions are `size-action`, 50px.
+- Rounded corners are `radius-md` for everything you can tap or read in a block; `radius-sheet` only on the sheet; `radius-pill` only on chips; `radius-circle` for icon wells, pager buttons and discs.
+- No card-in-card. A block either has a fill (`surface-sunk`, `brand-soft`, `calm`) or a border (`line`), not both a border and a shadow.
+- **Nothing important is more than two taps away**: a stay's address, its phone, a PNR, a QR.
+
+## Focus and states
+
+- Keyboard focus is a solid 2px ring in `brand` with a 2px offset. On a poster it is 2px in that palette's `ink`.
+- A disabled control — the pager's arrow on the first or last day — drops to 40% opacity and stays in place, so the layout doesn't shift.
+- A day that is today gets the elongated pager dot; past days are half-strength dots; future days are faint.
+
+## Iconography
+
+Inline stroke SVG on a 24×24 grid: `stroke="currentColor"`, width 1.8 for transport and 2 for actions, round caps and joins, no fills. They recolour with CSS `color`. The full set, with the exact path data, is the **Icons** component. Never use emoji in place of an icon.
+
+## What not to do
+
+- Don't show "not booked", amber warnings or counts of missing legs.
+- Don't put the journey below the stay on a travel day.
+- Don't draw a scene with gradients, shadows, photos or more than a dozen shapes.
+- Don't use a colour as the only signal — every state carries a word too.
+- Don't invent a value to fill a gap. Leave it out, or ask with an AddPrompt.
+- Don't open on the last screen visited. Now always opens on today.

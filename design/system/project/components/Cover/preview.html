@@ -1,0 +1,51 @@
+<!-- @dsCard height=288 -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Tripper</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@800&amp;family=Figtree:wght@400&amp;display=swap">
+<style>
+  html, body { margin: 0; height: 100%; }
+  body { background: var(--surface); color: var(--ink); font-family: var(--font-text); overflow: hidden; }
+  .cover { position: relative; height: 288px; overflow: hidden; }
+  .art { position: absolute; top: 0; left: 480px; width: 480px; height: 288px; overflow: hidden; }
+  .art svg { display: block; width: 480px; height: 288px; }
+  .sky   { fill: var(--scene-dawn-sky); }
+  .night { fill: var(--scene-night-sky); }
+  .sea   { fill: var(--scene-dawn-water); }
+  .sun   { fill: var(--scene-dawn-light); }
+  .hill  { fill: var(--scene-dawn-land-near); }
+  .words { position: absolute; left: var(--space-24); bottom: var(--space-24); max-width: 440px; }
+  .name  { margin: 0; font-family: var(--font-display); font-size: 76px; line-height: .9; font-weight: 800; letter-spacing: -.02em; color: var(--ink); }
+  .tag   { margin: var(--space-8) 0 0 3px; font-size: 14px; line-height: 20px; color: var(--ink-muted); }
+</style>
+</head>
+<body>
+<div class="cover">
+<div class="art" aria-hidden="true">
+<svg viewBox="0 0 480 288" width="480" height="288">
+<!--
+  blocks       scene-dawn-sky 480x132 bled off the top and right (the identity colour, largest) ·
+               scene-night-sky 384x40 staggered in from the left · scene-dawn-water 480x116 bled off the bottom
+  arrangement  a strip of unequal horizontal bands — sky over water, the way every Tripper poster is built
+  pattern      half-rounds and one disc (radius-circle): the hill and the sun are the only shapes a poster
+               draws, soft and flat, never a picture
+  scales       bands 132 / 40 / 116, horizon low at 172 as on a poster; hills 160 and 128 wide; disc 112
+               (radius-circle); square corners — posters are flat bands
+-->
+<rect class="sky" x="0" y="0" width="480" height="132"></rect>
+<rect class="night" x="96" y="132" width="384" height="40"></rect>
+<rect class="sea" x="0" y="172" width="480" height="116"></rect>
+<circle class="sun" cx="344" cy="132" r="56"></circle>
+<path class="hill" d="M24 172a80 52 0 0 1 160 0z"></path>
+<path class="hill" d="M160 172a64 40 0 0 1 128 0z"></path>
+</svg>
+</div>
+<div class="words">
+<h1 class="name">Tripper</h1>
+<p class="tag">Where you sleep tonight, and how you get there.</p>
+</div>
+</div>
+</body>
+</html>

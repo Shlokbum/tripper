@@ -1,0 +1,498 @@
+"""Generate Tripper's component previews, READMEs and bundle.css from one source."""
+import pathlib, json
+
+ROOT = pathlib.Path(__file__).resolve().parent / "project"
+COMP = ROOT / "components"
+
+# ---------------------------------------------------------------- styles
+CSS = r"""
+/* Tripper components. Every value is a token from tokens.json. */
+.tp-root{font-family:var(--font-text);color:var(--ink);}
+.tp-root *{box-sizing:border-box;}
+.tp-root :focus-visible{outline:2px solid var(--brand);outline-offset:2px;}
+
+/* ---- poster: a terrain drawn in a palette ---- */
+.tp-poster{position:relative;height:var(--size-poster);overflow:hidden;background:var(--p-sky);color:var(--p-ink);}
+.tp-poster :focus-visible{outline-color:currentColor;}
+.tp-poster.dawn {--p-sky:var(--scene-dawn-sky);--p-light:var(--scene-dawn-light);--p-land:var(--scene-dawn-land);--p-land-near:var(--scene-dawn-land-near);--p-water:var(--scene-dawn-water);--p-ripple:var(--scene-dawn-ripple);--p-glow:var(--scene-dawn-glow);--p-ink:var(--scene-dawn-ink);--p-disc:140px;--p-disc-top:176px;--p-disc-right:34px;--p-btn:rgba(255,255,255,.45);}
+.tp-poster.day  {--p-sky:var(--scene-day-sky);--p-light:var(--scene-day-light);--p-land:var(--scene-day-land);--p-land-near:var(--scene-day-land-near);--p-water:var(--scene-day-water);--p-ripple:var(--scene-day-ripple);--p-glow:var(--scene-day-glow);--p-ink:var(--scene-day-ink);--p-disc:76px;--p-disc-top:108px;--p-disc-right:48px;--p-btn:rgba(255,255,255,.5);}
+.tp-poster.dusk {--p-sky:var(--scene-dusk-sky);--p-light:var(--scene-dusk-light);--p-land:var(--scene-dusk-land);--p-land-near:var(--scene-dusk-land-near);--p-water:var(--scene-dusk-water);--p-ripple:var(--scene-dusk-ripple);--p-glow:var(--scene-dusk-glow);--p-ink:var(--scene-dusk-ink);--p-disc:190px;--p-disc-top:196px;--p-disc-right:90px;--p-btn:rgba(255,255,255,.42);}
+.tp-poster.night{--p-sky:var(--scene-night-sky);--p-light:var(--scene-night-light);--p-land:var(--scene-night-land);--p-land-near:var(--scene-night-land-near);--p-water:var(--scene-night-water);--p-ripple:var(--scene-night-ripple);--p-glow:var(--scene-night-glow);--p-ink:var(--scene-night-ink);--p-disc:58px;--p-disc-top:92px;--p-disc-right:42px;--p-btn:rgba(255,255,255,.16);}
+.tp-poster .s{position:absolute;}
+.s-disc{border-radius:var(--radius-circle);background:var(--p-light);width:var(--p-disc);height:var(--p-disc);top:var(--p-disc-top);right:var(--p-disc-right);}
+.s-land{background:var(--p-land);} .s-land-near{background:var(--p-land-near);}
+.s-hill{border-radius:50% 50% 0 0;}
+.s-water{left:0;right:0;bottom:0;background:var(--p-water);}
+.s-ripple{background:var(--p-ripple);} .s-glow{background:var(--p-glow);}
+.tp-words{position:absolute;left:var(--space-22);right:var(--space-22);top:84px;display:flex;flex-direction:column;gap:var(--space-6);}
+.tp-kicker{font-size:12px;line-height:16px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;}
+.tp-place{margin:0;font-family:var(--font-display);font-size:54px;line-height:.95;font-weight:800;letter-spacing:-.02em;}
+.tp-via{font-size:14px;line-height:20px;font-weight:600;}
+
+/* ---- day pager ---- */
+.tp-pager{position:absolute;left:14px;right:14px;top:14px;display:flex;align-items:center;justify-content:space-between;gap:var(--space-8);}
+.tp-pager-btn{width:var(--size-touch);height:var(--size-touch);border-radius:var(--radius-circle);border:0;padding:0;display:flex;align-items:center;justify-content:center;background:var(--p-btn);color:inherit;text-decoration:none;cursor:pointer;}
+.tp-pager-btn[disabled]{opacity:.4;cursor:default;}
+.tp-pager-mid{display:flex;flex-direction:column;align-items:center;gap:var(--space-6);}
+.tp-pager-cap{font-size:13px;line-height:18px;font-weight:700;}
+.tp-dots{display:flex;gap:var(--space-4);align-items:center;}
+.tp-dot{width:6px;height:6px;border-radius:var(--radius-dot);background:currentColor;opacity:.2;}
+.tp-dot.past{opacity:.45;} .tp-dot.today{width:18px;opacity:1;}
+
+/* ---- sheet ---- */
+.tp-sheet{position:relative;margin-top:calc(var(--space-24) * -1);background:var(--surface);border-radius:var(--radius-sheet) var(--radius-sheet) 0 0;padding:var(--space-12) var(--space-20) 18px;display:flex;flex-direction:column;gap:var(--space-14);}
+.tp-grab{align-self:center;width:40px;height:4px;border-radius:2px;background:var(--line);}
+.tp-label{font-size:12px;line-height:16px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-muted);}
+.tp-label-row{display:flex;justify-content:space-between;align-items:baseline;}
+.tp-count{font-size:12px;line-height:16px;font-weight:600;color:var(--ink-muted);}
+.tp-rule{height:1px;background:var(--line);margin:2px 0;}
+
+/* ---- stub, prompt, calm ---- */
+.tp-stub,.tp-prompt{display:flex;align-items:center;gap:var(--space-12);width:100%;text-align:left;padding:var(--space-12) var(--space-14);border-radius:var(--radius-md);color:var(--ink);font:inherit;cursor:pointer;}
+.tp-stub{background:var(--surface-sunk);border:1px solid var(--line);}
+.tp-prompt{background:transparent;border:1.5px dashed var(--line-dashed);}
+.tp-well{flex-shrink:0;width:var(--size-well);height:var(--size-well);border-radius:var(--radius-circle);background:var(--surface);color:var(--brand);display:flex;align-items:center;justify-content:center;}
+.tp-prompt .tp-well{background:var(--surface-sunk);color:var(--ink-muted);}
+.tp-lines{display:flex;flex-direction:column;gap:2px;flex-grow:1;min-width:0;}
+.tp-item{font-size:15px;line-height:20px;font-weight:700;}
+.tp-meta{font-size:13px;line-height:18px;color:var(--ink-muted);}
+.tp-calm{display:flex;align-items:center;gap:var(--space-12);padding:var(--space-12) var(--space-14);border-radius:var(--radius-md);background:var(--calm);}
+
+/* ---- chip ---- */
+.tp-chip{flex-shrink:0;display:inline-block;font-size:12px;line-height:16px;font-weight:700;padding:5px 10px;border-radius:var(--radius-pill);background:var(--chip);color:var(--on-chip);}
+.tp-chip.brand{background:var(--brand-soft);color:var(--brand);}
+
+/* ---- ticket: a hop with details ---- */
+.tp-ticket{position:relative;background:var(--surface-sunk);border:1px solid var(--line);border-radius:var(--radius-md);display:flex;flex-direction:column;}
+.tp-ticket-top{padding:var(--space-12) var(--space-14) var(--space-14);display:flex;flex-direction:column;gap:10px;}
+.tp-ticket-head{display:flex;justify-content:space-between;align-items:center;gap:10px;}
+.tp-ticket-mode{display:flex;align-items:center;gap:10px;font-size:15px;line-height:20px;font-weight:700;}
+.tp-ticket-no{font-size:13px;line-height:18px;font-weight:700;color:var(--brand);}
+.tp-ends{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:end;gap:10px;}
+.tp-end{display:flex;flex-direction:column;gap:2px;} .tp-end.to{align-items:flex-end;}
+.tp-endpoint{font-family:var(--font-display);font-size:18px;line-height:1.2;font-weight:700;}
+.tp-dash{width:44px;margin-bottom:20px;border-top:2px dashed var(--line-dashed);}
+.tp-perf{position:relative;margin:0 var(--space-14);border-top:2px dashed var(--line-dashed);}
+.tp-perf::before,.tp-perf::after{content:"";position:absolute;top:-9px;width:16px;height:16px;border-radius:var(--radius-circle);background:var(--surface);}
+.tp-perf::before{left:-23px;} .tp-perf::after{right:-23px;}
+.tp-ticket-foot{padding:11px var(--space-14) var(--space-12);display:flex;justify-content:space-between;align-items:baseline;font-size:13px;line-height:18px;}
+.tp-ticket-foot span{color:var(--ink-muted);} .tp-ticket-foot b{letter-spacing:.06em;}
+
+/* ---- journey ---- */
+.tp-journey{display:flex;flex-direction:column;}
+.tp-link{padding-left:32px;} .tp-link i{display:block;width:0;height:14px;border-left:2px dotted var(--line-dashed);}
+
+/* ---- stay ---- */
+.tp-stay{display:flex;flex-direction:column;gap:var(--space-14);}
+.tp-stay-head{display:flex;justify-content:space-between;align-items:flex-start;gap:var(--space-12);}
+.tp-stay-name{font-family:var(--font-display);font-size:21px;line-height:1.15;font-weight:700;}
+.tp-addr{font-size:14px;line-height:1.45;color:var(--ink-muted);}
+
+/* ---- actions ---- */
+.tp-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-8);}
+.tp-act{min-height:var(--size-action);border-radius:var(--radius-md);background:var(--brand-soft);color:var(--brand);text-decoration:none;display:flex;align-items:center;justify-content:center;gap:var(--space-6);font-size:14px;line-height:18px;font-weight:700;}
+.tp-act.primary{background:var(--brand);color:var(--on-brand);}
+
+/* ---- note and fact rows ---- */
+.tp-note{display:flex;gap:var(--space-12);padding:var(--space-12) var(--space-14);border-radius:var(--radius-md);background:var(--surface-sunk);}
+.tp-note svg{flex-shrink:0;margin-top:2px;color:var(--ink-muted);}
+.tp-note-by{font-size:12px;line-height:16px;font-weight:700;letter-spacing:.06em;color:var(--ink-muted);}
+.tp-note-text{font-size:14px;line-height:1.45;}
+.tp-fact{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;line-height:20px;}
+.tp-fact span{color:var(--ink-muted);} .tp-fact b{font-weight:700;}
+
+/* ---- tab bar ---- */
+.tp-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--surface);border-top:1px solid var(--line);}
+.tp-tab{height:var(--size-tab);background:transparent;border:0;border-top:3px solid transparent;color:var(--ink-muted);font:700 14px/18px var(--font-text);cursor:pointer;}
+.tp-tab[aria-current="page"]{border-top-color:var(--brand);color:var(--brand);}
+"""
+
+FONTS = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;800&amp;family=Figtree:wght@400;500;600;700&amp;display=swap">'
+
+# ---------------------------------------------------------------- icons
+PHONE = "M22 16.9v3a2 2 0 0 1-2.2 2 19.8 19.8 0 0 1-8.6-3.1 19.5 19.5 0 0 1-6-6A19.8 19.8 0 0 1 2.1 4.2 2 2 0 0 1 4.1 2h3a2 2 0 0 1 2 1.7c.1.9.4 1.8.7 2.7a2 2 0 0 1-.5 2.1L8 9.8a16 16 0 0 0 6 6l1.3-1.3a2 2 0 0 1 2.1-.5c.9.3 1.8.6 2.7.7a2 2 0 0 1 1.7 2z"
+ICONS = {  # name: (stroke width, inner markup)
+  "ferry":      (1.8, '<path d="M3 18c1.5 1.2 3 1.2 4.5 0s3-1.2 4.5 0 3 1.2 4.5 0 3-1.2 4.5 0"></path><path d="M5 15l-1.2-4.5h16.4L19 15"></path><path d="M12 10.5V4"></path><path d="M9 7h6"></path>'),
+  "flight":     (1.8, '<path d="M17.8 19.2 16 11l3.5-3.5C21 6 21.5 4 21 3c-1-.5-3 0-4.5 1.5L13 8 4.8 6.2c-.5-.1-.9.1-1.1.5l-.3.5c-.2.5-.1 1 .3 1.3L9 12l-2 3H4l-1 1 3 2 2 3 1-1v-3l3-2 3.5 5.3c.3.4.8.5 1.3.3l.5-.2c.4-.3.6-.7.5-1.2z"></path>'),
+  "bus":        (1.8, '<rect x="4" y="3" width="16" height="15" rx="2"></rect><path d="M4 11h16"></path><path d="M8 18v3"></path><path d="M16 18v3"></path>'),
+  "van":        (1.8, '<path d="M2 15V7h12l5 5h3v3"></path><path d="M2 15h20"></path><circle cx="7" cy="16.5" r="1.8"></circle><circle cx="17" cy="16.5" r="1.8"></circle>'),
+  "taxi":       (1.8, '<path d="M5 17h14v-5l-2-5H7l-2 5z"></path><circle cx="8" cy="17" r="1.6"></circle><circle cx="16" cy="17" r="1.6"></circle><path d="M10 4h4"></path>'),
+  "train":      (1.8, '<rect x="6" y="3" width="12" height="14" rx="3"></rect><path d="M6 11h12"></path><path d="M9 17l-2 4"></path><path d="M15 17l2 4"></path>'),
+  "directions": (2,   '<path d="M3 11l18-8-8 18-2-8-8-2z"></path>'),
+  "call":       (2,   f'<path d="{PHONE}"></path>'),
+  "map":        (2,   '<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"></path><circle cx="12" cy="10" r="2.5"></circle>'),
+  "add":        (2,   '<path d="M12 5v14"></path><path d="M5 12h14"></path>'),
+  "bed":        (2,   '<path d="M3 18V8"></path><path d="M3 13h18v5"></path><path d="M21 13v-2a3 3 0 0 0-3-3h-7v5"></path><circle cx="7" cy="11" r="1.6"></circle>'),
+  "rest":       (2,   '<circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path>'),
+  "note":       (2,   '<path d="M12 3v18"></path><path d="M5 6h11l3 3-3 3H5z"></path>'),
+  "prev":       (2.2, '<path d="M15 6l-6 6 6 6"></path>'),
+  "next":       (2.2, '<path d="M9 6l6 6-6 6"></path>'),
+}
+def icon(name, size=19):
+    w, inner = ICONS[name]
+    return (f'<svg width="{size}" height="{size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" '
+            f'stroke-width="{w}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">{inner}</svg>')
+
+# ---------------------------------------------------------------- terrains
+def box(cls, left=None, width=None, top=None, height=None, right=None, extra=""):
+    s = []
+    if left is not None: s.append(f"left:{left}px")
+    if right is not None: s.append(f"right:{right}px")
+    if width is not None: s.append(f"width:{width}px")
+    if top is not None: s.append(f"top:{top}px")
+    if height is not None: s.append(f"height:{height}px")
+    if extra: s.append(extra)
+    return f'<div class="s {cls}" style="{";".join(s)}"></div>'
+
+def island():
+    return "\n".join([
+        '<div class="s s-disc"></div>',
+        box("s-land s-hill", left=-60, width=330, top=220, height=120),
+        box("s-land-near s-hill", left=170, width=300, top=244, height=90),
+        '<div class="s s-water" style="top:288px"></div>',
+        box("s-ripple", left=0, right=0, top=304, height=5),
+        box("s-ripple", left=36, right=0, top=320, height=5),
+        box("s-ripple", left=0, right=60, top=336, height=5),
+    ])
+
+def coast():
+    blocks = [(0,34,236,56),(38,22,214,78),(64,40,248,44),(108,18,226,66),(272,26,222,70),(302,44,244,48),(350,40,206,86)]
+    return "\n".join(['<div class="s s-disc"></div>']
+        + [box("s-land", left=l, width=w, top=t, height=h) for l,w,t,h in blocks]
+        + ['<div class="s s-water" style="top:290px"></div>']
+        + [box("s-ripple", left=l, width=w, top=t, height=5) for l,w,t in [(130,150,306),(150,110,322),(170,70,338)]])
+
+def city():
+    sky = [(0,46,212,80,""),(50,28,176,116,""),(82,52,232,60,""),(150,14,150,142,"border-radius:7px 7px 0 0"),
+           (140,34,238,54,"border-radius:17px 17px 0 0"),(186,40,200,92,""),(230,24,222,70,""),(258,58,186,106,""),(320,70,228,64,"")]
+    win = [(58,196),(66,216),(196,214),(210,238),(270,202),(294,226)]
+    return "\n".join(['<div class="s s-disc"></div>']
+        + [box("s-land", left=l, width=w, top=t, height=h, extra=x) for l,w,t,h,x in sky]
+        + [box("s-glow", left=l, width=5, top=t, height=7) for l,t in win]
+        + ['<div class="s s-water" style="top:290px"></div>']
+        + [box("s-ripple", left=l, width=w, top=t, height=3) for l,w,t in [(44,60,306),(180,80,316),(290,50,330)]])
+
+TERRAIN = {"island": island, "coast": coast, "city": city}
+
+def dots(today, total=10):
+    out = []
+    for i in range(total):
+        cls = "today" if i == today else ("past" if i < today else "")
+        out.append(f'<div class="tp-dot {cls}"></div>')
+    return f'<div class="tp-dots" aria-hidden="true">{"".join(out)}</div>'
+
+def pager(caption, today, prev=True, nxt=True):
+    p = (f'<button type="button" class="tp-pager-btn" aria-label="Previous day">{icon("prev",20)}</button>' if prev
+         else f'<button type="button" class="tp-pager-btn" disabled aria-label="Previous day">{icon("prev",20)}</button>')
+    n = (f'<button type="button" class="tp-pager-btn" aria-label="Next day">{icon("next",20)}</button>' if nxt
+         else f'<button type="button" class="tp-pager-btn" disabled aria-label="Next day">{icon("next",20)}</button>')
+    return (f'<div class="tp-pager">{p}<div class="tp-pager-mid"><span class="tp-pager-cap">{caption}</span>'
+            f'{dots(today)}</div>{n}</div>')
+
+def poster(terrain, palette, kicker, place_html, caption=None, today=1, via=None, prev=True, nxt=True, with_pager=True):
+    words = f'<span class="tp-kicker">{kicker}</span><h2 class="tp-place">{place_html}</h2>'
+    if via: words += f'<span class="tp-via">{via}</span>'
+    pg = pager(caption, today, prev, nxt) if with_pager else ""
+    return f'<div class="tp-poster {palette}">\n{TERRAIN[terrain]()}\n{pg}\n<div class="tp-words">{words}</div>\n</div>'
+
+# ---------------------------------------------------------------- pieces
+def stub(mode_icon, item, meta, chip="On the day"):
+    return (f'<button type="button" class="tp-stub"><span class="tp-well">{icon(mode_icon)}</span>'
+            f'<span class="tp-lines"><span class="tp-item">{item}</span><span class="tp-meta">{meta}</span></span>'
+            f'<span class="tp-chip">{chip}</span></button>')
+
+def prompt(ic, item, meta):
+    return (f'<button type="button" class="tp-prompt"><span class="tp-well">{icon(ic)}</span>'
+            f'<span class="tp-lines"><span class="tp-item">{item}</span><span class="tp-meta">{meta}</span></span></button>')
+
+def ticket(ic, mode, number, frm, dep, to, arr, ref_label, ref):
+    return (f'<div class="tp-ticket"><div class="tp-ticket-top">'
+            f'<div class="tp-ticket-head"><span class="tp-ticket-mode"><span class="tp-well">{icon(ic)}</span>{mode}</span>'
+            f'<span class="tp-ticket-no">{number}</span></div>'
+            f'<div class="tp-ends"><span class="tp-end"><span class="tp-endpoint">{frm}</span><span class="tp-meta">{dep}</span></span>'
+            f'<span class="tp-dash" aria-hidden="true"></span>'
+            f'<span class="tp-end to"><span class="tp-endpoint">{to}</span><span class="tp-meta">{arr}</span></span></div></div>'
+            f'<div class="tp-perf" aria-hidden="true"></div>'
+            f'<div class="tp-ticket-foot"><span>{ref_label}</span><b>{ref}</b></div></div>')
+
+LINK = '<div class="tp-link" aria-hidden="true"><i></i></div>'
+
+VILLA_DIR = "https://www.google.com/maps/dir/?api=1&amp;destination=Villa%20Archie%2C%20Koh%20Phangan"
+VILLA_MAP = "https://www.google.com/maps/search/?api=1&amp;query=Villa%20Archie&amp;query_place_id=ChIJ2-AxYT__VDARhn5CC0KKcRg"
+def actions(d=VILLA_DIR, tel="+66840715171", m=VILLA_MAP):
+    return (f'<div class="tp-actions">'
+            f'<a class="tp-act primary" href="{d}">{icon("directions",17)}Go</a>'
+            f'<a class="tp-act" href="tel:{tel}">{icon("call",17)}Call</a>'
+            f'<a class="tp-act" href="{m}">{icon("map",17)}Map</a></div>')
+
+NOTE = (f'<div class="tp-note">{icon("note",20)}<div class="tp-lines">'
+        f'<span class="tp-note-by">From your host</span>'
+        f'<span class="tp-note-text">Not the usual Maps route — take a cab to the drop-off, then walk up the steps.</span></div></div>')
+
+def stay(nights="2 nights"):
+    return (f'<div class="tp-stay"><div class="tp-stay-head"><div class="tp-lines">'
+            f'<span class="tp-stay-name">Villa Archie</span>'
+            f'<span class="tp-addr">PXFH+WG2, Ko Pha-ngan, Surat Thani 84280</span></div>'
+            f'<span class="tp-chip brand">{nights}</span></div>'
+            f'{actions()}{NOTE}'
+            f'<div class="tp-fact"><span>Booking</span><b>[BOOKING REF]</b></div></div>')
+
+TABS = ('<nav class="tp-tabs" aria-label="Sections">'
+        '<button type="button" class="tp-tab" aria-current="page">Now</button>'
+        '<button type="button" class="tp-tab">Trip</button>'
+        '<button type="button" class="tp-tab">Tickets</button></nav>')
+
+# ---------------------------------------------------------------- writer
+def page(title, marker, body, pad=True):
+    wrap = f'<div class="tp-root" style="padding:{"20px" if pad else "0"};background:var(--surface);">{body}</div>'
+    return (f"{marker}\n<!doctype html>\n<html lang=\"en\">\n<head>\n<meta charset=\"utf-8\">\n"
+            f"<title>{title} — preview</title>\n{FONTS}\n<style>\nbody{{margin:0;background:var(--surface);}}\n{CSS}\n</style>\n"
+            f"</head>\n<body>\n{wrap}\n</body>\n</html>\n")
+
+def write(comp, marker, body, readme, pad=True):
+    d = COMP / comp; d.mkdir(parents=True, exist_ok=True)
+    (d / "preview.html").write_text(page(comp, marker, body, pad))
+    (d / "README.md").write_text(readme.strip() + "\n")
+
+# ================================================================ components
+write("DayScreen", '<!-- @dsCard group="Screens" height=1000 width=390 subtitle="A travel day, assembled" -->',
+  '<div style="width:390px;display:flex;flex-direction:column;">'
+  + poster("island", "dawn", "Tonight", "Koh<br>Phangan", "Day 2 of 10 · Sat 26 Sep", today=1, prev=True)
+  + '<div class="tp-sheet"><div class="tp-grab" aria-hidden="true"></div>'
+  + '<span class="tp-label">Today’s journey</span>'
+  + stub("ferry", "Ferry", "Surat Thani → Koh Phangan")
+  + '<div class="tp-rule" aria-hidden="true"></div>' + stay() + '</div>' + TABS + '</div>',
+  """# DayScreen
+
+One whole day of the trip: a poster naming where you sleep tonight, a sheet of the facts you need, and the tab bar.
+
+**Provide:** the day's date and its index in the trip; tonight's stay (or none, on the last day); today's legs; and whether the day is a travel day. Choose the terrain from tonight's place and the palette from the rules in the README.
+
+**Order in the sheet:** a travel day shows TODAY'S JOURNEY first and the stay second. A rest day shows a CalmBlock, then the stay, then TOMORROW if tomorrow moves. The last day shows only the journey home.
+
+- Do open Now on today's DayScreen, in the trip's timezone.
+- Do page to the neighbouring days with the DayPager.
+- Don't put the stay above the journey on a travel day.
+- Don't add sections beyond these — saved places and documents will get their own components.
+""", pad=False)
+
+write("ScenePoster", '<!-- @dsCard group="Scene" height=372 width=390 subtitle="Island, dawn" -->',
+  '<div style="width:390px">' + poster("island", "dawn", "Tonight", "Koh<br>Phangan", "Day 2 of 10 · Sat 26 Sep", today=1) + '</div>',
+  """# ScenePoster
+
+The top of a day: a flat scene of tonight's place with the place name set large over it.
+
+**Provide:** a terrain (`island`, `coast` or `city`), a palette class (`dawn`, `day`, `dusk`, `night`), the kicker ("Tonight", "Tonight · 3 nights"), the place name, an optional *via* line for multi-city days, and a DayPager.
+
+The palette class sets eight role variables (`--p-sky` … `--p-ink`) from the `scene-*` tokens and moves the sun or moon to where it sits at that hour. Terrain markup only ever names roles (`s-land`, `s-water`, `s-ripple`), so every terrain works in every palette.
+
+- Do break a two-word place name at its space ("Koh / Phangan"); never inside a word.
+- Do add the via line on a multi-city day: "from Koh Phi Phi, via Phuket and Bangkok".
+- Don't put a shape behind the words in the top-left.
+- Don't use gradients, shadows, photographs or pictures of things.
+""", pad=False)
+
+grid = []
+for terrain in ["island", "coast", "city"]:
+    for pal in ["dawn", "day", "dusk", "night"]:
+        grid.append(f'<figure style="margin:0;display:flex;flex-direction:column;gap:6px;">'
+                    f'<div style="zoom:.29;width:390px;border-radius:40px;overflow:hidden;">'
+                    f'{poster(terrain, pal, "Tonight", terrain.capitalize(), with_pager=False)}</div>'
+                    f'<figcaption class="tp-meta">{terrain} · {pal}</figcaption></figure>')
+write("Scenes", '<!-- @dsCard group="Scene" height=600 width=390 subtitle="Every terrain in every palette" -->',
+  '<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 8px;">' + "".join(grid) + '</div>',
+  """# Scenes
+
+Every terrain drawn in every palette: the full range a poster can take.
+
+A poster is a terrain drawn in a palette. Terrain sets the shapes, the palette sets the colours and where the sun sits. Pick the terrain from the place and the palette from the time — today follows the trip's clock; other days are dusk if they're travel days and day if they're not.
+
+| Terrain | For |
+| --- | --- |
+| island | Koh Phangan, Koh Samui, Koh Tao, Phuket |
+| coast | Pattaya, Hua Hin — and for now Surat Thani |
+| city | Bangkok, Chiang Mai, Bangalore |
+
+Still to draw: **karst** (Koh Phi Phi, Krabi) and **river town** (Surat Thani, Ayutthaya). Until then karst places use island.
+
+- Do keep a new terrain to about a dozen plain shapes, horizon near 288px, top-left clear for the words.
+- Don't give a terrain its own colours — it only names roles.
+""")
+
+write("DayPager", '<!-- @dsCard group="Scene" height=120 width=390 subtitle="Middle, first and last day" -->',
+  '<div style="display:flex;flex-direction:column;gap:10px;">'
+  + f'<div class="tp-poster dawn" style="height:72px">{pager("Day 2 of 10 · Sat 26 Sep", 1)}</div>'
+  + f'<div class="tp-poster night" style="height:72px">{pager("Day 10 of 10 · Sun 4 Oct", 9, nxt=False)}</div></div>',
+  """# DayPager
+
+Steps between the days of the trip and shows where today sits among them.
+
+**Provide:** the day number, the trip length, the date as `Sat 26 Sep`, and whether there is a previous and next day. It sits at the top of a ScenePoster and takes that palette's ink.
+
+- The elongated dot is today; half-strength dots are past days; faint dots are still to come.
+- On the first or last day, disable that arrow and leave it in place at 40% so nothing shifts.
+- Swiping the poster left or right does the same as the arrows.
+- Don't write "Day 2" alone — always "Day 2 of 10" with the weekday and date.
+""")
+
+write("StayCard", '<!-- @dsCard group="Stay" height=380 width=390 subtitle="Tonight\'s stay" -->',
+  stay(),
+  """# StayCard
+
+Where you sleep: the name, the address, one tap to get there or call, the host's own directions and the booking reference.
+
+**Provide:** the stay's name and Latin address; its place id or coordinates for the Go and Map links; its phone number in international form; the host's note if there is one; the booking reference if there is one; and a nights pill ("2 nights", or "night 2 of 2" on the second night).
+
+- Do show the note straight under the actions — it matters most when the map is wrong.
+- Do hide the booking row when there's no reference, rather than showing an empty value.
+- Don't show the Thai-script address here; it's stored but not displayed.
+- No hotel added yet? Use an AddPrompt ("Where are you staying?") instead of a StayCard.
+""")
+
+write("Actions", '<!-- @dsCard group="Stay" height=90 width=390 subtitle="Go · Call · Map" -->',
+  actions(),
+  """# Actions
+
+The three things you do with a place: go there, call it, see it on a map.
+
+**Provide:** a Google Maps directions link (`/maps/dir/?api=1&destination=…`, coordinates first), a `tel:` link in international form, and a Google Maps place link using the place id.
+
+- Go is the one primary action — filled `brand`. Call and Map are `brand-soft`.
+- Leave out Call when there's no number; the other two stay the same width.
+- Don't rebuild maps or directions in the app — these links hand off to Maps and the dialler.
+""")
+
+write("Note", '<!-- @dsCard group="Stay" height=110 width=390 subtitle="From your host" -->',
+  NOTE,
+  """# Note
+
+Free text someone gave you that no map knows — host directions, a door code, where the taxi really stops.
+
+**Provide:** the text, and who it's from ("From your host"). Keep the writer's words; don't rewrite them.
+
+- Do place it right below a StayCard's actions.
+- Don't use it for things the app should structure — times, references and addresses have their own fields.
+""")
+
+write("Journey", '<!-- @dsCard group="Transit" height=360 width=390 subtitle="Four cities, three legs, one day" -->',
+  '<div class="tp-label-row"><span class="tp-label">Today’s journey</span><span class="tp-count">3 legs</span></div>'
+  + '<div class="tp-journey" style="margin-top:14px">'
+  + stub("ferry", "Ferry", "Koh Phi Phi → Phuket") + LINK
+  + ticket("flight", "Flight", "[AIRLINE] [FLIGHT NO.]", "Phuket", "[DEPARTS]", "Bangkok", "[ARRIVES]", "PNR", "[PNR]") + LINK
+  + prompt("add", "Bangkok → Pattaya", "Your flight lands in Bangkok. How are you getting to Pattaya?")
+  + '</div>',
+  """# Journey
+
+Every leg of today's movement, in order, joined by a dotted line.
+
+**Provide:** the day's legs in order. Each renders as a Ticket (details added), a TransitStub (mode only) or an AddPrompt (nothing, or a gap the app has found).
+
+- Do count the legs in the label row: "3 legs".
+- Do add an AddPrompt when a leg ends somewhere other than tonight's place — a flight into Bangkok when you're sleeping in Pattaya.
+- Don't mark any leg as a warning. Missing is not wrong.
+""")
+
+write("Ticket", '<!-- @dsCard group="Transit" height=170 width=390 subtitle="A leg with details" -->',
+  ticket("flight", "Flight", "[AIRLINE] [FLIGHT NO.]", "Phuket", "[DEPARTS]", "Bangkok", "[ARRIVES]", "PNR", "[PNR]"),
+  """# Ticket
+
+A leg you've added details for, drawn as a ticket stub: the operator and number, both ends with their times, and the reference below the perforation.
+
+**Provide:** the mode and its icon; carrier and number (a flight number, a train number); both ends as place names; departure and arrival as `09:00`; and the reference with its label — "PNR" for a flight, "Booking ref" for anything else.
+
+- Do use place names for the ends, not airport codes, unless the airport itself matters.
+- Show only fields that were entered. With no times, drop the time lines; with no reference, drop the perforation and footer.
+- The same ticket, larger, is the Tickets tab.
+""")
+
+write("TransitStub", '<!-- @dsCard group="Transit" height=90 width=390 subtitle="Mode chosen, no details" -->',
+  stub("ferry", "Ferry", "Surat Thani → Koh Phangan"),
+  """# TransitStub
+
+A leg where you know how you're going but haven't added — and may never add — the details: "Ferry, on the day".
+
+**Provide:** the mode and its icon ("Ferry", or "Ferry, then taxi" for two modes), and `From → To`. The chip always reads "On the day".
+
+- This is the normal state for ferries and taxis. It is neutral grey on purpose.
+- Tapping it opens the leg so details can be added; once they are, it becomes a Ticket.
+- Never write "Not booked". Never use a warning colour.
+""")
+
+write("AddPrompt", '<!-- @dsCard group="Transit" height=190 width=390 subtitle="Nothing added yet" -->',
+  '<div style="display:flex;flex-direction:column;gap:12px;">'
+  + prompt("add", "Bangkok → Pattaya", "Your flight lands in Bangkok. How are you getting to Pattaya?")
+  + prompt("bed", "Where are you staying?", "No hotel added for Pattaya yet") + '</div>',
+  """# AddPrompt
+
+An empty slot phrased as a question, for something that hasn't been added: a leg with no transport, a night with no hotel, or a gap the app has spotted.
+
+**Provide:** a question ("How are you getting there?", "Where are you staying?") and one line of context. Use the plus icon for transport and the bed icon for a stay.
+
+- Do ask, don't accuse: "How are you getting to Pattaya?", never "Missing transport".
+- The dashed edge is decorative; the question carries the meaning.
+- Don't count prompts as warnings anywhere else in the app.
+""")
+
+write("Sheet", '<!-- @dsCard group="Structure" height=210 width=390 subtitle="Label, rule and a calm block" -->',
+  '<div style="display:flex;flex-direction:column;gap:14px;">'
+  '<div class="tp-grab" aria-hidden="true"></div>'
+  f'<div class="tp-calm"><span class="tp-well">{icon("rest")}</span><span class="tp-lines">'
+  '<span class="tp-item">No travel today</span><span class="tp-meta">Your second night on the island.</span></span></div>'
+  '<div class="tp-rule" aria-hidden="true"></div>'
+  '<span class="tp-label">Tomorrow · Mon 28 Sep</span>'
+  + stub("ferry", "Ferry, then taxi", "Koh Phangan → Phuket") + '</div>',
+  """# Sheet
+
+The white surface that rises over the poster and holds the day's facts, with its grabber, section labels, dividers and the calm block.
+
+**Provide:** the sections for the day, in the order DayScreen sets. Use a `label` above each section and a `rule` between the journey and the stay.
+
+- The calm block is for plain good news that needs no action: "No travel today".
+- Section labels are uppercase `label` text: TODAY'S JOURNEY, TOMORROW · MON 28 SEP.
+- Don't nest a card inside a card; each block has a fill or a border, never both plus a shadow.
+""")
+
+write("TabBar", '<!-- @dsCard group="Structure" height=64 width=390 subtitle="Now · Trip · Tickets" -->',
+  TABS,
+  """# TabBar
+
+The three places in the app: **Now** (one screen per day), **Trip** (the whole route as a line) and **Tickets** (every leg with details).
+
+- The app always opens on Now, never on the tab you left.
+- The current tab takes a `brand` top rule and `brand` text; the others are `ink-muted`.
+""", pad=False)
+
+write("Chip", '<!-- @dsCard group="Structure" height=56 width=390 subtitle="Neutral and brand" -->',
+  '<div style="display:flex;gap:8px;"><span class="tp-chip">On the day</span><span class="tp-chip brand">2 nights</span><span class="tp-chip brand">night 2 of 2</span></div>',
+  """# Chip
+
+A few words of status in a pill.
+
+- Neutral (`chip` / `on-chip`) for states that need nothing from you: "On the day".
+- Brand (`brand-soft` / `brand`) for facts about a stay: "2 nights", "night 2 of 2".
+- Never a warning colour. A chip is never the only place a state is said.
+""")
+
+cells = "".join(
+  f'<figure style="margin:0;display:flex;flex-direction:column;align-items:center;gap:6px;color:var(--ink);">'
+  f'<span class="tp-well" style="background:var(--surface-sunk)">{icon(n, 22)}</span>'
+  f'<figcaption class="tp-meta">{n}</figcaption></figure>' for n in ICONS)
+icon_rows = "\n".join(f"| `{n}` | {w} | `{inner}` |" for n, (w, inner) in ICONS.items())
+write("Icons", '<!-- @dsCard group="Foundations" height=260 width=390 subtitle="The whole set" -->',
+  f'<div style="display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:14px 6px;">{cells}</div>',
+  f"""# Icons
+
+Every icon Tripper uses: inline stroke SVG on a 24×24 grid, recoloured with CSS `color`.
+
+Wrap each in `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="…" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">`. Transport uses stroke 1.8, actions 2, pager arrows 2.2. Set `aria-hidden` and label the button instead.
+
+| Name | Stroke | Inner markup |
+| --- | --- | --- |
+{icon_rows}
+
+- Never use emoji in place of an icon.
+- A new mode needs a new icon drawn the same way before it ships.
+""")
+
+(COMP / "bundle.css").write_text(CSS.strip() + "\n")
+print("components:", sorted(p.name for p in COMP.iterdir() if p.is_dir()))
