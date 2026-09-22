@@ -12,7 +12,7 @@ import { mapsUrl, telUrl, whatsappUrl } from "@/lib/maps";
 import { HOP_LABELS, type Hop, type Stay } from "@/lib/types";
 import { Icon, MODE_ICON } from "./Icons";
 
-export default function Now({ days, index, todayIndex, today, onIndex, onOpenStay, onAddStay, onOpenLeg, onOpenTrip }: {
+export default function Now({ days, index, todayIndex, today, onIndex, onOpenStay, onAddStay, onOpenLeg, onOpenHop, onOpenTrip }: {
   days: DayPlan[];
   index: number;
   /** The day that is actually today, when today falls inside the trip. */
@@ -21,7 +21,10 @@ export default function Now({ days, index, todayIndex, today, onIndex, onOpenSta
   onIndex: (i: number) => void;
   onOpenStay: (s: Stay) => void;
   onAddStay: () => void;
+  /** Add transport to a leg that has none, or fill a gap. */
   onOpenLeg: (key: string) => void;
+  /** A ticket or stub opens that one hop on its own screen. */
+  onOpenHop: (hopId: string) => void;
   onOpenTrip: () => void;
 }) {
   const day = days[index];
@@ -53,7 +56,7 @@ export default function Now({ days, index, todayIndex, today, onIndex, onOpenSta
           </button>
         )}
 
-        <DaySheet day={day} onOpenStay={onOpenStay} onAddStay={onAddStay} onOpenLeg={onOpenLeg} onOpenTrip={onOpenTrip} />
+        <DaySheet day={day} onOpenStay={onOpenStay} onAddStay={onAddStay} onOpenLeg={onOpenLeg} onOpenHop={onOpenHop} onOpenTrip={onOpenTrip} />
       </div>
     </div>
   );
@@ -142,11 +145,12 @@ function Poster({ day, onPrev, onNext }: { day: DayPlan; onPrev: () => void; onN
 
 /* ---------- sheet ---------- */
 
-function DaySheet({ day, onOpenStay, onAddStay, onOpenLeg, onOpenTrip }: {
+function DaySheet({ day, onOpenStay, onAddStay, onOpenLeg, onOpenHop, onOpenTrip }: {
   day: DayPlan;
   onOpenStay: (s: Stay) => void;
   onAddStay: () => void;
   onOpenLeg: (key: string) => void;
+  onOpenHop: (hopId: string) => void;
   onOpenTrip: () => void;
 }) {
   const stayBlock = day.stay
@@ -173,7 +177,7 @@ function DaySheet({ day, onOpenStay, onAddStay, onOpenLeg, onOpenTrip }: {
           <>
             <div className="tp-rule" aria-hidden="true" />
             <span className="tp-label">Tomorrow · {dayName(day.tomorrow[0].travelDate)} {formatShort(day.tomorrow[0].travelDate)}</span>
-            <Journey legs={day.tomorrow} onOpenLeg={onOpenLeg} />
+            <Journey legs={day.tomorrow} onOpenLeg={onOpenLeg} onOpenHop={onOpenHop} />
           </>
         )}
       </>
@@ -190,7 +194,7 @@ function DaySheet({ day, onOpenStay, onAddStay, onOpenLeg, onOpenTrip }: {
         {hopCount > 1 && <span className="tp-count">{hopCount} legs</span>}
       </div>
       {day.legs.length > 0
-        ? <Journey legs={day.legs} onOpenLeg={onOpenLeg} />
+        ? <Journey legs={day.legs} onOpenLeg={onOpenLeg} onOpenHop={onOpenHop} />
         : (
           <AddPrompt icon="add" item="Where do you fly home from?"
                      meta="Add where you fly from and the journey home appears here" onClick={onOpenTrip} />
@@ -202,7 +206,9 @@ function DaySheet({ day, onOpenStay, onAddStay, onOpenLeg, onOpenTrip }: {
 
 /* ---------- transit: ticket, stub, prompt ---------- */
 
-function Journey({ legs, onOpenLeg }: { legs: Leg[]; onOpenLeg: (key: string) => void }) {
+function Journey({ legs, onOpenLeg, onOpenHop }: {
+  legs: Leg[]; onOpenLeg: (key: string) => void; onOpenHop: (hopId: string) => void;
+}) {
   const items: React.ReactNode[] = [];
   for (const leg of legs) {
     const hops = leg.hops.filter((h) => h.mode);
@@ -217,8 +223,8 @@ function Journey({ legs, onOpenLeg }: { legs: Leg[]; onOpenLeg: (key: string) =>
     hops.forEach((h, i) => {
       const ends = hopEnds(shaped, i);
       items.push(hasDetails(h)
-        ? <Ticket key={h.id} hop={h} from={ends.from} to={ends.to} onClick={() => onOpenLeg(leg.key)} />
-        : <TransitStub key={h.id} hop={h} from={ends.from} to={ends.to} onClick={() => onOpenLeg(leg.key)} />);
+        ? <Ticket key={h.id} hop={h} from={ends.from} to={ends.to} onClick={() => onOpenHop(h.id)} />
+        : <TransitStub key={h.id} hop={h} from={ends.from} to={ends.to} onClick={() => onOpenHop(h.id)} />);
     });
     const gap = gapAfter(leg);
     if (gap) {

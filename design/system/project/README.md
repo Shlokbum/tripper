@@ -41,6 +41,16 @@ Write "On the day", never "Not booked". Never colour an unbooked leg amber. Neve
 
 **Gaps the app can see:** when a flight lands somewhere other than tonight's place — Phuket to Bangkok, sleeping in Pattaya — add an AddPrompt for the missing hop ("Your flight lands in Bangkok. How are you getting to Pattaya?"). When a night has no hotel, the stay slot is an AddPrompt too ("Where are you staying?").
 
+## The ticket screen
+
+Every hop — a flight, a ferry, a bus — has a screen of its own. Tapping a ticket or a stub opens that hop only, never the whole leg. It's a full screen, not a sheet: it has a back button, the phone's back gesture closes it, and a boarding pass needs the whole screen.
+
+Its order follows the moments you open it: **before you leave** (the hero ticket, then Airport · Status · Check in), **at the counter** (the PNR with Copy, the e-ticket), **at the gate** (boarding passes, one per traveller; gate and seats), **on arrival** (what's next). See **TicketScreen** and **DocumentSlot**.
+
+**Files** — e-tickets, boarding passes, ticket photos — are PDFs or images up to 10 MB. They're private to the signed-in user, never behind a public link, and kept on the phone after they're first seen, so a boarding pass opens at the gate with no signal. A file is removed only from its full-screen view, after a confirmation.
+
+**Travellers** are named once, in the trip's details. A flight then shows one boarding-pass slot per name.
+
 ## How the three explored directions are used
 
 The design was chosen from three directions. They no longer compete; each has one job.

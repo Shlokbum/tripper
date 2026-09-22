@@ -257,3 +257,13 @@ button.tp-ticket { width:100%; padding:0; text-align:left; font:inherit; color:v
 /* Three actions share a row. On the narrowest phones the labels keep the room. */
 .tp-act { min-width:0; white-space:nowrap; }
 @media (max-width: 350px) { .tp-actions .tp-act svg { display:none; } }
+
+/* ---------- ticket screen and file viewer ---------- */
+.ticket-screen { display:flex; flex-direction:column; flex:1; }
+.tp-prompt[disabled] { opacity:1; cursor:progress; }
+.viewer-pages { display:flex; flex-direction:column; align-items:center; gap:12px; width:100%; }
+.viewer-foot {
+  display:flex; flex-direction:column; align-items:center; gap:10px;
+  padding:12px 20px calc(12px + env(safe-area-inset-bottom)); border-top:1px solid var(--line);
+}
+.viewer-foot-row { display:grid; grid-template-columns:1fr 1fr; gap:8px; width:100%; }

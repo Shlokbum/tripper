@@ -98,6 +98,23 @@ CSS = r"""
 .tp-fact{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;line-height:20px;}
 .tp-fact span{color:var(--ink-muted);} .tp-fact b{font-weight:700;}
 
+/* ---- ticket screen ---- */
+.tp-head{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:var(--space-12);padding:10px 14px;background:var(--surface);border-bottom:1px solid var(--line);}
+.tp-back{flex-shrink:0;width:var(--size-touch);height:var(--size-touch);border-radius:var(--radius-circle);border:0;padding:0;background:var(--surface-sunk);color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer;}
+.tp-head-title{font-size:15px;line-height:20px;font-weight:700;}
+.tp-screen{padding:var(--space-16) var(--space-20) var(--space-24);display:flex;flex-direction:column;gap:var(--space-14);}
+.tp-ticket.hero .tp-ticket-top{padding:var(--space-16) var(--space-16) 18px;gap:var(--space-14);}
+.tp-ticket.hero .tp-endpoint{font-size:26px;line-height:1.1;}
+.tp-ticket.hero .tp-ends{align-items:start;}
+.tp-ticket.hero .tp-dash{margin:14px 0 0;}
+.tp-code{display:flex;align-items:center;justify-content:space-between;gap:var(--space-12);padding:var(--space-12) var(--space-16) var(--space-14);}
+.tp-code-value{display:block;font-family:var(--font-display);font-size:22px;line-height:1.2;font-weight:700;letter-spacing:.08em;}
+.tp-copy{flex-shrink:0;min-height:var(--size-touch);padding:0 var(--space-16);border-radius:var(--radius-pill);border:0;background:var(--brand-soft);color:var(--brand);font:700 13px/18px var(--font-text);cursor:pointer;display:flex;align-items:center;gap:var(--space-6);}
+.tp-edit{min-height:var(--size-action);border-radius:var(--radius-md);border:1px solid var(--line);background:var(--surface);color:var(--brand);font:700 14px/18px var(--font-text);cursor:pointer;}
+.tp-viewer{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;background:var(--surface);}
+.tp-viewer-body{flex:1;overflow:auto;padding:var(--space-12);display:flex;flex-direction:column;align-items:center;gap:var(--space-12);}
+.tp-viewer-body img,.tp-viewer-body canvas{display:block;max-width:100%;height:auto;border:1px solid var(--line);border-radius:var(--radius-dot);background:#FFFFFF;}
+
 /* ---- tab bar ---- */
 .tp-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--surface);border-top:1px solid var(--line);}
 .tp-tab{height:var(--size-tab);background:transparent;border:0;border-top:3px solid transparent;color:var(--ink-muted);font:700 14px/18px var(--font-text);cursor:pointer;}
@@ -123,6 +140,11 @@ ICONS = {  # name: (stroke width, inner markup)
   "call":       (2,   f'<path d="{PHONE}"></path>'),
   "map":        (2,   '<path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"></path><circle cx="12" cy="10" r="2.5"></circle>'),
   "whatsapp":   (2,   '<path d="M20 11.5a8.5 8.5 0 0 1-12.6 7.4L3 20l1.2-4.2A8.5 8.5 0 1 1 20 11.5z"></path><path d="M9 8.5c0 3.5 2.5 6.5 6 6.5l1-1.5-2-1-1 .8c-1-.4-2-1.4-2.4-2.4l.8-1-1-2L9 8.5z"></path>'),
+  "file":       (2,   '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5"></path><path d="M9 13h6"></path><path d="M9 17h4"></path>'),
+  "upload":     (2,   '<path d="M12 16V4"></path><path d="M7 9l5-5 5 5"></path><path d="M5 20h14"></path>'),
+  "copy":       (2,   '<rect x="9" y="9" width="11" height="11" rx="2"></rect><path d="M5 15V6a2 2 0 0 1 2-2h9"></path>'),
+  "status":     (2,   '<path d="M3 12h4l3-8 4 16 3-8h4"></path>'),
+  "link":       (2,   '<path d="M14 4h6v6"></path><path d="M20 4l-9 9"></path><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"></path>'),
   "add":        (2,   '<path d="M12 5v14"></path><path d="M5 12h14"></path>'),
   "bed":        (2,   '<path d="M3 18V8"></path><path d="M3 13h18v5"></path><path d="M21 13v-2a3 3 0 0 0-3-3h-7v5"></path><circle cx="7" cy="11" r="1.6"></circle>'),
   "rest":       (2,   '<circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path>'),
@@ -211,6 +233,27 @@ def ticket(ic, mode, number, frm, dep, to, arr, ref_label, ref):
             f'<div class="tp-ticket-foot"><span>{ref_label}</span><b>{ref}</b></div></div>')
 
 LINK = '<div class="tp-link" aria-hidden="true"><i></i></div>'
+
+def doc_empty(item, meta):
+    return (f'<button type="button" class="tp-prompt"><span class="tp-well">{icon("upload")}</span>'
+            f'<span class="tp-lines"><span class="tp-item">{item}</span><span class="tp-meta">{meta}</span></span></button>')
+
+def doc_filled(item, meta):
+    return (f'<button type="button" class="tp-stub"><span class="tp-well">{icon("file")}</span>'
+            f'<span class="tp-lines"><span class="tp-item">{item}</span><span class="tp-meta">{meta}</span></span>'
+            f'<span class="tp-chip brand">View</span></button>')
+
+def hero_ticket():
+    return (f'<div class="tp-ticket hero"><div class="tp-ticket-top">'
+            f'<div class="tp-ticket-head"><span class="tp-ticket-mode"><span class="tp-well">{icon("flight")}</span>Flight</span>'
+            f'<span class="tp-ticket-no">[AIRLINE] [FLIGHT NO.]</span></div>'
+            f'<div class="tp-ends"><span class="tp-end"><span class="tp-endpoint">Phuket</span><span class="tp-meta">Terminal D</span><span class="tp-item">[DEPARTS]</span></span>'
+            f'<span class="tp-dash" aria-hidden="true"></span>'
+            f'<span class="tp-end to"><span class="tp-endpoint">Bangkok</span><span class="tp-meta">Don Mueang</span><span class="tp-item">[ARRIVES]</span></span></div></div>'
+            f'<div class="tp-perf" aria-hidden="true"></div>'
+            f'<div class="tp-code"><span class="tp-lines"><span class="tp-label">PNR</span><span class="tp-code-value">[PNR]</span></span>'
+            f'<button type="button" class="tp-copy">{icon("copy",16)}Copy</button></div></div>')
+
 
 VILLA_DIR = "https://www.google.com/maps/dir/?api=1&amp;destination=Villa%20Archie%2C%20Koh%20Phangan"
 VILLA_MAP = "https://www.google.com/maps/search/?api=1&amp;query=Villa%20Archie&amp;query_place_id=ChIJ2-AxYT__VDARhn5CC0KKcRg"
@@ -477,6 +520,68 @@ A leg you've added details for, drawn as a ticket stub: the operator and number,
 - The same ticket, larger, is the Tickets tab.
 """)
 
+write("TicketScreen", '<!-- @dsCard group="Screens" height=1240 width=390 subtitle="One flight, everything you need for it" -->',
+  '<div style="width:390px;display:flex;flex-direction:column;">'
+  + f'<div class="tp-head"><button type="button" class="tp-back" aria-label="Back">{icon("prev",20)}</button>'
+  + '<span class="tp-lines"><span class="tp-head-title">Flight · Wed 30 Sep</span><span class="tp-meta">Koh Phi Phi → Pattaya, leg 2 of 3</span></span></div>'
+  + '<div class="tp-screen">' + hero_ticket()
+  + '<div class="tp-actions">'
+  + f'<a class="tp-act primary" href="#">{icon("map",17)}Airport</a>'
+  + f'<a class="tp-act" href="#">{icon("status",17)}Status</a>'
+  + f'<a class="tp-act" href="#">{icon("link",17)}Check in</a></div>'
+  + '<div class="tp-rule" aria-hidden="true"></div>'
+  + '<span class="tp-label">E-ticket</span>'
+  + doc_filled("E-ticket", "PDF · 3 pages")
+  + '<div class="tp-label-row"><span class="tp-label">Boarding passes</span><span class="tp-count">1 of 4</span></div>'
+  + doc_filled("Shlok", "Boarding pass · image")
+  + doc_empty("Aditi", "Add a boarding pass — PDF or screenshot")
+  + doc_empty("Rohan", "Add a boarding pass — PDF or screenshot")
+  + doc_empty("Meera", "Add a boarding pass — PDF or screenshot")
+  + '<div class="tp-rule" aria-hidden="true"></div>'
+  + '<div class="tp-fact"><span>Gate</span><b>[GATE]</b></div>'
+  + '<div class="tp-fact"><span>Seats</span><b>[SEATS]</b></div>'
+  + '<div class="tp-fact"><span>Baggage</span><b>20 kg checked, 7 kg cabin</b></div>'
+  + '<div class="tp-rule" aria-hidden="true"></div>'
+  + '<span class="tp-label">Next</span>'
+  + prompt("add", "Bangkok → Pattaya", "Your flight lands in Bangkok. How are you getting to Pattaya?")
+  + '<button type="button" class="tp-edit">Edit this flight</button>'
+  + '</div></div>',
+  """# TicketScreen
+
+One hop of a journey — a flight, a ferry, a bus — on a screen of its own. Tapping a Ticket or TransitStub on a day, or a ticket on the Tickets tab, opens this for that hop only.
+
+It's ordered by the moments you open it:
+
+1. **Before you leave** — the hero ticket: operator and number, both ends with terminal and time. Then the actions: **Airport** (or Pier, or Pick-up) opens the departure point in Maps; **Status** opens Google's live flight status for the flight number; **Check in** opens the airline's page if one was saved.
+2. **At the counter** — the PNR, large, with Copy, under the perforation. The E-TICKET below it.
+3. **At the gate** — BOARDING PASSES, one slot per traveller, then gate and seats. A filled slot opens the pass full screen and keeps the phone awake.
+4. **On arrival** — NEXT: the next hop, the gap the app can see, or tonight's stay. It opens that, so the day is one tap away.
+
+**Provide:** the hop, the trip's travellers, the hop's documents, and the next step.
+
+- The header's back button and the phone's back gesture do the same thing.
+- A ferry, bus or van has the same screen: Pier or Pick-up, then Call and WA to the operator; no Status. Its files go under TICKET, with no per-person slots.
+- Show only details that were entered. No gate yet means no gate row, not "Gate: —".
+- Edit opens the form for this hop alone.
+""", pad=False)
+
+write("DocumentSlot", '<!-- @dsCard group="Transit" height=170 width=390 subtitle="Filled, and waiting for a file" -->',
+  '<div style="display:flex;flex-direction:column;gap:10px;">'
+  + doc_filled("Shlok", "Boarding pass · image")
+  + doc_empty("Aditi", "Add a boarding pass — PDF or screenshot") + '</div>',
+  """# DocumentSlot
+
+A place for one file: an e-ticket, a boarding pass, a ferry ticket photo.
+
+**Filled** looks like a TransitStub with a brand "View" chip; tapping opens the file full screen. **Empty** is an AddPrompt with the upload icon; tapping opens the phone's file picker, which offers the camera, photos and files.
+
+**Provide:** the slot's name (the traveller's name for a boarding pass, "E-ticket", "Ticket") and one line: what it is and its type when filled; "Add … — PDF or screenshot" when empty. While uploading, the meta line reads "Uploading…".
+
+- PDFs and images only, up to 10 MB.
+- Files are private to you, and kept on the phone after the first time they're seen, so they open with no signal.
+- Remove lives in the full-screen view, behind a confirmation — never a one-tap × on the slot.
+""")
+
 write("TransitStub", '<!-- @dsCard group="Transit" height=90 width=390 subtitle="Mode chosen, no details" -->',
   stub("ferry", "Ferry", "Surat Thani → Koh Phangan"),
   """# TransitStub
@@ -580,6 +685,14 @@ _vars = [f"--{k}:{_res(v)};" for k, v in _vals.items()]
 _vars += [f"--font-{k}:{v};" for k, v in TOKENS["type"]["families"].items()]
 for group in ("spacing", "radius", "size"):
     _vars += [f"--{t['name']}:{t['value']};" for t in TOKENS[group]["tokens"]]
+# A var() naming a token that doesn't exist voids its whole declaration, silently.
+import re as _re
+_defined = {v.split(":")[0][2:] for v in _vars} | {f"p-{r}" for r in ROLES} | {"p-btn"}
+_used = set(_re.findall(r"var\(--([a-z0-9-]+)", CSS))
+_missing = sorted(_used - _defined)
+if _missing:
+    raise SystemExit(f"CSS uses tokens that don't exist: {', '.join(_missing)}")
+
 APP_CSS = ROOT.parent.parent.parent / "app" / "design.css"
 APP_CSS.write_text("/* Generated by design/system/build.py from tokens.json and scenes.json. Don't edit. */\n"
                    ":root{" + "".join(_vars) + "}\n" + CSS.strip() + "\n")

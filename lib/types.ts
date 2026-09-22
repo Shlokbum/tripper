@@ -12,6 +12,8 @@ export interface Trip {
   timezone: string;
   /** Where you fly from and back to. Gives the trip's first and last legs a home. */
   originCity?: string;
+  /** Who is travelling, so boarding passes and seats can carry a name. */
+  travellers?: string[];
 }
 
 /** A place you sleep. The anchor everything else resolves against. */
@@ -57,6 +59,39 @@ export interface Hop {
   arriveTime?: string;
   isBooked: boolean;
   notes?: string;
+  /** Airport terminals, when the airport has more than one. */
+  fromTerminal?: string;
+  toTerminal?: string;
+  /** Known on the day. */
+  gate?: string;
+  /** Free text: "12A, 12B, 12C, 12D". */
+  seat?: string;
+  /** Free text: "20 kg checked, 7 kg cabin" — what gets argued about at the counter. */
+  baggage?: string;
+  /** The airline's check-in or manage-booking page. */
+  manageUrl?: string;
+  /** The ferry, bus or van operator's number, for a call or WhatsApp. */
+  operatorPhone?: string;
+}
+
+/** What a file attached to a hop is. */
+export type DocKind = "eticket" | "boarding" | "ticket";
+
+/** An uploaded file — an e-ticket, a boarding pass, a ferry ticket photo. */
+export interface TripDoc {
+  id: string;
+  tripId: string;
+  /** The transit hop it belongs to. */
+  hopId: string;
+  kind: DocKind;
+  /** Whose it is, for a boarding pass. */
+  traveller?: string;
+  /** Where the file lives in storage. */
+  path: string;
+  fileName: string;
+  mime: string;
+  size: number;
+  createdAt: string;
 }
 
 /** Movement between two stays, made of one or more hops. */

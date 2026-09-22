@@ -41,12 +41,15 @@ const sbHeaders = { apikey: SUPA_KEY, Authorization: `Bearer ${SUPA_KEY}` };
 
 // ---------- Supabase ----------
 const COLUMNS = {
-  trips: ["id","user_id","name","country_code","start_date","end_date","timezone","created_at"],
+  trips: ["id","user_id","name","country_code","start_date","end_date","timezone","created_at",
+          "origin_city","travellers"],
   segments: ["id","trip_id","kind","sort_order","place_name","hotel_name","hotel_place_id",
              "lat","lng","address_latin","address_local","confirmation_code","notes",
              "arrive_date","depart_date","from_place","to_place","travel_date","mode","is_booked",
              "leg_key","hop_order","carrier","reference","from_point","to_point",
-             "depart_time","arrive_time"],
+             "depart_time","arrive_time","phone","booking_ref",
+             "from_terminal","to_terminal","gate","seat","baggage","manage_url","operator_phone"],
+  documents: ["id","user_id","trip_id","hop_id","kind","traveller","path","file_name","mime","size","created_at"],
 };
 
 for (const [table, cols] of Object.entries(COLUMNS)) {
@@ -87,6 +90,33 @@ await check("supabase", "RLS rejects an anonymous insert", async () => {
   });
   assert(!r.ok, `insert succeeded (HTTP ${r.status}) — anyone could write to your tables`);
   return `rejected with HTTP ${r.status}`;
+});
+
+await check("supabase", "RLS hides every document from an anonymous key", async () => {
+  skipIf(!SUPA_URL, "no Supabase config");
+  const r = await fetch(`${SUPA_URL}/rest/v1/documents?select=*`, { headers: sbHeaders });
+  assert(r.ok, `HTTP ${r.status} — has migration 0007 been run?`);
+  const rows = await r.json();
+  assert(rows.length === 0, `anonymous read returned ${rows.length} document(s)`);
+  return "returns empty";
+});
+
+await check("supabase", "the documents bucket exists and rejects anonymous uploads", async () => {
+  skipIf(!SUPA_URL, "no Supabase config");
+  const r = await fetch(`${SUPA_URL}/storage/v1/object/documents/rls-probe/probe.txt`, {
+    method: "POST", headers: { ...sbHeaders, "Content-Type": "text/plain" }, body: "probe",
+  });
+  const text = await r.text();
+  assert(!/bucket not found/i.test(text), "no documents bucket — run migration 0007");
+  assert(!r.ok, `anonymous upload succeeded (HTTP ${r.status}) — anyone could store files`);
+  return `rejected with HTTP ${r.status}`;
+});
+
+await check("supabase", "the documents bucket is not public", async () => {
+  skipIf(!SUPA_URL, "no Supabase config");
+  const r = await fetch(`${SUPA_URL}/storage/v1/object/public/documents/anything`);
+  assert(!r.ok, "public URLs work on the documents bucket — e-tickets would be readable by anyone with a link");
+  return `public URL refused (HTTP ${r.status})`;
 });
 
 // ---------- Places, on both environments ----------

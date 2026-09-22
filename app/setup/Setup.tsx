@@ -12,13 +12,19 @@ import SignIn from "@/components/SignIn";
 import SetPassword from "@/components/SetPassword";
 import Now from "@/components/Now";
 import Tickets from "@/components/Tickets";
+import TicketScreen from "@/components/TicketScreen";
+import DocViewer from "@/components/DocViewer";
+import { findHop, nextStep, parseTravellers } from "@/lib/hop";
 import { localToday } from "@/lib/now";
 import { buildDays, openingIndex } from "@/lib/days";
 import { mapsUrl } from "@/lib/maps";
 import { fillFromPlace, isUnlinked, needsDetails } from "@/lib/enrich";
-import { HOP_LABELS, SUGGESTED_PLACES, TRANSIT_MODES, type Hop, type PlaceResult, type Stay, type TransitMode, type Trip } from "@/lib/types";
+import {
+  HOP_LABELS, SUGGESTED_PLACES, TRANSIT_MODES,
+  type DocKind, type Hop, type PlaceResult, type Stay, type TransitMode, type Trip, type TripDoc,
+} from "@/lib/types";
 
-type View = "loading" | "welcome" | "basics" | "now" | "chain" | "tickets" | "stay" | "leg" | "done";
+type View = "loading" | "welcome" | "basics" | "now" | "chain" | "tickets" | "stay" | "leg" | "hop" | "doc" | "done";
 type Tab = "now" | "trip" | "tickets";
 
 interface Draft {
@@ -53,8 +59,12 @@ export default function Setup() {
   const [draft, setDraft] = useState<Draft | null>(null);
   const [editingId, setEditingId] = useState<string | null>(null);
   const [activeLeg, setActiveLeg] = useState<string | null>(null);
-  /** Where a stay or leg form returns to: the tab it was opened from. */
-  const [back, setBack] = useState<View>("chain");
+  /** Set when the transport form edits one hop, from its ticket screen. */
+  const [legOnlyHop, setLegOnlyHop] = useState<string | null>(null);
+  /** The hop the ticket screen shows. */
+  const [activeHop, setActiveHop] = useState<string | null>(null);
+  const [docs, setDocs] = useState<TripDoc[]>([]);
+  const [viewing, setViewing] = useState<{ doc: TripDoc; title: string } | null>(null);
   /** The day Now is showing. Null until the trip loads, then it opens on today. */
   const [dayIdx, setDayIdx] = useState<number | null>(null);
   const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "error">("idle");
@@ -77,6 +87,16 @@ export default function Setup() {
       // Always open on Now, never where you left off: what is useful depends on
       // the moment, not on what you were last doing.
       setView(s.trip ? "now" : "welcome");
+
+      // Files for the trip, then every one of them onto the phone in the
+      // background, so a boarding pass opens at the gate with no signal.
+      if (s.trip) {
+        store.listDocs(s.trip.id).then((list) => {
+          if (!alive) return;
+          setDocs(list);
+          for (const d of list) store.docBlob(d).catch(() => { /* offline: next time */ });
+        });
+      }
 
       // Stays linked to a Google listing but missing its phone, address or
       // location — saved before phones existed, or when a fetch failed — get
@@ -137,31 +157,32 @@ export default function Setup() {
   /* ---------- the back gesture ----------
    *
    * The app is one page, so Android's back gesture had no history to go back
-   * through and closed the app. Each screen you open now leaves a history
-   * entry: back closes a form and returns to where it was opened, back from
-   * Trip or Tickets goes to Now, and back from Now leaves the app. Paging
-   * between days deliberately adds nothing, or leaving would take ten swipes.
+   * through and closed the app. Each screen you open leaves a history entry:
+   * back returns to the screen it was opened from — a boarding pass to its
+   * flight, a flight to its day — back from Trip or Tickets goes to Now, and
+   * back from Now leaves the app. Paging days deliberately adds nothing.
    *
-   * A form's own buttons go through history too (leaveSub), so the history
-   * stack and the screen never disagree.
+   * `stack` holds, for each open entry, the view to return to. A screen's own
+   * buttons close it through history too (leaveSub), so the history and the
+   * screen never disagree.
    */
-  const inSub = useRef(false);        // a form or sub-screen has a history entry
+  const stack = useRef<View[]>([]);
   const onTabEntry = useRef(false);   // Trip or Tickets has a history entry
-  const pending = useRef<(() => void) | null>(null);
-  const onBackGesture = useRef<() => void>(() => {});
+  const pending = useRef<((from: View) => void) | null>(null);
+  const onBackGesture = useRef<(from: View) => void>(() => {});
+  const viewRef = useRef(view);
+  viewRef.current = view;
 
-  // What a back swipe does on each sub-screen. Rebuilt every render so it sees
-  // the current draft. A stay that would save does: a swipe shouldn't lose it.
-  onBackGesture.current = () => {
+  // What a back swipe does on each screen. Rebuilt every render so it sees the
+  // current draft. A stay that would save does: a swipe shouldn't lose it.
+  onBackGesture.current = (from) => {
     if (view === "stay") {
       const ok = draft && draft.placeName && draft.arriveDate && draft.departDate > draft.arriveDate;
-      if (ok) commitStay();
-      else { setDraft(null); setEditingId(null); setView(back); }
-    } else if (view === "leg") {
-      setActiveLeg(null); setView(back);
-    } else {
-      setView("chain");
+      if (ok) saveStay();
+      setDraft(null); setEditingId(null);
     }
+    if (view === "doc") setViewing(null);
+    setView(from);
   };
 
   useEffect(() => {
@@ -169,11 +190,11 @@ export default function Setup() {
     // patches the history API, and overwriting that entry's state strips
     // Next's own data from it — then going back to it reloads the page.
     const onPop = () => {
-      if (inSub.current) {
-        inSub.current = false;
+      const from = stack.current.pop();
+      if (from) {
         const action = pending.current ?? onBackGesture.current;
         pending.current = null;
-        action();
+        action(from);
         return;
       }
       if (onTabEntry.current) {
@@ -185,22 +206,24 @@ export default function Setup() {
     return () => window.removeEventListener("popstate", onPop);
   }, []);
 
-  /** Open a form or sub-screen, leaving a history entry for back to close. */
+  /** Open a screen on top of this one, leaving a history entry for back. */
   const enterSub = useCallback((v: View) => {
-    if (!inSub.current) {
-      window.history.pushState({ tripper: "sub" }, "");
-      inSub.current = true;
-    }
+    stack.current.push(viewRef.current);
+    window.history.pushState({ tripper: "sub" }, "");
     setView(v);
   }, []);
 
-  /** Close the open form with its own button: pop its entry, then act. */
-  const leaveSub = useCallback((action: () => void) => {
-    if (inSub.current) {
-      pending.current = action;
+  /**
+   * Close the top screen with its own button: pop its entry, do `action`, and
+   * return to where it was opened. `then` runs after, for a jump elsewhere.
+   */
+  const leaveSub = useCallback((action?: () => void, then?: () => void) => {
+    const finish = (from: View) => { action?.(); setView(from); then?.(); };
+    if (stack.current.length) {
+      pending.current = finish;
       window.history.back();
     } else {
-      action();
+      finish(viewRef.current);
     }
   }, []);
 
@@ -217,20 +240,23 @@ export default function Setup() {
     setView(t === "trip" ? "chain" : "tickets");
   }, []);
 
-  const openAddStay = useCallback((from: View = "chain", arrive?: string) => {
+  const openAddStay = useCallback((arrive?: string) => {
     setEditingId(null);
     setDraft(emptyDraft(arrive ?? nextArrival(trip, stays)));
-    setBack(from);
     enterSub("stay");
   }, [trip, stays, enterSub]);
 
-  const openLeg = useCallback((key: string, from: View) => {
-    setActiveLeg(key); setBack(from); enterSub("leg");
+  /** The transport form for a leg — or, with a hop id, for that hop alone. */
+  const openLeg = useCallback((key: string, onlyHop?: string) => {
+    setActiveLeg(key); setLegOnlyHop(onlyHop ?? null); enterSub("leg");
   }, [enterSub]);
 
-  const openEditStay = useCallback((s: Stay, from: View = "chain") => {
+  const openHop = useCallback((hopId: string) => {
+    setActiveHop(hopId); enterSub("hop");
+  }, [enterSub]);
+
+  const openEditStay = useCallback((s: Stay) => {
     setEditingId(s.id);
-    setBack(from);
     setDraft({
       placeName: s.placeName, query: s.placeName,
       arriveDate: s.arriveDate, departDate: s.departDate,
@@ -243,7 +269,8 @@ export default function Setup() {
     enterSub("stay");
   }, [enterSub]);
 
-  const commitStay = useCallback(() => {
+  /** Write the draft into the trip. Leaving the form is the caller's job. */
+  const saveStay = useCallback(() => {
     if (!draft || !draft.placeName || !draft.arriveDate || draft.departDate <= draft.arriveDate) return;
     const rec: Stay = {
       id: editingId ?? newId(),
@@ -260,14 +287,29 @@ export default function Setup() {
       notes: draft.notes || undefined,
     };
     setStays((prev) => (editingId ? prev.map((s) => (s.id === editingId ? rec : s)) : [...prev, rec]));
-    setDraft(null); setEditingId(null); setView(back);
-  }, [draft, editingId, back]);
+  }, [draft, editingId]);
+
+  const closeStay = useCallback(() => { setDraft(null); setEditingId(null); }, []);
 
   const deleteStay = useCallback(() => {
     if (!editingId) return;
     setStays((prev) => prev.filter((s) => s.id !== editingId));
-    setDraft(null); setEditingId(null); setView(back);
-  }, [editingId, back]);
+    setDraft(null); setEditingId(null);
+  }, [editingId]);
+
+  /* ---------- documents ---------- */
+
+  const uploadDoc = useCallback(async (hopId: string, kind: DocKind, traveller: string | undefined, file: File) => {
+    if (!trip) throw new Error("No trip");
+    const doc = await store.addDoc({ tripId: trip.id, hopId, kind, traveller, file });
+    setDocs((prev) => [...prev, doc]);
+  }, [store, trip]);
+
+  const removeDoc = useCallback(async (doc: TripDoc) => {
+    await store.removeDoc(doc);
+    setDocs((prev) => prev.filter((d) => d.id !== doc.id));
+    leaveSub(() => setViewing(null));
+  }, [store, leaveSub]);
 
 
   if (session.status === "loading") {
@@ -309,9 +351,10 @@ export default function Setup() {
         <Now
           days={days} index={index} todayIndex={todayIndex} today={today}
           onIndex={setDayIdx}
-          onOpenStay={(s) => openEditStay(s, "now")}
-          onAddStay={() => openAddStay("now", days[index]?.date)}
-          onOpenLeg={(key) => openLeg(key, "now")}
+          onOpenStay={openEditStay}
+          onAddStay={() => openAddStay(days[index]?.date)}
+          onOpenLeg={(key) => openLeg(key)}
+          onOpenHop={openHop}
           onOpenTrip={() => onTab("trip")}
         />
       </Shell>
@@ -321,7 +364,7 @@ export default function Setup() {
   if (view === "tickets") {
     return (
       <Shell step="TICKETS" save={{ state: saveState, error: saveError }} tab="tickets" onTab={onTab}>
-        <Tickets legs={legs} onOpenLeg={(key) => openLeg(key, "tickets")} />
+        <Tickets legs={legs} onOpenHop={openHop} />
       </Shell>
     );
   }
@@ -330,9 +373,9 @@ export default function Setup() {
     return (
       <Basics
         trip={trip} editing={Boolean(trip)}
-        onBack={() => (trip ? leaveSub(() => setView("chain")) : setView("welcome"))}
+        onBack={() => (trip ? leaveSub() : setView("welcome"))}
         onSave={(next) => {
-          if (trip) leaveSub(() => { setTrip(next); setView("chain"); });
+          if (trip) leaveSub(() => setTrip(next));
           else { setTrip(next); onTab("trip"); } // first run: Trip, with back leading to Now
         }}
       />
@@ -343,8 +386,8 @@ export default function Setup() {
     return (
       <StayForm
         draft={draft} setDraft={setDraft} editing={Boolean(editingId)}
-        onCancel={() => leaveSub(() => { setDraft(null); setEditingId(null); setView(back); })}
-        onDelete={() => leaveSub(deleteStay)} onSave={() => leaveSub(commitStay)}
+        onCancel={() => leaveSub(closeStay)}
+        onDelete={() => leaveSub(deleteStay)} onSave={() => leaveSub(() => { saveStay(); closeStay(); })}
       />
     );
   }
@@ -354,12 +397,56 @@ export default function Setup() {
     if (leg) {
       return (
         <LegForm
-          leg={leg}
+          leg={leg} onlyHopId={legOnlyHop ?? undefined}
           onChange={(hops) => setLegFills((p) => ({ ...p, [activeLeg]: hops }))}
-          onDone={() => leaveSub(() => { setActiveLeg(null); setView(back); })}
+          onDone={() => leaveSub(() => setLegOnlyHop(null))}
         />
       );
     }
+  }
+
+  if (view === "doc" && viewing) {
+    return (
+      <DocViewer
+        doc={viewing.doc} store={store} title={viewing.title}
+        onClose={() => leaveSub(() => setViewing(null))}
+        onRemove={() => removeDoc(viewing.doc)}
+      />
+    );
+  }
+
+  if (view === "hop" && activeHop) {
+    const ref = findHop(legs, activeHop);
+    if (!ref) {
+      // The hop was deleted while its screen was open.
+      return (
+        <Shell step="" save={{ state: saveState, error: saveError }}>
+          <div className="pane">
+            <h1 className="ask">This leg was removed</h1>
+            <div className="btnrow stack"><button className="fill" onClick={() => leaveSub()}>Back</button></div>
+          </div>
+        </Shell>
+      );
+    }
+    return (
+      <Shell step="" bare save={{ state: saveState, error: saveError }} migration={store.pendingMigration}>
+        <TicketScreen
+          hopRef={ref}
+          travellers={trip?.travellers ?? []}
+          docs={docs}
+          next={nextStep(ref, stays)}
+          onBack={() => leaveSub()}
+          onEdit={() => openLeg(ref.leg.key, ref.hop.id)}
+          onNext={(step) => {
+            if (step.kind === "hop") setActiveHop(step.hop.id);   // same screen, next hop
+            else if (step.kind === "gap") openLeg(ref.leg.key);    // add the missing hop
+            else leaveSub();                                        // tonight's stay is on the day
+          }}
+          onUpload={(kind, traveller, file) => uploadDoc(ref.hop.id, kind, traveller, file)}
+          onView={(doc, title) => { setViewing({ doc, title }); enterSub("doc"); }}
+        />
+      </Shell>
+    );
   }
 
   if (view === "done") {
@@ -375,8 +462,8 @@ export default function Setup() {
             <span className="flag ok">Saved</span>
           </div>
           <div className="btnrow stack">
-            <button className="fill" onClick={() => leaveSub(() => { setDayIdx(null); onTab("now"); })}>See today</button>
-            <button className="ghost" onClick={() => leaveSub(() => setView("chain"))}>Back to my trip</button>
+            <button className="fill" onClick={() => leaveSub(() => setDayIdx(null), () => onTab("now"))}>See today</button>
+            <button className="ghost" onClick={() => leaveSub()}>Back to my trip</button>
           </div>
         </div>
       </Shell>
@@ -411,12 +498,12 @@ export default function Setup() {
 
         <Chain
           legs={legs} stays={sorted}
-          onStay={(st) => openEditStay(st, "chain")}
-          onLeg={(key) => openLeg(key, "chain")}
+          onStay={openEditStay}
+          onLeg={(key) => openLeg(key)}
         />
 
         <div className="btnrow stack">
-          <button className="fill" onClick={() => openAddStay("chain")}>Add a stay</button>
+          <button className="fill" onClick={() => openAddStay()}>Add a stay</button>
           <button className="ghost" disabled={sorted.length === 0} onClick={() => enterSub("done")}>Done</button>
         </div>
       </div>
@@ -426,8 +513,10 @@ export default function Setup() {
 
 /* ---------- shell ---------- */
 
-function Shell({ step, save, tab, onTab, bare, children }: {
+function Shell({ step, save, tab, onTab, bare, migration, children }: {
   step: string;
+  /** A migration the database is missing: saving works, the newest fields don't. */
+  migration?: string | null;
   save?: { state: "idle" | "saving" | "saved" | "error"; error: string };
   tab?: Tab;
   onTab?: (t: Tab) => void;
@@ -460,6 +549,12 @@ function Shell({ step, save, tab, onTab, bare, children }: {
           on the next edit.
         </div>
       )}
+      {migration && (
+        <div className="savefail" role="status">
+          Flight details and files need a database update: run{" "}
+          <b>supabase/migrations/{migration}</b> in the Supabase SQL editor. Everything else is saving.
+        </div>
+      )}
       {children}
       {tab && onTab && (
         <nav className="tp-tabs" aria-label="Sections">
@@ -479,6 +574,7 @@ function Basics({ trip, editing, onBack, onSave }: {
 }) {
   const [name, setName] = useState(trip?.name ?? "");
   const [origin, setOrigin] = useState(trip?.originCity ?? "");
+  const [people, setPeople] = useState((trip?.travellers ?? []).join(", "));
   const [start, setStart] = useState(trip?.startDate ?? "");
   const [end, setEnd] = useState(trip?.endDate ?? "");
 
@@ -502,6 +598,13 @@ function Basics({ trip, editing, onBack, onSave }: {
                  onChange={(e) => setOrigin(e.target.value)} />
         </div>
 
+        <div className="fld">
+          <label className="fl" htmlFor="tpeople">Travellers</label>
+          <input id="tpeople" type="text" value={people} placeholder="Names, separated by commas"
+                 onChange={(e) => setPeople(e.target.value)} />
+          <p className="hint" style={{ marginTop: 6 }}>Each flight gets a boarding-pass slot per name.</p>
+        </div>
+
         <div className="two">
           <div className="fld">
             <label className="fl" htmlFor="tstart">Arrive</label>
@@ -522,6 +625,7 @@ function Basics({ trip, editing, onBack, onSave }: {
             name: name.trim(), countryCode: "TH",
             startDate: start, endDate: end, timezone: "Asia/Bangkok",
             originCity: origin.trim() || undefined,
+            travellers: parseTravellers(people),
           })}>{editing ? "Save" : "Continue"}</button>
         </div>
       </div>
@@ -814,95 +918,118 @@ function newHop(): Hop {
   return { id: newId(), isBooked: false };
 }
 
-function LegForm({ leg, onChange, onDone }: {
+function LegForm({ leg, onlyHopId, onChange, onDone }: {
   leg: Leg;
+  /** Edit this one hop, opened from its ticket screen. */
+  onlyHopId?: string;
   onChange: (hops: Hop[]) => void;
   onDone: () => void;
 }) {
   const hops = leg.hops.length ? leg.hops : [newHop()];
+  const shown = onlyHopId ? hops.filter((h) => h.id === onlyHopId) : hops;
 
   const patch = (id: string, p: Partial<Hop>) =>
     onChange(hops.map((h) => (h.id === id ? { ...h, ...p } : h)));
+
+  /** One labelled text input bound to a hop field. */
+  const field = (hop: Hop, key: keyof Hop, label: string, opts: {
+    type?: string; placeholder?: string; upper?: boolean; inputMode?: "tel" | "url";
+  } = {}) => (
+    <div className="fld">
+      <label className="fl" htmlFor={`${key}-${hop.id}`}>{label}</label>
+      <input id={`${key}-${hop.id}`} type={opts.type ?? "text"} value={(hop[key] as string | undefined) ?? ""}
+             placeholder={opts.placeholder} inputMode={opts.inputMode}
+             autoCapitalize={opts.upper ? "characters" : undefined} spellCheck={opts.upper ? false : undefined}
+             onChange={(e) => patch(hop.id, { [key]: opts.upper ? e.target.value.toUpperCase() : e.target.value })} />
+    </div>
+  );
 
   return (
     <Shell step="TRANSPORT">
       <div className="pane">
         <h1 className="ask">{leg.fromPlace} → {leg.toPlace}</h1>
-        <p className="hint">
-          Add a leg for each part of the journey — a ferry then a taxi is two legs.
-        </p>
+        {!onlyHopId && (
+          <p className="hint">
+            Add a leg for each part of the journey — a ferry then a taxi is two legs.
+          </p>
+        )}
 
-        {hops.map((hop, i) => (
-          <div className="hop" key={hop.id}>
-            <div className="hop-head">
-              <span className="hop-n">Leg {i + 1}</span>
-              {hops.length > 1 && (
-                <button className="hop-x" aria-label={`Remove leg ${i + 1}`}
-                        onClick={() => onChange(hops.filter((h) => h.id !== hop.id))}>×</button>
+        {shown.map((hop) => {
+          const i = hops.indexOf(hop);
+          const L = hop.mode ? HOP_LABELS[hop.mode] : null;
+          const flight = hop.mode === "Flight";
+          return (
+            <div className="hop" key={hop.id}>
+              <div className="hop-head">
+                <span className="hop-n">Leg {i + 1}</span>
+                {!onlyHopId && hops.length > 1 && (
+                  <button className="hop-x" aria-label={`Remove leg ${i + 1}`}
+                          onClick={() => onChange(hops.filter((h) => h.id !== hop.id))}>×</button>
+                )}
+              </div>
+
+              <div className="modes">
+                {TRANSIT_MODES.map((m) => (
+                  <button key={m} className={hop.mode === m ? "on" : ""}
+                          onClick={() => patch(hop.id, { mode: m })}>{m}</button>
+                ))}
+              </div>
+
+              {L && (
+                <>
+                  <div className="two">
+                    {field(hop, "carrier", L.carrier)}
+                    {field(hop, "reference", L.reference)}
+                  </div>
+                  {field(hop, "bookingRef", L.bookingRef, { upper: true })}
+
+                  <div className="two">
+                    {field(hop, "fromPoint", L.from)}
+                    {field(hop, "toPoint", L.to)}
+                  </div>
+                  {flight && (
+                    <div className="two">
+                      {field(hop, "fromTerminal", "Terminal")}
+                      {field(hop, "toTerminal", "Arrival terminal")}
+                    </div>
+                  )}
+
+                  <div className="two">
+                    {field(hop, "departTime", "Departs", { type: "time" })}
+                    {field(hop, "arriveTime", "Arrives", { type: "time" })}
+                  </div>
+
+                  {flight ? (
+                    <>
+                      <div className="two">
+                        {field(hop, "seat", "Seats", { placeholder: "12A, 12B" })}
+                        {field(hop, "gate", "Gate", { placeholder: "on the day" })}
+                      </div>
+                      {field(hop, "baggage", "Baggage", { placeholder: "20 kg checked, 7 kg cabin" })}
+                      {field(hop, "manageUrl", "Check-in link", { type: "url", inputMode: "url", placeholder: "the airline's manage-booking page" })}
+                    </>
+                  ) : (
+                    <div className="two">
+                      {field(hop, "operatorPhone", "Operator phone", { type: "tel", inputMode: "tel" })}
+                      {field(hop, "manageUrl", "Booking link", { type: "url", inputMode: "url" })}
+                    </div>
+                  )}
+
+                  <div className="fld">
+                    <label className="fl" htmlFor={`notes-${hop.id}`}>Notes</label>
+                    <textarea id={`notes-${hop.id}`} rows={2} value={hop.notes ?? ""}
+                              placeholder="Where to meet, what to show, anything the ticket doesn't say"
+                              onChange={(e) => patch(hop.id, { notes: e.target.value })} />
+                  </div>
+                </>
               )}
             </div>
+          );
+        })}
 
-            <div className="modes">
-              {TRANSIT_MODES.map((m) => (
-                <button key={m} className={hop.mode === m ? "on" : ""}
-                        onClick={() => patch(hop.id, { mode: m })}>{m}</button>
-              ))}
-            </div>
-
-            {hop.mode && (
-              <>
-                <div className="two">
-                  <div className="fld">
-                    <label className="fl" htmlFor={`car-${hop.id}`}>{HOP_LABELS[hop.mode].carrier}</label>
-                    <input id={`car-${hop.id}`} type="text" value={hop.carrier ?? ""}
-                           onChange={(e) => patch(hop.id, { carrier: e.target.value })} />
-                  </div>
-                  <div className="fld">
-                    <label className="fl" htmlFor={`ref-${hop.id}`}>{HOP_LABELS[hop.mode].reference}</label>
-                    <input id={`ref-${hop.id}`} type="text" value={hop.reference ?? ""}
-                           onChange={(e) => patch(hop.id, { reference: e.target.value })} />
-                  </div>
-                </div>
-
-                <div className="fld">
-                  <label className="fl" htmlFor={`bk-${hop.id}`}>{HOP_LABELS[hop.mode].bookingRef}</label>
-                  <input id={`bk-${hop.id}`} type="text" value={hop.bookingRef ?? ""}
-                         autoCapitalize="characters" spellCheck={false}
-                         onChange={(e) => patch(hop.id, { bookingRef: e.target.value.toUpperCase() })} />
-                </div>
-
-                <div className="two">
-                  <div className="fld">
-                    <label className="fl" htmlFor={`fp-${hop.id}`}>{HOP_LABELS[hop.mode].from}</label>
-                    <input id={`fp-${hop.id}`} type="text" value={hop.fromPoint ?? ""}
-                           onChange={(e) => patch(hop.id, { fromPoint: e.target.value })} />
-                  </div>
-                  <div className="fld">
-                    <label className="fl" htmlFor={`tp-${hop.id}`}>{HOP_LABELS[hop.mode].to}</label>
-                    <input id={`tp-${hop.id}`} type="text" value={hop.toPoint ?? ""}
-                           onChange={(e) => patch(hop.id, { toPoint: e.target.value })} />
-                  </div>
-                </div>
-
-                <div className="two">
-                  <div className="fld">
-                    <label className="fl" htmlFor={`dt-${hop.id}`}>Departs</label>
-                    <input id={`dt-${hop.id}`} type="time" value={hop.departTime ?? ""}
-                           onChange={(e) => patch(hop.id, { departTime: e.target.value })} />
-                  </div>
-                  <div className="fld">
-                    <label className="fl" htmlFor={`at-${hop.id}`}>Arrives</label>
-                    <input id={`at-${hop.id}`} type="time" value={hop.arriveTime ?? ""}
-                           onChange={(e) => patch(hop.id, { arriveTime: e.target.value })} />
-                  </div>
-                </div>
-
-              </>
-            )}
-          </div>
-        ))}
-
-        <button className="ghost" onClick={() => onChange([...hops, newHop()])}>+ Add another leg</button>
+        {!onlyHopId && (
+          <button className="ghost" onClick={() => onChange([...hops, newHop()])}>+ Add another leg</button>
+        )}
 
         <div className="btnrow">
           <button className="fill" onClick={onDone}>Done</button>

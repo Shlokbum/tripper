@@ -8,7 +8,7 @@ import type { Leg } from "@/lib/chain";
 import { hasDetails, hopEnds } from "@/lib/days";
 import { Ticket } from "./Now";
 
-export default function Tickets({ legs, onOpenLeg }: { legs: Leg[]; onOpenLeg: (key: string) => void }) {
+export default function Tickets({ legs, onOpenHop }: { legs: Leg[]; onOpenHop: (hopId: string) => void }) {
   const groups = legs
     .map((leg) => {
       const hops = leg.hops.filter((h) => h.mode);
@@ -37,7 +37,7 @@ export default function Tickets({ legs, onOpenLeg }: { legs: Leg[]; onOpenLeg: (
               {dayName(leg.travelDate)} {formatShort(leg.travelDate)} · {leg.fromPlace} → {leg.toPlace}
             </span>
             {tickets.map((t) => (
-              <Ticket key={t.hop.id} hop={t.hop} from={t.from} to={t.to} onClick={() => onOpenLeg(leg.key)} />
+              <Ticket key={t.hop.id} hop={t.hop} from={t.from} to={t.to} onClick={() => onOpenHop(t.hop.id)} />
             ))}
           </section>
         ))

@@ -114,6 +114,47 @@ describe("local store", () => {
   });
 });
 
+describe("ticket details and documents, on this device", () => {
+  beforeEach(() => { vi.unstubAllGlobals(); });
+
+  it("round-trips travellers and every new hop field", async () => {
+    install(fakeStorage());
+    const full = {
+      ...state,
+      trip: { ...state.trip, travellers: ["Shlok", "Aditi"] },
+      legFills: { "s1>s2": [{
+        id: "h1", mode: "Flight" as const, isBooked: true, carrier: "Thai AirAsia", reference: "FD3024",
+        bookingRef: "ABC123", fromTerminal: "D", toTerminal: "1", gate: "7", seat: "12A, 12B",
+        baggage: "20 kg checked", manageUrl: "https://example.com/manage", operatorPhone: "+66 1",
+      }] },
+    };
+    const store = getStore();
+    await store.save(full);
+    expect(await store.load()).toEqual(full);
+  });
+
+  const file = (type: string, size = 10) => ({ name: "pass", type, size }) as unknown as File;
+
+  it("refuses a file that isn't a PDF or an image", async () => {
+    install(fakeStorage());
+    await expect(getStore().addDoc({ tripId: "t1", hopId: "h1", kind: "boarding", file: file("text/plain") }))
+      .rejects.toThrow(/PDF or an image/);
+  });
+
+  it("refuses a file over 10 MB", async () => {
+    install(fakeStorage());
+    await expect(getStore().addDoc({ tripId: "t1", hopId: "h1", kind: "eticket", file: file("application/pdf", 11 * 1024 * 1024) }))
+      .rejects.toThrow(/10 MB/);
+  });
+
+  it("says so plainly when the browser can't store files", async () => {
+    install(fakeStorage()); // no indexedDB in this runner
+    await expect(getStore().addDoc({ tripId: "t1", hopId: "h1", kind: "eticket", file: file("image/png") }))
+      .rejects.toThrow(/won't store files/);
+    expect(await getStore().listDocs("t1")).toEqual([]);
+  });
+});
+
 describe("id generation", () => {
   it("produces unique ids", () => {
     const ids = new Set(Array.from({ length: 2000 }, () => newId()));

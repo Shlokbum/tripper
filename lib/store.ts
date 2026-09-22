@@ -6,7 +6,8 @@
 
 import { getSupabase, isSupabaseConfigured } from "./supabase";
 import type { LegFills } from "./chain";
-import type { Hop, Stay, Trip } from "./types";
+import { docCache } from "./docCache";
+import type { DocKind, Hop, Stay, Trip, TripDoc } from "./types";
 
 export interface TripState {
   trip: Trip | null;
@@ -14,11 +15,36 @@ export interface TripState {
   legFills: LegFills;
 }
 
+export interface NewDoc {
+  tripId: string;
+  hopId: string;
+  kind: DocKind;
+  traveller?: string;
+  file: File;
+}
+
 export interface Store {
   readonly backend: "supabase" | "local";
   load(): Promise<TripState>;
   save(state: TripState): Promise<void>;
   clear(): Promise<void>;
+  /** Set when the database is behind the app: the named migration hasn't been run. */
+  pendingMigration: string | null;
+
+  listDocs(tripId: string): Promise<TripDoc[]>;
+  addDoc(d: NewDoc): Promise<TripDoc>;
+  removeDoc(doc: TripDoc): Promise<void>;
+  /** The file, from the phone if it's there, otherwise fetched and kept. */
+  docBlob(doc: TripDoc): Promise<Blob>;
+}
+
+/** Big enough for any e-ticket PDF or screenshot; the bucket enforces it too. */
+export const MAX_DOC_BYTES = 10 * 1024 * 1024;
+
+function checkFile(file: File) {
+  if (file.size > MAX_DOC_BYTES) throw new Error("That file is over 10 MB");
+  const ok = file.type.startsWith("image/") || file.type === "application/pdf";
+  if (!ok) throw new Error("Use a PDF or an image — a screenshot works");
 }
 
 const EMPTY: TripState = { trip: null, stays: [], legFills: {} };
@@ -60,8 +86,56 @@ export function normalizeLegFills(raw: unknown): LegFills {
   return out;
 }
 
+const LOCAL_DOCS_KEY = "tripper.docs.v1";
+
 class LocalStore implements Store {
   readonly backend = "local" as const;
+  pendingMigration: string | null = null;
+
+  private readDocs(): TripDoc[] {
+    try {
+      const raw = window.localStorage.getItem(LOCAL_DOCS_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  }
+
+  private writeDocs(docs: TripDoc[]) {
+    window.localStorage.setItem(LOCAL_DOCS_KEY, JSON.stringify(docs));
+  }
+
+  async listDocs(tripId: string): Promise<TripDoc[]> {
+    if (typeof window === "undefined") return [];
+    return this.readDocs().filter((d) => d.tripId === tripId);
+  }
+
+  async addDoc(d: NewDoc): Promise<TripDoc> {
+    checkFile(d.file);
+    const id = newId();
+    const doc: TripDoc = {
+      id, tripId: d.tripId, hopId: d.hopId, kind: d.kind, traveller: d.traveller,
+      path: `local/${id}`, fileName: d.file.name, mime: d.file.type, size: d.file.size,
+      createdAt: new Date().toISOString(),
+    };
+    // On this device only, the file lives in the cache — there's nowhere else.
+    const stored = await docCache.put(id, d.file);
+    if (stored === undefined) throw new Error("This browser won't store files");
+    this.writeDocs([...this.readDocs(), doc]);
+    return doc;
+  }
+
+  async removeDoc(doc: TripDoc): Promise<void> {
+    this.writeDocs(this.readDocs().filter((d) => d.id !== doc.id));
+    await docCache.del(doc.id);
+  }
+
+  async docBlob(doc: TripDoc): Promise<Blob> {
+    const blob = await docCache.get(doc.id);
+    if (!blob) throw new Error("File not found on this device");
+    return blob;
+  }
 
   async load(): Promise<TripState> {
     if (typeof window === "undefined") return EMPTY;
@@ -129,10 +203,110 @@ interface SegmentRow {
   to_point: string | null;
   depart_time: string | null;
   arrive_time: string | null;
+  from_terminal?: string | null;
+  to_terminal?: string | null;
+  gate?: string | null;
+  seat?: string | null;
+  baggage?: string | null;
+  manage_url?: string | null;
+  operator_phone?: string | null;
+}
+
+interface DocRow {
+  id: string;
+  trip_id: string;
+  hop_id: string;
+  kind: DocKind;
+  traveller: string | null;
+  path: string;
+  file_name: string;
+  mime: string;
+  size: number;
+  created_at: string;
+}
+
+const toDoc = (r: DocRow): TripDoc => ({
+  id: r.id, tripId: r.trip_id, hopId: r.hop_id, kind: r.kind,
+  traveller: r.traveller ?? undefined, path: r.path, fileName: r.file_name,
+  mime: r.mime, size: r.size, createdAt: r.created_at,
+});
+
+/** Columns added by migration 0007. Left out of a save when the database doesn't have them yet. */
+const COLUMNS_0007 = ["from_terminal", "to_terminal", "gate", "seat", "baggage", "manage_url", "operator_phone"];
+
+/** Postgres and PostgREST name a missing column in two different ways. */
+export function isMissingColumn(message: string): boolean {
+  return /column .* does not exist|could not find the '.*' column/i.test(message);
 }
 
 class SupabaseStore implements Store {
   readonly backend = "supabase" as const;
+  pendingMigration: string | null = null;
+
+  async listDocs(tripId: string): Promise<TripDoc[]> {
+    const sb = getSupabase();
+    if (!sb) return [];
+    const { data, error } = await sb.from("documents").select("*").eq("trip_id", tripId)
+      .order("created_at", { ascending: true });
+    if (error) return []; // before migration 0007 the table doesn't exist
+    return (data as DocRow[]).map(toDoc);
+  }
+
+  async addDoc(d: NewDoc): Promise<TripDoc> {
+    checkFile(d.file);
+    const sb = getSupabase();
+    if (!sb) throw new Error("Not connected");
+    const { data: auth } = await sb.auth.getUser();
+    const userId = auth.user?.id;
+    if (!userId) throw new Error("Not signed in");
+
+    const id = newId();
+    // The folder is the user's id: the storage policy only lets you touch your own.
+    const path = `${userId}/${id}`;
+    const { error: upErr } = await sb.storage.from("documents").upload(path, d.file, {
+      contentType: d.file.type, upsert: false,
+    });
+    if (upErr) {
+      if (/bucket not found/i.test(upErr.message)) {
+        this.pendingMigration = "0007_hop_details_and_documents.sql";
+        throw new Error("File storage isn't set up yet — run migration 0007 in Supabase");
+      }
+      throw new Error(upErr.message);
+    }
+
+    const row = {
+      id, user_id: userId, trip_id: d.tripId, hop_id: d.hopId, kind: d.kind,
+      traveller: d.traveller ?? null, path, file_name: d.file.name, mime: d.file.type, size: d.file.size,
+    };
+    const { data, error } = await sb.from("documents").insert(row).select().single();
+    if (error) {
+      // Don't leave an orphaned file behind a row that never landed.
+      await sb.storage.from("documents").remove([path]);
+      throw new Error(error.message);
+    }
+    await docCache.put(id, d.file);
+    return toDoc(data as DocRow);
+  }
+
+  async removeDoc(doc: TripDoc): Promise<void> {
+    const sb = getSupabase();
+    if (!sb) return;
+    const { error } = await sb.from("documents").delete().eq("id", doc.id);
+    if (error) throw new Error(error.message);
+    await sb.storage.from("documents").remove([doc.path]);
+    await docCache.del(doc.id);
+  }
+
+  async docBlob(doc: TripDoc): Promise<Blob> {
+    const cached = await docCache.get(doc.id);
+    if (cached) return cached;
+    const sb = getSupabase();
+    if (!sb) throw new Error("Not connected");
+    const { data, error } = await sb.storage.from("documents").download(doc.path);
+    if (error || !data) throw new Error(error?.message ?? "Couldn't fetch the file — are you online?");
+    await docCache.put(doc.id, data);
+    return data;
+  }
 
   async load(): Promise<TripState> {
     const sb = getSupabase();
@@ -154,6 +328,7 @@ class SupabaseStore implements Store {
       endDate: t.end_date,
       timezone: t.timezone,
       originCity: t.origin_city ?? undefined,
+      travellers: Array.isArray(t.travellers) ? t.travellers : undefined,
     };
 
     const { data: rows } = await sb
@@ -198,6 +373,13 @@ class SupabaseStore implements Store {
           arriveTime: row.arrive_time ?? undefined,
           isBooked: row.is_booked ?? false,
           notes: row.notes ?? undefined,
+          fromTerminal: row.from_terminal ?? undefined,
+          toTerminal: row.to_terminal ?? undefined,
+          gate: row.gate ?? undefined,
+          seat: row.seat ?? undefined,
+          baggage: row.baggage ?? undefined,
+          manageUrl: row.manage_url ?? undefined,
+          operatorPhone: row.operator_phone ?? undefined,
         };
         (legFills[row.leg_key] ||= []).push(hop);
       }
@@ -216,7 +398,7 @@ class SupabaseStore implements Store {
 
     const tripId = state.trip.id;
 
-    const { error: tripErr } = await sb.from("trips").upsert({
+    const tripRow: Record<string, unknown> = {
       id: tripId,
       user_id: userId,
       name: state.trip.name,
@@ -225,7 +407,16 @@ class SupabaseStore implements Store {
       end_date: state.trip.endDate,
       timezone: state.trip.timezone,
       origin_city: state.trip.originCity ?? null,
-    });
+      travellers: state.trip.travellers ?? [],
+    };
+    let { error: tripErr } = await sb.from("trips").upsert(tripRow);
+    // Before migration 0007 there's no travellers column. Save everything else,
+    // and say so, rather than refusing to save the trip at all.
+    if (tripErr && isMissingColumn(tripErr.message)) {
+      this.pendingMigration = "0007_hop_details_and_documents.sql";
+      delete tripRow.travellers;
+      ({ error: tripErr } = await sb.from("trips").upsert(tripRow));
+    }
     if (tripErr) throw new Error(tripErr.message);
 
     const stayRows = state.stays.map((s, i) => ({
@@ -266,10 +457,17 @@ class SupabaseStore implements Store {
         arrive_time: h.arriveTime ?? null,
         notes: h.notes ?? null,
         is_booked: h.isBooked,
+        from_terminal: h.fromTerminal ?? null,
+        to_terminal: h.toTerminal ?? null,
+        gate: h.gate ?? null,
+        seat: h.seat ?? null,
+        baggage: h.baggage ?? null,
+        manage_url: h.manageUrl ?? null,
+        operator_phone: h.operatorPhone ?? null,
       }))
     );
 
-    const rows = [...stayRows, ...hopRows];
+    let rows: Record<string, unknown>[] = [...stayRows, ...hopRows];
 
     // Write first, prune second.
     //
@@ -282,7 +480,12 @@ class SupabaseStore implements Store {
     if (readErr) throw new Error(readErr.message);
 
     if (rows.length) {
-      const { error: upErr } = await sb.from("segments").upsert(rows);
+      let { error: upErr } = await sb.from("segments").upsert(rows);
+      if (upErr && isMissingColumn(upErr.message)) {
+        this.pendingMigration = "0007_hop_details_and_documents.sql";
+        rows = rows.map((r) => Object.fromEntries(Object.entries(r).filter(([k]) => !COLUMNS_0007.includes(k))));
+        ({ error: upErr } = await sb.from("segments").upsert(rows));
+      }
       if (upErr) throw new Error(upErr.message);
     }
 

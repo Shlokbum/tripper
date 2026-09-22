@@ -93,6 +93,23 @@
 .tp-fact{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;line-height:20px;}
 .tp-fact span{color:var(--ink-muted);} .tp-fact b{font-weight:700;}
 
+/* ---- ticket screen ---- */
+.tp-head{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:var(--space-12);padding:10px 14px;background:var(--surface);border-bottom:1px solid var(--line);}
+.tp-back{flex-shrink:0;width:var(--size-touch);height:var(--size-touch);border-radius:var(--radius-circle);border:0;padding:0;background:var(--surface-sunk);color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer;}
+.tp-head-title{font-size:15px;line-height:20px;font-weight:700;}
+.tp-screen{padding:var(--space-16) var(--space-20) var(--space-24);display:flex;flex-direction:column;gap:var(--space-14);}
+.tp-ticket.hero .tp-ticket-top{padding:var(--space-16) var(--space-16) 18px;gap:var(--space-14);}
+.tp-ticket.hero .tp-endpoint{font-size:26px;line-height:1.1;}
+.tp-ticket.hero .tp-ends{align-items:start;}
+.tp-ticket.hero .tp-dash{margin:14px 0 0;}
+.tp-code{display:flex;align-items:center;justify-content:space-between;gap:var(--space-12);padding:var(--space-12) var(--space-16) var(--space-14);}
+.tp-code-value{display:block;font-family:var(--font-display);font-size:22px;line-height:1.2;font-weight:700;letter-spacing:.08em;}
+.tp-copy{flex-shrink:0;min-height:var(--size-touch);padding:0 var(--space-16);border-radius:var(--radius-pill);border:0;background:var(--brand-soft);color:var(--brand);font:700 13px/18px var(--font-text);cursor:pointer;display:flex;align-items:center;gap:var(--space-6);}
+.tp-edit{min-height:var(--size-action);border-radius:var(--radius-md);border:1px solid var(--line);background:var(--surface);color:var(--brand);font:700 14px/18px var(--font-text);cursor:pointer;}
+.tp-viewer{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;background:var(--surface);}
+.tp-viewer-body{flex:1;overflow:auto;padding:var(--space-12);display:flex;flex-direction:column;align-items:center;gap:var(--space-12);}
+.tp-viewer-body img,.tp-viewer-body canvas{display:block;max-width:100%;height:auto;border:1px solid var(--line);border-radius:var(--radius-dot);background:#FFFFFF;}
+
 /* ---- tab bar ---- */
 .tp-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--surface);border-top:1px solid var(--line);}
 .tp-tab{height:var(--size-tab);background:transparent;border:0;border-top:3px solid transparent;color:var(--ink-muted);font:700 14px/18px var(--font-text);cursor:pointer;}
