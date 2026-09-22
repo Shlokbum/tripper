@@ -3,7 +3,7 @@ Tripper is a phone-first trip workspace built for **use-time**, not plan-time: t
 ## The five ideas
 
 1. **One screen per day.** Now is a stack of day screens, one per calendar day of the trip. It opens on today — resolved in the trip's timezone, never the phone's — and you page left and right through the days. Before the trip starts it opens on day 1; after it ends, on the last day.
-2. **A day belongs to where you sleep that night.** The poster names tonight's place. That one rule settles every multi-city day: 30 Sep passes through Koh Phi Phi, Phuket and Bangkok, and the poster simply says **Pattaya**, with "from Koh Phi Phi, via Phuket and Bangkok" beneath it. The last day, with no bed, shows the flight home.
+2. **A day belongs to where you sleep that night.** The poster names tonight's place. That one rule settles every multi-city day: 30 Sep passes through Koh Phi Phi, Phuket and Bangkok, and the poster simply says **Pattaya**, with "from Koh Phi Phi, via Phuket and Bangkok" beneath it. The last day's poster is home — Bangalore, "Tonight · Home" — above the flight that gets you there.
 3. **The poster is the place; the sheet is the facts.** The top of every day is a flat, screen-printed scene that says *where*. The white sheet that rises over it says *what to do*: addresses, tickets, buttons. Emotion above, utility below — never mixed.
 4. **Missing is not wrong.** Ferries and taxis get sorted on the day; that is the normal case, not a problem. Absent information is shown calmly, never in warning colours. `signal` exists only for things that are actually broken.
 5. **Link out; don't rebuild.** Directions, maps and calls open Google Maps and the phone dialler. Tripper holds the facts Maps doesn't know — the booking, the host's directions, the PNR — and hands off the rest.
@@ -22,7 +22,7 @@ What goes in the sheet depends on the day:
 | --- | --- |
 | Travel day | TODAY'S JOURNEY (every hop, in order) → tonight's stay |
 | Rest day | a `calm` block ("No travel today") → tonight's stay → TOMORROW, if tomorrow moves |
-| Last day | TODAY'S JOURNEY (the flight home) → nothing else |
+| Last day | TODAY'S JOURNEY (the flight home) → nothing else; the poster is home |
 | Before the trip | the first leg → the first night |
 
 On a travel day the journey comes first because it is what you need first. On a rest day the stay comes first because it is all there is.
@@ -69,34 +69,46 @@ The design was chosen from three directions. They no longer compete; each has on
 
 ## Scenes
 
-A poster is **a terrain drawn in a palette**. Terrain sets the shapes; the time of day sets the colours. Any terrain works in any palette.
+**Every place has one scene, and keeps it.** A scene is a *terrain* (the shapes: hills, a skyline, limestone pillars) drawn in a *palette* (the colours). Koh Phangan is always coral dawn over two hills, on both of its days. Bangkok is always the night skyline, on all three of its. Paging through the trip, the colour changes exactly when the place changes, so moving on is something you can see.
 
-**Palettes** follow the clock. Today's poster uses the trip's current local time; other days use a fixed palette so paging is stable — **travel days use dusk** (you arrive in the evening), **rest days use day**.
+Scenes don't follow the clock. The palettes are named after times of day because that's what they look like, not because of when they're shown.
 
-| Palette | Hours | Sky | Ink |
+The seven places on the Thailand trip:
+
+| Day | Place | Terrain | Palette |
 | --- | --- | --- | --- |
-| dawn | 05:00–09:00 | `scene-dawn-sky` coral | `scene-dawn-ink` |
-| day | 09:00–16:00 | `scene-day-sky` blue | `scene-day-ink` |
-| dusk | 16:00–19:00 | `scene-dusk-sky` apricot | `scene-dusk-ink` |
-| night | 19:00–05:00 | `scene-night-sky` indigo | `scene-night-ink` — light text |
+| 25 Sep | Surat Thani | river — a far bank of trees and roofs, lamps reflected in the water | twilight — lavender |
+| 26–27 Sep | Koh Phangan | island — two overlapping hills out of the sea | dawn — coral |
+| 28 Sep | Phuket | bay — a beach between two headlands | day — blue |
+| 29 Sep | Koh Phi Phi | karst — limestone pillars out of a lagoon | lagoon — mint and turquoise |
+| 30 Sep | Pattaya | coast — a low sun behind hotel blocks | dusk — apricot |
+| 1–3 Oct | Bangkok | city — a skyline with lit windows on a river | night — indigo, light text |
+| 4 Oct | Bangalore (home) | garden — low buildings among round trees, a lake | day — blue |
 
-Every palette has the same eight roles — `sky`, `light`, `land`, `land-near`, `water`, `ripple`, `glow`, `ink` — so a terrain names roles, never hex values.
+Every assignment lives in **`scenes.json`**: the shapes of each terrain, the scene for each place (including other Thai places on the suggestion list), and a fallback. The app and this system both read that file, so a scene is changed in one place.
 
-**Terrains** drawn so far:
+**A place that isn't listed** gets `island` if its name starts with "Koh" or "Ko", otherwise `city`, and a palette picked from its name — so it still looks the same every time you see it.
 
-| Terrain | Shapes | Used for |
+**Palettes.** Six, each with the same eight roles — `sky`, `light`, `land`, `land-near`, `water`, `ripple`, `glow`, `ink` — so a terrain names roles, never hex values, and any terrain works in any palette.
+
+| Palette | Sky | Ink |
 | --- | --- | --- |
-| island | a sun or moon disc; two overlapping half-round hills (`land`, then `land-near` in front); water with three ripple bars | Koh Phangan, Koh Samui, Koh Tao, Phuket |
-| coast | a large low disc half behind the horizon; a row of 7 plain rectangular buildings in `land`; water with three glint bars narrowing toward the horizon | Pattaya, Hua Hin |
-| city | a small disc; a skyline of rectangles of different heights, one tall spire with a fully rounded top; a few small lit windows in `glow`; a river with scattered `ripple` glints | Bangkok, Chiang Mai, Bangalore |
+| dawn | `scene-dawn-sky` coral | `scene-dawn-ink` |
+| day | `scene-day-sky` blue | `scene-day-ink` |
+| dusk | `scene-dusk-sky` apricot | `scene-dusk-ink` |
+| night | `scene-night-sky` indigo | `scene-night-ink` — light text |
+| lagoon | `scene-lagoon-sky` mint | `scene-lagoon-ink` |
+| twilight | `scene-twilight-sky` lavender | `scene-twilight-ink` |
 
-Not drawn yet: **karst** (Koh Phi Phi, Krabi — tall rounded limestone pillars) and **river town** (Surat Thani, Ayutthaya). Until they exist, karst places use island and river towns use coast.
+Places next to each other on a route get different palettes. Two places may share one (Phuket and Bangalore are both *day*) as long as they're far apart in the trip.
+
+**Days with several places.** The poster is tonight's place, in its scene; places you only pass through don't get a poster. They appear on one line under the name — "from Koh Phi Phi, via Phuket and Bangkok" — and as the ends of each leg in TODAY'S JOURNEY. See **ManyStopsDay**.
 
 Rules for every scene, and for any new terrain:
 
 - **Flat bands and plain shapes only**: rectangles, discs and half-rounds with hard edges. No gradients, no shadows, no photographs, no illustrations of people or things.
-- Horizon at about 288px of the 372px poster. Water below it, sky above.
-- **The top-left is for words.** Keep the area under the pager and place name clear of any shape that would cut through the text.
+- Horizon at about 288px of the 372px poster. Water below it, sky above. The sheet covers the bottom 24px.
+- **The top-left is for words.** A two-line name with a via line reaches about 236px down; keep shapes out of that area on the left, and out of the name's line on the right.
 - Draw back to front: sky, light, far land, near land, water, ripples.
 - About a dozen shapes. If it needs more, it's a picture — simplify.
 
@@ -104,7 +116,7 @@ Rules for every scene, and for any new terrain:
 
 Two families, both from Google Fonts: **Unbounded** for display, **Figtree** for text.
 
-- The place name is `place` — Unbounded 800 at 54px, tight leading. It breaks only at a space it already has, and never runs past two lines.
+- The place name is `place` — Unbounded 800 at 54px, tight leading. It breaks only at a space it already has, and never runs past two lines. If its longest word won't fit the width, step the size down (46px, then 40px) rather than breaking the word.
 - Stay names are `title`. A ticket's two ends are `endpoint`.
 - Everything else is Figtree: `item` for the first line of a stub, `meta` for its second, `body` for addresses and notes, `action` for buttons and tabs, `chip` inside pills.
 - Uppercase is only ever `kicker` (poster) or `label` (sheet).

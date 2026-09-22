@@ -1,0 +1,158 @@
+{
+  "about": "Every poster scene. A place has one scene - a terrain drawn in a palette - and keeps it on every day it appears. The app and build.py both read this file. Shapes are drawn in order, back to front, on a 390x372 poster; x/y/w/h are px, water runs from y to the bottom.",
+  "palettes": {
+    "dawn":     { "button": "rgba(255,255,255,.45)" },
+    "day":      { "button": "rgba(255,255,255,.5)" },
+    "dusk":     { "button": "rgba(255,255,255,.42)" },
+    "night":    { "button": "rgba(255,255,255,.16)" },
+    "lagoon":   { "button": "rgba(255,255,255,.55)" },
+    "twilight": { "button": "rgba(255,255,255,.3)" }
+  },
+  "terrains": {
+    "island": {
+      "for": "A green island rising out of the sea: two overlapping hills.",
+      "shapes": [
+        { "role": "light", "x": 216, "y": 176, "w": 140, "h": 140, "round": "circle" },
+        { "role": "land", "x": -60, "y": 220, "w": 330, "h": 120, "round": "hill" },
+        { "role": "land-near", "x": 170, "y": 244, "w": 300, "h": 90, "round": "hill" },
+        { "role": "water", "y": 288 },
+        { "role": "ripple", "x": 0, "y": 304, "w": 390, "h": 5 },
+        { "role": "ripple", "x": 36, "y": 320, "w": 354, "h": 5 },
+        { "role": "ripple", "x": 0, "y": 336, "w": 330, "h": 5 }
+      ]
+    },
+    "city": {
+      "for": "A big city on a river: a skyline with one rounded spire and lit windows.",
+      "shapes": [
+        { "role": "light", "x": 322, "y": 160, "w": 52, "h": 52, "round": "circle" },
+        { "role": "land", "x": 0, "y": 212, "w": 46, "h": 80 },
+        { "role": "land", "x": 50, "y": 176, "w": 28, "h": 116 },
+        { "role": "land", "x": 82, "y": 232, "w": 52, "h": 60 },
+        { "role": "land", "x": 150, "y": 150, "w": 14, "h": 142, "round": 7 },
+        { "role": "land", "x": 140, "y": 238, "w": 34, "h": 54, "round": 17 },
+        { "role": "land", "x": 186, "y": 200, "w": 40, "h": 92 },
+        { "role": "land", "x": 230, "y": 222, "w": 24, "h": 70 },
+        { "role": "land", "x": 258, "y": 186, "w": 58, "h": 106 },
+        { "role": "land", "x": 320, "y": 228, "w": 70, "h": 64 },
+        { "role": "glow", "x": 58, "y": 196, "w": 5, "h": 7 },
+        { "role": "glow", "x": 66, "y": 216, "w": 5, "h": 7 },
+        { "role": "glow", "x": 196, "y": 214, "w": 5, "h": 7 },
+        { "role": "glow", "x": 210, "y": 238, "w": 5, "h": 7 },
+        { "role": "glow", "x": 270, "y": 202, "w": 5, "h": 7 },
+        { "role": "glow", "x": 294, "y": 226, "w": 5, "h": 7 },
+        { "role": "water", "y": 290 },
+        { "role": "ripple", "x": 44, "y": 306, "w": 60, "h": 3 },
+        { "role": "ripple", "x": 180, "y": 316, "w": 80, "h": 3 },
+        { "role": "ripple", "x": 290, "y": 330, "w": 50, "h": 3 }
+      ]
+    },
+    "coast": {
+      "for": "A resort seafront: a low sun behind a row of hotel blocks.",
+      "shapes": [
+        { "role": "light", "x": 110, "y": 196, "w": 190, "h": 190, "round": "circle" },
+        { "role": "land", "x": 0, "y": 236, "w": 34, "h": 56 },
+        { "role": "land", "x": 38, "y": 214, "w": 22, "h": 78 },
+        { "role": "land", "x": 64, "y": 248, "w": 40, "h": 44 },
+        { "role": "land", "x": 108, "y": 226, "w": 18, "h": 66 },
+        { "role": "land", "x": 272, "y": 222, "w": 26, "h": 70 },
+        { "role": "land", "x": 302, "y": 244, "w": 44, "h": 48 },
+        { "role": "land", "x": 350, "y": 206, "w": 40, "h": 86 },
+        { "role": "water", "y": 290 },
+        { "role": "ripple", "x": 130, "y": 306, "w": 150, "h": 5 },
+        { "role": "ripple", "x": 150, "y": 322, "w": 110, "h": 5 },
+        { "role": "ripple", "x": 170, "y": 338, "w": 70, "h": 5 }
+      ]
+    },
+    "river": {
+      "for": "A river town at evening: a low far bank of trees and roofs, lamps reflected in the water.",
+      "shapes": [
+        { "role": "light", "x": 262, "y": 190, "w": 84, "h": 84, "round": "circle" },
+        { "role": "land", "x": -40, "y": 236, "w": 160, "h": 70, "round": "hill" },
+        { "role": "land", "x": 0, "y": 264, "w": 390, "h": 26 },
+        { "role": "land", "x": 146, "y": 244, "w": 30, "h": 22 },
+        { "role": "land", "x": 180, "y": 234, "w": 22, "h": 32 },
+        { "role": "land", "x": 206, "y": 250, "w": 46, "h": 16 },
+        { "role": "land-near", "x": 80, "y": 252, "w": 60, "h": 44, "round": "hill" },
+        { "role": "land-near", "x": 296, "y": 240, "w": 120, "h": 60, "round": "hill" },
+        { "role": "water", "y": 290 },
+        { "role": "glow", "x": 160, "y": 300, "w": 4, "h": 16 },
+        { "role": "glow", "x": 190, "y": 298, "w": 4, "h": 22 },
+        { "role": "glow", "x": 228, "y": 302, "w": 4, "h": 12 },
+        { "role": "ripple", "x": 30, "y": 318, "w": 110, "h": 4 },
+        { "role": "ripple", "x": 240, "y": 330, "w": 130, "h": 4 }
+      ]
+    },
+    "bay": {
+      "for": "A beach bay held between two headlands, with a strip of sand in front.",
+      "shapes": [
+        { "role": "light", "x": 300, "y": 168, "w": 64, "h": 64, "round": "circle" },
+        { "role": "land", "x": -90, "y": 214, "w": 260, "h": 160, "round": "hill" },
+        { "role": "land", "x": 260, "y": 222, "w": 220, "h": 140, "round": "hill" },
+        { "role": "land-near", "x": -60, "y": 248, "w": 170, "h": 100, "round": "hill" },
+        { "role": "land-near", "x": 310, "y": 254, "w": 120, "h": 80, "round": "hill" },
+        { "role": "water", "y": 288 },
+        { "role": "ripple", "x": 150, "y": 298, "w": 90, "h": 4 },
+        { "role": "ripple", "x": 124, "y": 311, "w": 140, "h": 4 },
+        { "role": "light", "x": 0, "y": 324, "w": 390, "h": 48 }
+      ]
+    },
+    "karst": {
+      "for": "Limestone pillars standing straight out of a lagoon.",
+      "shapes": [
+        { "role": "light", "x": 184, "y": 216, "w": 44, "h": 44, "round": "circle" },
+        { "role": "land", "x": -24, "y": 238, "w": 76, "h": 60, "round": 34 },
+        { "role": "land", "x": 236, "y": 190, "w": 58, "h": 110, "round": 29 },
+        { "role": "land", "x": 282, "y": 166, "w": 64, "h": 134, "round": 32 },
+        { "role": "land", "x": 338, "y": 198, "w": 64, "h": 100, "round": 30 },
+        { "role": "land-near", "x": 34, "y": 258, "w": 44, "h": 40, "round": 22 },
+        { "role": "land-near", "x": 262, "y": 236, "w": 48, "h": 60, "round": 24 },
+        { "role": "land-near", "x": 318, "y": 244, "w": 56, "h": 52, "round": 26 },
+        { "role": "water", "y": 290 },
+        { "role": "ripple", "x": 40, "y": 306, "w": 120, "h": 4 },
+        { "role": "ripple", "x": 170, "y": 322, "w": 150, "h": 4 },
+        { "role": "ripple", "x": 90, "y": 338, "w": 120, "h": 4 }
+      ]
+    },
+    "garden": {
+      "for": "A green city: low buildings among big round trees, and a lake.",
+      "shapes": [
+        { "role": "light", "x": 292, "y": 150, "w": 70, "h": 70, "round": "circle" },
+        { "role": "land", "x": 150, "y": 232, "w": 40, "h": 60 },
+        { "role": "land", "x": 196, "y": 212, "w": 30, "h": 80 },
+        { "role": "land", "x": 232, "y": 240, "w": 54, "h": 52 },
+        { "role": "land-near", "x": -30, "y": 236, "w": 110, "h": 110, "round": "circle" },
+        { "role": "land-near", "x": 68, "y": 256, "w": 80, "h": 80, "round": "circle" },
+        { "role": "land-near", "x": 272, "y": 246, "w": 90, "h": 90, "round": "circle" },
+        { "role": "land-near", "x": 340, "y": 228, "w": 90, "h": 90, "round": "circle" },
+        { "role": "water", "y": 290 },
+        { "role": "ripple", "x": 60, "y": 306, "w": 100, "h": 4 },
+        { "role": "ripple", "x": 210, "y": 320, "w": 120, "h": 4 }
+      ]
+    }
+  },
+  "places": {
+    "Surat Thani":  { "terrain": "river",  "palette": "twilight" },
+    "Koh Phangan":  { "terrain": "island", "palette": "dawn" },
+    "Phuket":       { "terrain": "bay",    "palette": "day" },
+    "Koh Phi Phi":  { "terrain": "karst",  "palette": "lagoon" },
+    "Pattaya":      { "terrain": "coast",  "palette": "dusk" },
+    "Bangkok":      { "terrain": "city",   "palette": "night" },
+    "Bangalore":    { "terrain": "garden", "palette": "day", "aliases": ["Bengaluru"] },
+    "Koh Samui":    { "terrain": "island", "palette": "day" },
+    "Koh Tao":      { "terrain": "island", "palette": "lagoon" },
+    "Koh Lanta":    { "terrain": "bay",    "palette": "dusk" },
+    "Krabi":        { "terrain": "karst",  "palette": "dusk" },
+    "Hua Hin":      { "terrain": "coast",  "palette": "day" },
+    "Chiang Mai":   { "terrain": "garden", "palette": "dawn" },
+    "Chiang Rai":   { "terrain": "garden", "palette": "twilight" },
+    "Ayutthaya":    { "terrain": "river",  "palette": "dusk" },
+    "Kanchanaburi": { "terrain": "river",  "palette": "day" }
+  },
+  "fallback": {
+    "about": "A place not listed above: island if its name starts with Koh or Ko, otherwise city. The palette is chosen from the name, so the same place always gets the same one.",
+    "islandPrefixes": ["Koh ", "Ko "],
+    "island": "island",
+    "other": "city",
+    "palettes": ["dawn", "day", "dusk", "night", "lagoon", "twilight"]
+  }
+}

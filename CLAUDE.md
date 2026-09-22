@@ -22,7 +22,8 @@ touching UI. Tokens are in `tokens.json`, component rules in
 https://claude.ai/artifact/9dPuhrPLP5oHezivzcDGBZ.
 
 The short version: one screen per day, opening on today in the trip's timezone;
-a day belongs to where you sleep; the poster is the place and the sheet is the
+a day belongs to where you sleep; every place has one scene
+(`scenes.json`) and keeps it on every day; the poster is the place and the sheet is the
 facts; missing is not wrong, so no "not booked" and no warning colours for
 absent details; link out to Maps rather than rebuilding it.
 

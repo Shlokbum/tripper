@@ -6,6 +6,8 @@ https://claude.ai/artifact/9dPuhrPLP5oHezivzcDGBZ — these files are its source
 - `project/README.md` — the brand book: the five ideas, day-screen anatomy,
   transit states, scenes, type, space, content. **Read this first.**
 - `project/tokens.json` — every colour, type style, space, radius and size.
+- `project/scenes.json` — every poster scene: terrain shapes, palettes, and which
+  place gets which. The app reads this file too.
 - `project/components/*/README.md` — what each component is for and what it needs.
 - `project/components/bundle.css` — the reference CSS, built from tokens.
 

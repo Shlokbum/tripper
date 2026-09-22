@@ -3,6 +3,8 @@ import pathlib, json
 
 ROOT = pathlib.Path(__file__).resolve().parent / "project"
 COMP = ROOT / "components"
+SCENES = json.loads((ROOT / "scenes.json").read_text())
+ROLES = ["sky", "light", "land", "land-near", "water", "ripple", "glow", "ink"]
 
 # ---------------------------------------------------------------- styles
 CSS = r"""
@@ -14,14 +16,9 @@ CSS = r"""
 /* ---- poster: a terrain drawn in a palette ---- */
 .tp-poster{position:relative;height:var(--size-poster);overflow:hidden;background:var(--p-sky);color:var(--p-ink);}
 .tp-poster :focus-visible{outline-color:currentColor;}
-.tp-poster.dawn {--p-sky:var(--scene-dawn-sky);--p-light:var(--scene-dawn-light);--p-land:var(--scene-dawn-land);--p-land-near:var(--scene-dawn-land-near);--p-water:var(--scene-dawn-water);--p-ripple:var(--scene-dawn-ripple);--p-glow:var(--scene-dawn-glow);--p-ink:var(--scene-dawn-ink);--p-disc:140px;--p-disc-top:176px;--p-disc-right:34px;--p-btn:rgba(255,255,255,.45);}
-.tp-poster.day  {--p-sky:var(--scene-day-sky);--p-light:var(--scene-day-light);--p-land:var(--scene-day-land);--p-land-near:var(--scene-day-land-near);--p-water:var(--scene-day-water);--p-ripple:var(--scene-day-ripple);--p-glow:var(--scene-day-glow);--p-ink:var(--scene-day-ink);--p-disc:76px;--p-disc-top:108px;--p-disc-right:48px;--p-btn:rgba(255,255,255,.5);}
-.tp-poster.dusk {--p-sky:var(--scene-dusk-sky);--p-light:var(--scene-dusk-light);--p-land:var(--scene-dusk-land);--p-land-near:var(--scene-dusk-land-near);--p-water:var(--scene-dusk-water);--p-ripple:var(--scene-dusk-ripple);--p-glow:var(--scene-dusk-glow);--p-ink:var(--scene-dusk-ink);--p-disc:190px;--p-disc-top:196px;--p-disc-right:90px;--p-btn:rgba(255,255,255,.42);}
-.tp-poster.night{--p-sky:var(--scene-night-sky);--p-light:var(--scene-night-light);--p-land:var(--scene-night-land);--p-land-near:var(--scene-night-land-near);--p-water:var(--scene-night-water);--p-ripple:var(--scene-night-ripple);--p-glow:var(--scene-night-glow);--p-ink:var(--scene-night-ink);--p-disc:58px;--p-disc-top:92px;--p-disc-right:42px;--p-btn:rgba(255,255,255,.16);}
+@@PALETTES@@
 .tp-poster .s{position:absolute;}
-.s-disc{border-radius:var(--radius-circle);background:var(--p-light);width:var(--p-disc);height:var(--p-disc);top:var(--p-disc-top);right:var(--p-disc-right);}
-.s-land{background:var(--p-land);} .s-land-near{background:var(--p-land-near);}
-.s-hill{border-radius:50% 50% 0 0;}
+.s-light{background:var(--p-light);} .s-land{background:var(--p-land);} .s-land-near{background:var(--p-land-near);}
 .s-water{left:0;right:0;bottom:0;background:var(--p-water);}
 .s-ripple{background:var(--p-ripple);} .s-glow{background:var(--p-glow);}
 .tp-words{position:absolute;left:var(--space-22);right:var(--space-22);top:84px;display:flex;flex-direction:column;gap:var(--space-6);}
@@ -107,6 +104,10 @@ CSS = r"""
 .tp-tab[aria-current="page"]{border-top-color:var(--brand);color:var(--brand);}
 """
 
+CSS = CSS.replace("@@PALETTES@@", "\n".join(
+    f".tp-poster.{name}{{" + "".join(f"--p-{r}:var(--scene-{name}-{r});" for r in ROLES) + f"--p-btn:{p['button']};}}"
+    for name, p in SCENES["palettes"].items()))
+
 FONTS = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;800&amp;family=Figtree:wght@400;500;600;700&amp;display=swap">'
 
 # ---------------------------------------------------------------- icons
@@ -144,35 +145,27 @@ def box(cls, left=None, width=None, top=None, height=None, right=None, extra="")
     if extra: s.append(extra)
     return f'<div class="s {cls}" style="{";".join(s)}"></div>'
 
-def island():
-    return "\n".join([
-        '<div class="s s-disc"></div>',
-        box("s-land s-hill", left=-60, width=330, top=220, height=120),
-        box("s-land-near s-hill", left=170, width=300, top=244, height=90),
-        '<div class="s s-water" style="top:288px"></div>',
-        box("s-ripple", left=0, right=0, top=304, height=5),
-        box("s-ripple", left=36, right=0, top=320, height=5),
-        box("s-ripple", left=0, right=60, top=336, height=5),
-    ])
+ROUND = {"circle": "border-radius:50%", "hill": "border-radius:50% 50% 0 0"}
+def shape(sh):
+    if sh["role"] == "water":
+        return f'<div class="s s-water" style="top:{sh["y"]}px"></div>'
+    r = sh.get("round")
+    extra = ROUND.get(r, "") if isinstance(r, str) else (f"border-radius:{r}px {r}px 0 0" if r else "")
+    return box(f"s-{sh['role']}", left=sh["x"], width=sh["w"], top=sh["y"], height=sh["h"], extra=extra)
 
-def coast():
-    blocks = [(0,34,236,56),(38,22,214,78),(64,40,248,44),(108,18,226,66),(272,26,222,70),(302,44,244,48),(350,40,206,86)]
-    return "\n".join(['<div class="s s-disc"></div>']
-        + [box("s-land", left=l, width=w, top=t, height=h) for l,w,t,h in blocks]
-        + ['<div class="s s-water" style="top:290px"></div>']
-        + [box("s-ripple", left=l, width=w, top=t, height=5) for l,w,t in [(130,150,306),(150,110,322),(170,70,338)]])
+def terrain(name):
+    return "\n".join(shape(sh) for sh in SCENES["terrains"][name]["shapes"])
 
-def city():
-    sky = [(0,46,212,80,""),(50,28,176,116,""),(82,52,232,60,""),(150,14,150,142,"border-radius:7px 7px 0 0"),
-           (140,34,238,54,"border-radius:17px 17px 0 0"),(186,40,200,92,""),(230,24,222,70,""),(258,58,186,106,""),(320,70,228,64,"")]
-    win = [(58,196),(66,216),(196,214),(210,238),(270,202),(294,226)]
-    return "\n".join(['<div class="s s-disc"></div>']
-        + [box("s-land", left=l, width=w, top=t, height=h, extra=x) for l,w,t,h,x in sky]
-        + [box("s-glow", left=l, width=5, top=t, height=7) for l,t in win]
-        + ['<div class="s s-water" style="top:290px"></div>']
-        + [box("s-ripple", left=l, width=w, top=t, height=3) for l,w,t in [(44,60,306),(180,80,316),(290,50,330)]])
-
-TERRAIN = {"island": island, "coast": coast, "city": city}
+def scene_for(place):
+    """The one scene a place always has. Mirrors lib/scenes.ts."""
+    for name, v in SCENES["places"].items():
+        if place.lower() in [name.lower()] + [a.lower() for a in v.get("aliases", [])]:
+            return v["terrain"], v["palette"]
+    fb = SCENES["fallback"]
+    t = fb["island"] if any(place.startswith(x) for x in fb["islandPrefixes"]) else fb["other"]
+    h = 0
+    for ch in place.lower(): h = (h * 31 + ord(ch)) % 1000003
+    return t, fb["palettes"][h % len(fb["palettes"])]
 
 def dots(today, total=10):
     out = []
@@ -189,11 +182,12 @@ def pager(caption, today, prev=True, nxt=True):
     return (f'<div class="tp-pager">{p}<div class="tp-pager-mid"><span class="tp-pager-cap">{caption}</span>'
             f'{dots(today)}</div>{n}</div>')
 
-def poster(terrain, palette, kicker, place_html, caption=None, today=1, via=None, prev=True, nxt=True, with_pager=True):
-    words = f'<span class="tp-kicker">{kicker}</span><h2 class="tp-place">{place_html}</h2>'
+def poster(place, kicker, place_html=None, caption=None, today=1, via=None, prev=True, nxt=True, with_pager=True, scene=None):
+    terrain_name, palette = scene or scene_for(place)
+    words = f'<span class="tp-kicker">{kicker}</span><h2 class="tp-place">{place_html or place}</h2>'
     if via: words += f'<span class="tp-via">{via}</span>'
     pg = pager(caption, today, prev, nxt) if with_pager else ""
-    return f'<div class="tp-poster {palette}">\n{TERRAIN[terrain]()}\n{pg}\n<div class="tp-words">{words}</div>\n</div>'
+    return f'<div class="tp-poster {palette}">\n{terrain(terrain_name)}\n{pg}\n<div class="tp-words">{words}</div>\n</div>'
 
 # ---------------------------------------------------------------- pieces
 def stub(mode_icon, item, meta, chip="On the day"):
@@ -255,9 +249,28 @@ def write(comp, marker, body, readme, pad=True):
     (d / "README.md").write_text(readme.strip() + "\n")
 
 # ================================================================ components
+TRIP = [  # the Thailand trip, day by day: date, tonight, kicker, via, kind
+  ("Fri 25 Sep", "Surat Thani", "Tonight", "from Bangalore, via Phuket", "travel"),
+  ("Sat 26 Sep", "Koh Phangan", "Tonight · 2 nights", "from Surat Thani", "travel"),
+  ("Sun 27 Sep", "Koh Phangan", "Tonight · night 2 of 2", None, "rest"),
+  ("Mon 28 Sep", "Phuket", "Tonight", "from Koh Phangan", "travel"),
+  ("Tue 29 Sep", "Koh Phi Phi", "Tonight", "from Phuket", "travel"),
+  ("Wed 30 Sep", "Pattaya", "Tonight", "from Koh Phi Phi, via Phuket and Bangkok", "travel"),
+  ("Thu 1 Oct", "Bangkok", "Tonight · 3 nights", "from Pattaya", "travel"),
+  ("Fri 2 Oct", "Bangkok", "Tonight · night 2 of 3", None, "rest"),
+  ("Sat 3 Oct", "Bangkok", "Tonight · night 3 of 3", None, "rest"),
+  ("Sun 4 Oct", "Bangalore", "Tonight · Home", "from Bangkok", "travel"),
+]
+def name_html(place):
+    return place.replace(" ", "<br>", 1) if place.startswith("Koh ") else place.replace(" ", "<br>")
+def trip_poster(i, pager_on=True):
+    date, place, kicker, via, _ = TRIP[i]
+    return poster(place, kicker, name_html(place), f"Day {i+1} of 10 · {date}", today=i, via=via,
+                  prev=i > 0, nxt=i < 9, with_pager=pager_on)
+
 write("DayScreen", '<!-- @dsCard group="Screens" height=1000 width=390 subtitle="A travel day, assembled" -->',
   '<div style="width:390px;display:flex;flex-direction:column;">'
-  + poster("island", "dawn", "Tonight", "Koh<br>Phangan", "Day 2 of 10 · Sat 26 Sep", today=1, prev=True)
+  + trip_poster(1)
   + '<div class="tp-sheet"><div class="tp-grab" aria-hidden="true"></div>'
   + '<span class="tp-label">Today’s journey</span>'
   + stub("ferry", "Ferry", "Surat Thani → Koh Phangan")
@@ -266,9 +279,9 @@ write("DayScreen", '<!-- @dsCard group="Screens" height=1000 width=390 subtitle=
 
 One whole day of the trip: a poster naming where you sleep tonight, a sheet of the facts you need, and the tab bar.
 
-**Provide:** the day's date and its index in the trip; tonight's stay (or none, on the last day); today's legs; and whether the day is a travel day. Choose the terrain from tonight's place and the palette from the rules in the README.
+**Provide:** the day's date and its index in the trip; tonight's place and stay (or home, on the last day); today's legs; and whether the day is a travel day. The poster's scene comes from tonight's place (see Scenes).
 
-**Order in the sheet:** a travel day shows TODAY'S JOURNEY first and the stay second. A rest day shows a CalmBlock, then the stay, then TOMORROW if tomorrow moves. The last day shows only the journey home.
+**Order in the sheet:** a travel day shows TODAY'S JOURNEY first and the stay second. A rest day shows a calm block, then the stay, then TOMORROW if tomorrow moves. The last day shows only the journey home.
 
 - Do open Now on today's DayScreen, in the trip's timezone.
 - Do page to the neighbouring days with the DayPager.
@@ -276,53 +289,106 @@ One whole day of the trip: a poster naming where you sleep tonight, a sheet of t
 - Don't add sections beyond these — saved places and documents will get their own components.
 """, pad=False)
 
-write("ScenePoster", '<!-- @dsCard group="Scene" height=372 width=390 subtitle="Island, dawn" -->',
-  '<div style="width:390px">' + poster("island", "dawn", "Tonight", "Koh<br>Phangan", "Day 2 of 10 · Sat 26 Sep", today=1) + '</div>',
+write("ManyStopsDay", '<!-- @dsCard group="Screens" height=1080 width=390 subtitle="Four places in one day — 30 Sep" -->',
+  '<div style="width:390px;display:flex;flex-direction:column;">'
+  + trip_poster(5)
+  + '<div class="tp-sheet"><div class="tp-grab" aria-hidden="true"></div>'
+  + '<div class="tp-label-row"><span class="tp-label">Today’s journey</span><span class="tp-count">3 legs</span></div>'
+  + '<div class="tp-journey">'
+  + stub("ferry", "Ferry", "Koh Phi Phi → Phuket") + LINK
+  + ticket("flight", "Flight", "[AIRLINE] [FLIGHT NO.]", "Phuket", "[DEPARTS]", "Bangkok", "[ARRIVES]", "PNR", "[PNR]") + LINK
+  + prompt("add", "Bangkok → Pattaya", "Your flight lands in Bangkok. How are you getting to Pattaya?")
+  + '</div><div class="tp-rule" aria-hidden="true"></div>'
+  + prompt("bed", "Where are you staying?", "No hotel added for Pattaya yet")
+  + '</div>' + TABS + '</div>',
+  """# ManyStopsDay
+
+A day that passes through several places. 30 Sep starts on Koh Phi Phi, changes at Phuket and Bangkok, and ends in Pattaya — four places, one screen.
+
+**The rule: the day belongs to where you sleep.** The poster is always tonight's place, drawn in that place's scene. Everything you pass through appears twice, in two different jobs:
+
+1. **On the poster**, one line under the place name: "from Koh Phi Phi, via Phuket and Bangkok". It orients you — where the day starts and where it changes.
+2. **In the sheet**, TODAY'S JOURNEY lists every leg in order, each with both ends named. That's what you act on.
+
+Places you only pass through never get their own screen or poster. A place you pass through *and* sleep in on another day keeps its own scene on that day.
+
+- Do write the via line as "from {first}, via {middle} and {middle}". Leave out "via" when there's one leg.
+- Do show a leg the app can see is missing (a flight lands in Bangkok, you sleep in Pattaya) as an AddPrompt in its place in the order.
+- Don't split the poster between places or animate between them. One day, one place, one scene.
+""", pad=False)
+
+write("ScenePoster", '<!-- @dsCard group="Scene" height=372 width=390 subtitle="Koh Phangan" -->',
+  '<div style="width:390px">' + trip_poster(1) + '</div>',
   """# ScenePoster
 
 The top of a day: a flat scene of tonight's place with the place name set large over it.
 
-**Provide:** a terrain (`island`, `coast` or `city`), a palette class (`dawn`, `day`, `dusk`, `night`), the kicker ("Tonight", "Tonight · 3 nights"), the place name, an optional *via* line for multi-city days, and a DayPager.
+**Provide:** tonight's place (which picks the scene), the kicker ("Tonight", "Tonight · 3 nights", "Tonight · Home"), the place name, an optional *via* line for travel days, and a DayPager.
 
-The palette class sets eight role variables (`--p-sky` … `--p-ink`) from the `scene-*` tokens and moves the sun or moon to where it sits at that hour. Terrain markup only ever names roles (`s-land`, `s-water`, `s-ripple`), so every terrain works in every palette.
+The palette class sets eight role variables (`--p-sky` … `--p-ink`) from the `scene-*` tokens. Terrain markup only names roles (`s-light`, `s-land`, `s-water`, `s-ripple`), so every terrain works in every palette.
 
-- Do break a two-word place name at its space ("Koh / Phangan"); never inside a word.
-- Do add the via line on a multi-city day: "from Koh Phi Phi, via Phuket and Bangkok".
+- Do break a two-word place name at its space ("Koh / Phangan", "Surat / Thani"); "Koh Phi Phi" breaks after "Phi". Never break inside a word.
+- Do add the via line on a travel day: "from Koh Phi Phi, via Phuket and Bangkok".
 - Don't put a shape behind the words in the top-left.
 - Don't use gradients, shadows, photographs or pictures of things.
 """, pad=False)
 
-grid = []
-for terrain in ["island", "coast", "city"]:
-    for pal in ["dawn", "day", "dusk", "night"]:
-        grid.append(f'<figure style="margin:0;display:flex;flex-direction:column;gap:6px;">'
-                    f'<div style="zoom:.29;width:390px;border-radius:40px;overflow:hidden;">'
-                    f'{poster(terrain, pal, "Tonight", terrain.capitalize(), with_pager=False)}</div>'
-                    f'<figcaption class="tp-meta">{terrain} · {pal}</figcaption></figure>')
-write("Scenes", '<!-- @dsCard group="Scene" height=600 width=390 subtitle="Every terrain in every palette" -->',
-  '<div style="display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px 8px;">' + "".join(grid) + '</div>',
-  """# Scenes
+places = [("Surat Thani", "river · twilight"), ("Koh Phangan", "island · dawn"), ("Phuket", "bay · day"),
+          ("Koh Phi Phi", "karst · lagoon"), ("Pattaya", "coast · dusk"), ("Bangkok", "city · night"),
+          ("Bangalore", "garden · day")]
+cells = []
+for place, cap in places:
+    cells.append(f'<figure style="margin:0;display:flex;flex-direction:column;gap:6px;">'
+                 f'<div style="zoom:.42;width:390px;border-radius:32px;overflow:hidden;">'
+                 f'{poster(place, "Tonight", name_html(place), with_pager=False)}</div>'
+                 f'<figcaption class="tp-meta"><b style="color:var(--ink)">{place}</b><br>{cap}</figcaption></figure>')
+place_rows = "\n".join(f"| {p} | {v['terrain']} | {v['palette']} |" for p, v in SCENES["places"].items())
+terrain_rows = "\n".join(f"| {k} | {v['for']} |" for k, v in SCENES["terrains"].items())
+write("Scenes", '<!-- @dsCard group="Scene" height=720 width=390 subtitle="One scene per place" -->',
+  '<div style="display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px 10px;">' + "".join(cells) + '</div>',
+  f"""# Scenes
 
-Every terrain drawn in every palette: the full range a poster can take.
+Every place has **one scene** — a terrain drawn in a palette — and keeps it on every day it appears. Koh Phangan is coral dawn over two hills on both of its days; Bangkok is the night skyline on all three of its. Paging from day to day, the colour changes exactly when the place does.
 
-A poster is a terrain drawn in a palette. Terrain sets the shapes, the palette sets the colours and where the sun sits. Pick the terrain from the place and the palette from the time — today follows the trip's clock; other days are dusk if they're travel days and day if they're not.
+Scenes live in `scenes.json`, which both this system and the app read: shapes for each terrain, the palette each place uses, and the fallback.
 
-| Terrain | For |
+| Place | Terrain | Palette |
+| --- | --- | --- |
+{place_rows}
+
+A place that isn't listed gets `island` if its name starts with "Koh" or "Ko", otherwise `city`, and a palette chosen from its name — so it's still the same every time.
+
+| Terrain | What it is |
 | --- | --- |
-| island | Koh Phangan, Koh Samui, Koh Tao, Phuket |
-| coast | Pattaya, Hua Hin — and for now Surat Thani |
-| city | Bangkok, Chiang Mai, Bangalore |
-
-Still to draw: **karst** (Koh Phi Phi, Krabi) and **river town** (Surat Thani, Ayutthaya). Until then karst places use island.
+{terrain_rows}
 
 - Do keep a new terrain to about a dozen plain shapes, horizon near 288px, top-left clear for the words.
+- Do give neighbouring places on a route different palettes, so moving on is visible.
 - Don't give a terrain its own colours — it only names roles.
+- Don't change a place's scene by time of day.
 """)
 
-write("DayPager", '<!-- @dsCard group="Scene" height=120 width=390 subtitle="Middle, first and last day" -->',
+write("TripDays", '<!-- @dsCard group="Screens" height=820 width=390 subtitle="All ten days of the Thailand trip" -->',
+  '<div style="display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 10px;">'
+  + "".join(f'<figure style="margin:0;display:flex;flex-direction:column;gap:6px;">'
+            f'<div style="zoom:.44;width:390px;border-radius:32px;overflow:hidden;">{trip_poster(i)}</div>'
+            f'<figcaption class="tp-meta"><b style="color:var(--ink)">Day {i+1} · {d[0]}</b><br>{"Travel" if d[4]=="travel" else "No travel"}</figcaption></figure>'
+            for i, d in enumerate(TRIP))
+  + '</div>',
+  """# TripDays
+
+What paging through Now looks like for the Thailand trip: the poster of each of the ten days, in order.
+
+Two things to see here. The colour changes only when the place changes — 26 and 27 Sep are both Koh Phangan, 1–3 Oct are all Bangkok. And every travel day names where it came from, so 30 Sep reads "Pattaya — from Koh Phi Phi, via Phuket and Bangkok".
+
+This card is a check on the scene assignments, not a component. If two neighbouring days look alike, change a palette in `scenes.json`.
+""")
+
+write("DayPager", '<!-- @dsCard group="Scene" height=240 width=390 subtitle="Middle and last day" -->',
   '<div style="display:flex;flex-direction:column;gap:10px;">'
   + f'<div class="tp-poster dawn" style="height:72px">{pager("Day 2 of 10 · Sat 26 Sep", 1)}</div>'
-  + f'<div class="tp-poster night" style="height:72px">{pager("Day 10 of 10 · Sun 4 Oct", 9, nxt=False)}</div></div>',
+  + f'<div class="tp-poster night" style="height:72px">{pager("Day 9 of 10 · Sat 3 Oct", 8)}</div>'
+  + f'<div class="tp-poster day" style="height:72px">{pager("Day 10 of 10 · Sun 4 Oct", 9, nxt=False)}</div></div>',
   """# DayPager
 
 Steps between the days of the trip and shows where today sits among them.
