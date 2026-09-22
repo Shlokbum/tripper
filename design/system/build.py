@@ -1,5 +1,5 @@
 """Generate Tripper's component previews, READMEs and bundle.css from one source."""
-import pathlib, json
+import pathlib, json, re as _re
 
 ROOT = pathlib.Path(__file__).resolve().parent / "project"
 COMP = ROOT / "components"
@@ -93,20 +93,48 @@ CSS = r"""
 
 /* ---- saved places: what you want to do in a place ---- */
 .tp-saves{display:flex;flex-direction:column;gap:var(--space-8);}
-.tp-save{position:relative;display:flex;align-items:center;gap:var(--space-12);padding:var(--space-12) var(--space-14);border-radius:var(--radius-md);background:var(--surface-sunk);border:1px solid var(--line);}
+.tp-save{position:relative;display:flex;flex-direction:column;border-radius:var(--radius-md);background:var(--surface-sunk);border:1px solid var(--line);}
+.tp-save-top{display:flex;align-items:center;gap:var(--space-12);padding:var(--space-12) var(--space-14);}
 .tp-save-hit{position:absolute;inset:0;border:0;padding:0;background:transparent;border-radius:inherit;cursor:pointer;}
 .tp-save>*{pointer-events:none;}
 .tp-save .tp-save-hit,.tp-save .tp-act{pointer-events:auto;}
 .tp-save .tp-lines{gap:3px;}
-.tp-save .tp-act{width:auto;flex-shrink:0;padding:0 13px;min-height:38px;font-size:13px;}
-.tp-kind{color:var(--ink-muted);font-weight:700;}
+/* Two lines on the row; a longer note waits in the open state. */
+.tp-save .tp-meta{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+/* On the row, Map is icon only, so the note keeps the width. */
+.tp-save-top>.tp-act{width:38px;height:38px;flex-shrink:0;padding:0;border-radius:var(--radius-circle);}
+.tp-save-acts .tp-act{width:auto;padding:0 var(--space-14);min-height:38px;font-size:13px;}
+.tp-save-more{display:flex;flex-direction:column;gap:var(--space-12);padding:0 var(--space-14) var(--space-14);}
+.tp-save-note{margin:0;font-size:14px;line-height:1.45;white-space:pre-line;}
+.tp-save-acts{display:flex;gap:var(--space-8);}
 /* Been there: the same row, stepped back so what's left to do reads first. */
 .tp-save.been{background:transparent;}
 .tp-save.been .tp-item{color:var(--ink-muted);}
 .tp-save.been .tp-well{background:var(--surface-sunk);color:var(--ink-muted);}
-/* A strip of the place's own scene, above its list. */
+/* A strip of the place's own scene, above its list. Scene only, never the name. */
 .tp-band{position:relative;height:140px;overflow:hidden;overflow:clip;}
 .tp-band .tp-poster{position:absolute;left:0;right:0;top:-150px;}
+
+/* ---- forms ---- */
+.tp-form{display:flex;flex-direction:column;gap:var(--space-20);}
+.tp-field{display:flex;flex-direction:column;gap:var(--space-8);}
+.tp-input{width:100%;min-height:var(--size-action);border-radius:var(--radius-md);border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:0 var(--space-14);font:400 16px/22px var(--font-text);}
+.tp-input::placeholder{color:var(--ink-muted);}
+textarea.tp-input{min-height:92px;padding:var(--space-12) var(--space-14);resize:none;}
+.tp-search{position:relative;display:flex;align-items:center;}
+.tp-search>svg{position:absolute;left:var(--space-14);color:var(--ink-muted);}
+.tp-search .tp-input{padding-left:44px;}
+.tp-results{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:var(--radius-md);overflow:hidden;overflow:clip;background:var(--surface);}
+.tp-result{display:flex;flex-direction:column;gap:2px;width:100%;text-align:left;padding:var(--space-12) var(--space-14);border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;cursor:pointer;}
+.tp-result:last-child{border-bottom:0;}
+.tp-found{display:flex;align-items:center;gap:var(--space-12);padding:var(--space-12) var(--space-14);border-radius:var(--radius-md);background:var(--brand-soft);}
+.tp-found .tp-well{background:var(--surface);}
+.tp-found .tp-act{width:auto;flex-shrink:0;padding:0 13px;min-height:38px;font-size:13px;background:var(--surface);}
+/* A category is picked, never typed: eight tiles, icon first. */
+.tp-picker{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--space-8);}
+.tp-pick{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--space-6);min-height:68px;padding:var(--space-8) 2px;border-radius:var(--radius-md);border:1px solid var(--line);background:var(--surface);color:var(--ink-muted);font:700 11px/14px var(--font-text);cursor:pointer;}
+.tp-pick[aria-pressed="true"]{border-color:var(--brand);background:var(--brand-soft);color:var(--brand);}
+.tp-primary{min-height:var(--size-action);border-radius:var(--radius-md);border:0;background:var(--brand);color:var(--on-brand);font:700 15px/20px var(--font-text);cursor:pointer;}
 
 /* ---- journey ---- */
 .tp-journey{display:flex;flex-direction:column;}
@@ -178,6 +206,15 @@ ICONS = {  # name: (stroke width, inner markup)
   "copy":       (2,   '<rect x="9" y="9" width="11" height="11" rx="2"></rect><path d="M5 15V6a2 2 0 0 1 2-2h9"></path>'),
   "tick":       (2.2, '<path d="M5 12.5l4.5 4.5L19 7"></path>'),
   "saved":      (2,   '<path d="M6 3.5h12v17l-6-4.2-6 4.2z"></path>'),
+  "food":       (2,   '<path d="M5 3v5a2.5 2.5 0 0 0 5 0V3"></path><path d="M7.5 8.5V21"></path><path d="M17 3c-1.6 1.5-2.4 3.4-2.4 5.6 0 1.8.9 2.9 2.4 3.1V21"></path>'),
+  "cafe":       (2,   '<path d="M4 8h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"></path><path d="M17 9.5h1.5a2.5 2.5 0 0 1 0 5H17"></path><path d="M7.5 2.5v2M11.5 2.5v2"></path><path d="M3 21h15"></path>'),
+  "bar":        (2,   '<path d="M4 4h16l-8 8.5z"></path><path d="M12 12.5V20"></path><path d="M8.5 20h7"></path>'),
+  "sights":     (2,   '<path d="M12 2.5l3.2 5.5H8.8z"></path><path d="M6.5 8h11l2 6h-15z"></path><path d="M3.5 21h17"></path><path d="M9.5 21v-4.5h5V21"></path>'),
+  "museum":     (2,   '<path d="M3.5 9.5L12 4.5l8.5 5z"></path><path d="M6.5 10v7M10 10v7M14 10v7M17.5 10v7"></path><path d="M3.5 20.5h17"></path>'),
+  "shopping":   (2,   '<path d="M5.5 8h13l-1.2 12.5H6.7z"></path><path d="M9 8V5.8a3 3 0 0 1 6 0V8"></path>'),
+  "outdoors":   (2,   '<circle cx="17.5" cy="6" r="2.6"></circle><path d="M2 20l6.5-9.5 4.2 5.6 2.8-3.7 6.5 7.6z"></path>'),
+  "activity":   (2,   '<path d="M12 2.5l2.4 6.1 6.1 2.4-6.1 2.4L12 19.5l-2.4-6.1L3.5 11l6.1-2.4z"></path>'),
+  "search":     (2,   '<circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4.5 4.5"></path>'),
   "status":     (2,   '<path d="M3 12h4l3-8 4 16 3-8h4"></path>'),
   "link":       (2,   '<path d="M14 4h6v6"></path><path d="M20 4l-9 9"></path><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"></path>'),
   "add":        (2,   '<path d="M12 5v14"></path><path d="M5 12h14"></path>'),
@@ -290,34 +327,63 @@ def ticket(ic, mode, number, frm, dep, to, arr, ref_label, ref):
 LINK = '<div class="tp-link" aria-hidden="true"><i></i></div>'
 
 # ---------------------------------------------------------------- saved places
-def save_row(name, kind, why, act="map", been=False):
-    """One saved place. `act`: "map" when it has a location, "link" when all we
-    have is where it came from, None when it's an idea with nowhere attached."""
-    a = ""
-    if act == "map":  a = f'<a class="tp-act" href="#">{icon("map",17)}Map</a>'
-    if act == "link": a = f'<a class="tp-act" href="#">{icon("link",17)}Open</a>'
-    meta = f'<span class="tp-kind">{kind}</span> · {why}' if kind else why
-    return (f'<div class="tp-save{" been" if been else ""}">'
-            f'<button type="button" class="tp-save-hit" aria-label="{name}"></button>'
-            f'<span class="tp-well">{icon("tick") if been else icon("saved")}</span>'
-            f'<span class="tp-lines"><span class="tp-item">{name}</span>'
-            f'<span class="tp-meta">{meta}</span></span>{a}</div>')
+CATEGORIES = [("food", "Food"), ("cafe", "Café"), ("bar", "Bar"), ("sights", "Sights"),
+              ("museum", "Museum"), ("shopping", "Shopping"), ("outdoors", "Outdoors"),
+              ("activity", "Activity")]
+CAT_LABEL = dict(CATEGORIES)
+
+def save_row(name, cat, note="", mapped=True, been=False, open_=False):
+    """One saved place. The well carries its category — that is what the icon is
+    for; with no category it falls back to a bookmark. The row shows the first
+    line of the note; the open state shows all of it."""
+    ico = icon("tick") if been else (icon(cat) if cat else icon("saved"))
+    meta = "" if open_ else (note or CAT_LABEL.get(cat, ""))
+    act = (f'<a class="tp-act" href="#" aria-label="Open in Maps">{icon("map",18)}</a>'
+           if mapped else "")
+    top = (f'<div class="tp-save-top"><span class="tp-well">{ico}</span>'
+           f'<span class="tp-lines"><span class="tp-item">{name}</span>'
+           + (f'<span class="tp-meta">{meta}</span>' if meta else "")
+           + f'</span>{act}</div>')
+    more = ""
+    if open_:
+        more = (f'<div class="tp-save-more"><p class="tp-save-note">{note}</p>'
+                f'<div class="tp-save-acts">'
+                f'<button type="button" class="tp-act">{icon("tick",17)}'
+                f'{"Not yet" if been else "Been there"}</button>'
+                f'<button type="button" class="tp-act">Edit</button></div></div>')
+    cls = "tp-save" + (" been" if been else "") + (" open" if open_ else "")
+    return (f'<div class="{cls}">'
+            f'<button type="button" class="tp-save-hit" aria-label="{name}"></button>{top}{more}</div>')
 
 def saves(*rows):
     return f'<div class="tp-saves">{"".join(rows)}</div>'
 
 BKK_SAVES = [
-    ("Jay Fai", "Food", "crab omelette — Ankit’s story", "map", False),
-    ("Wat Arun", "Sights", "go at sunset, from the river side", "map", False),
-    ("Chatuchak Market", "Shopping", "weekends only", "map", False),
-    ("Muay Thai at Rajadamnern", "Night", "Sat fight card, pay at the door", "map", False),
-    ("A proper Thai massage", "", "anywhere — ask the hotel", None, False),
-    ("that rooftop from the reel", "", "saved from Instagram", "link", False),
+  dict(name="Jay Fai", cat="food", note="Crab omelette, not the tom yum. Cash only — Ankit"),
+  dict(name="Wat Arun", cat="sights", note="Go at sunset, look from the river side"),
+  dict(name="Bangkok Kart Arena", cat="activity",
+       note="Take the 15-lap plan, not the 10.\nAbout 800 baht each. Closed Mondays."),
+  dict(name="Chatuchak Market", cat="shopping", note="Weekends only"),
+  dict(name="Jim Thompson House", cat="museum", note=""),
+  dict(name="A proper Thai massage", cat="", note="Anywhere — ask the hotel", mapped=False),
 ]
-BKK_BEEN = [
-    ("Wat Pho", "Sights", "the reclining Buddha", None, True),
-    ("Iconsiam", "Shopping", "food hall on the ground floor", None, True),
-]
+BKK_BEEN = [dict(name="Wat Pho", cat="sights", note="The reclining Buddha", been=True),
+            dict(name="Iconsiam", cat="shopping", note="Food hall on the ground floor", been=True)]
+
+def band(place):
+    """The place's own scene, name stripped: a strip of where you are."""
+    html = poster(place, "", with_pager=False)
+    html = _re.sub(r'<div class="tp-words">.*?</div>\s*</div>\s*$', "</div>", html, flags=_re.S)
+    return f'<div class="tp-band">{html}</div>'
+
+def picker(chosen="food"):
+    tiles = "".join(
+        f'<button type="button" class="tp-pick" aria-pressed="{"true" if k == chosen else "false"}">'
+        f'{icon(k,20)}{label}</button>' for k, label in CATEGORIES)
+    return f'<div class="tp-picker">{tiles}</div>'
+
+def field(label, control):
+    return f'<div class="tp-field"><span class="tp-label">{label}</span>{control}</div>'
 
 def saved_section(place="Bangkok", left=5, names="Jay Fai, Wat Arun, Chatuchak and 2 more"):
     """The one section a day screen gains: the place's list, one row deep."""
@@ -711,21 +777,27 @@ An empty slot phrased as a question, for something that hasn't been added: a leg
 - Don't count prompts as warnings anywhere else in the app.
 """)
 
-write("SavedPlace", '<!-- @dsCard group="Saved" height=290 width=390 subtitle="With a location, with only a link, with neither, been" -->',
+write("SavedPlace", '<!-- @dsCard group="Saved" height=470 width=390 subtitle="Category in the icon, the note one tap away" -->',
   '<div class="tp-root" style="padding:16px;">'
-  + saves(save_row(*BKK_SAVES[0]), save_row(*BKK_SAVES[5]), save_row(*BKK_SAVES[4]), save_row(*BKK_BEEN[0]))
+  + saves(save_row(**BKK_SAVES[0]),
+          save_row(**BKK_SAVES[2], open_=True),
+          save_row(**BKK_SAVES[4]),
+          save_row(**BKK_SAVES[5]),
+          save_row(**BKK_BEEN[0]))
   + '</div>',
   """# SavedPlace
 
-One thing you want to do in a place: a restaurant from a friend, a temple from a reel, a massage you haven't booked. It belongs to the **place**, never to a date.
+One thing you want to do in a place: a restaurant from a friend, a temple from a reel, a go-karting track. It belongs to the **place**, never to a date.
 
-**Provide:** the name; an optional category — Food, Sights, Shopping, Night, Outdoors — and the *why*, the line that makes a save from six weeks ago mean something; and whichever of a map location or a source link you have.
+**Provide:** the name; a category, which is the icon; the note you wrote; and the map location, when there is one.
 
-- The why is on the row, not behind a tap. It is the reason the save is worth keeping.
-- **Map** when we know where it is, **Open** when all we have is the link it came from, neither when it's an idea with nowhere attached — an experience is the same row with no location.
-- Tapping anywhere else opens it to edit, mark, or remove. One hit area under the card, as on a Ticket.
-- Been there: the same row, stepped back — muted name, a tick in the well, no fill. Never strike it through, never hide it.
+- **The icon is the category.** Food, Cafe, Bar, Sights, Museum, Shopping, Outdoors, Activity — one icon each, so a list reads at a glance without a word of label. No category falls back to a bookmark.
+- The category is never spelled out beside the name. The second line is **your note** — the dish, the plan to book, who told you. Only when there is no note does the category name take that line, so no row is ever bare.
+- The note is **one line on the row**. Tapping opens the row in place: the whole note, then *Been there* and *Edit*. No screen to go to and come back from.
+- **Map** when we know where it is, nothing when we don't — an idea with nowhere attached is the same row, and that is how an experience fits.
+- Been there: the same row, stepped back — muted name, a tick for its icon, no fill. Never struck through, never hidden.
 - Don't put an address on the row. Maps has the address; the row has the reason.
+- Don't keep the link it came from. You saved the place, not the reel.
 """)
 
 write("SavedSection", '<!-- @dsCard group="Saved" height=240 width=390 subtitle="On a day, and before anything is saved" -->',
@@ -743,19 +815,20 @@ What a day screen gains: one row, under tonight's stay, for the place's whole li
 - It sits after the stay. The stay is tonight's certainty; this is optional.
 """)
 
-write("SavedScreen", '<!-- @dsCard group="Screens" height=1000 width=390 subtitle="Everything saved for Bangkok" -->',
+write("SavedScreen", '<!-- @dsCard group="Screens" height=1040 width=390 subtitle="Everything saved for Bangkok" -->',
   '<div style="width:390px;display:flex;flex-direction:column;">'
-  + f'<div class="tp-root"><div class="tp-head"><button type="button" class="tp-back" aria-label="Back">{icon("prev",20)}</button>'
+  + '<div class="tp-root"><div class="tp-head">'
+  + f'<button type="button" class="tp-back" aria-label="Back">{icon("prev",20)}</button>'
   + '<span class="tp-lines"><span class="tp-head-title">Bangkok</span>'
-  + '<span class="tp-meta">1–4 Oct · 3 nights · Riva Surya</span></span></div>'
-  + f'<div class="tp-band">{poster("Bangkok", "", with_pager=False)}</div></div>'
+  + '<span class="tp-meta">1&ndash;4 Oct &middot; 3 nights &middot; Riva Surya</span></span></div>'
+  + band("Bangkok") + '</div>'
   + '<div class="tp-root tp-screen">'
   + '<div class="tp-label-row"><span class="tp-label">To go</span><span class="tp-count">6</span></div>'
-  + saves(*[save_row(*s) for s in BKK_SAVES])
-  + prompt("add", "Add a place", "Search Maps, paste a link, or just type a name")
+  + saves(*[save_row(**x) for x in BKK_SAVES])
+  + prompt("add", "Add a place", "Search Maps, or just type a name")
   + '<div class="tp-rule" aria-hidden="true"></div>'
   + '<div class="tp-label-row"><span class="tp-label">Been there</span><span class="tp-count">2</span></div>'
-  + saves(*[save_row(*s) for s in BKK_BEEN])
+  + saves(*[save_row(**x) for x in BKK_BEEN])
   + '</div></div>',
   """# SavedScreen
 
@@ -763,11 +836,54 @@ Everything saved for one place, on a screen of its own — reached from the day 
 
 **Provide:** the place, the dates you're there and tonight's hotel; the list, split into **To go** and **Been there**.
 
-- A strip of the place's own scene sits under the header. It is the same scene as that place's poster — one scene per place, everywhere.
+- A strip of the place's own scene sits under the header — the same scene as that place's poster, drawn **without the name**, since the header already said where you are. It is a window onto the poster, so it must be positioned to miss the words and catch the light.
 - To go first, in the order they were saved. Been there last, stepped back, with a count.
-- The add prompt lives between the two groups, so it's reachable without scrolling past everything you've done.
-- Three ways in, all of them under five seconds: search Maps, paste a link, or just type a name. A list nobody fills is worse than no list.
+- The add prompt sits between the two groups, so it's reachable without scrolling past everything you've done.
 - Don't rank, score or recommend. Tripper holds what you saved and why; it doesn't have opinions.
+""", pad=False)
+
+write("AddSaved", '<!-- @dsCard group="Saved" height=1120 width=390 subtitle="Searching, then chosen" -->',
+  '<div style="width:390px;display:flex;flex-direction:column;">'
+  + '<div class="tp-root"><div class="tp-head">'
+  + f'<button type="button" class="tp-back" aria-label="Back">{icon("prev",20)}</button>'
+  + '<span class="tp-lines"><span class="tp-head-title">Add to Bangkok</span></span></div></div>'
+  + '<div class="tp-root tp-screen"><div class="tp-form">'
+  + field("What is it?",
+          f'<div class="tp-search">{icon("search",19)}'
+          '<input class="tp-input" type="text" value="jay fai" aria-label="Search for a place">'
+          '</div>'
+          '<div class="tp-results">'
+          '<button type="button" class="tp-result"><span class="tp-item">Jay Fai</span>'
+          '<span class="tp-meta">327 Maha Chai Rd, Samran Rat, Bangkok</span></button>'
+          '<button type="button" class="tp-result"><span class="tp-item">Jay Fai Thai Cuisine</span>'
+          '<span class="tp-meta">Phra Nakhon, Bangkok</span></button>'
+          '<button type="button" class="tp-result">'
+          '<span class="tp-item">Save &ldquo;jay fai&rdquo; as a name</span>'
+          '<span class="tp-meta">No location &mdash; it shows without a Map button</span></button></div>')
+  + '</div><div class="tp-rule" style="margin:var(--space-24) 0" aria-hidden="true"></div>'
+  + '<div class="tp-form">'
+  + field("What is it?",
+          f'<div class="tp-found"><span class="tp-well">{icon("map")}</span>'
+          '<span class="tp-lines"><span class="tp-item">Bangkok Kart Arena</span>'
+          '<span class="tp-meta">99 Rama IX Rd, Huai Khwang</span></span>'
+          '<button type="button" class="tp-act">Change</button></div>')
+  + field("Category", picker("activity"))
+  + field("Note", '<textarea class="tp-input" aria-label="Note">Take the 15-lap plan, not the 10.\n'
+                  'About 800 baht each. Closed Mondays.</textarea>')
+  + '<button type="button" class="tp-primary">Save to Bangkok</button>'
+  + '</div></div></div>',
+  """# AddSaved
+
+Adding a place. Capture is the step every personal travel tool dies on: if this takes more than a few seconds you stop saving, and an empty list is worthless.
+
+**Provide:** the place you're adding to. Everything but the name is optional.
+
+- **One field to start.** Type, and Maps suggests places near that place. Pick one and it becomes a card with the address — name and location in two taps.
+- The last suggestion is always **"Save ... as a name"**. A massage, a friend's recommendation with no address, anything Maps doesn't know: it saves without a location and shows without a Map button. Nothing is ever blocked on a lookup.
+- **Category is picked, never typed** — eight tiles, icon above the word, one tap. It becomes the row's icon, so it earns its tap. Leaving it unset is allowed.
+- **Note** is the field that matters six weeks later: which dish, which plan, who told you. Several lines are fine; the row shows the first and opens for the rest.
+- One button, and it names where it's going: "Save to Bangkok". You are never asked which day.
+- Editing a saved place is this same form, with Remove at the bottom.
 """, pad=False)
 
 write("Sheet", '<!-- @dsCard group="Structure" height=210 width=390 subtitle="Label, rule and a calm block" -->',
@@ -846,7 +962,6 @@ _vars += [f"--font-{k}:{v};" for k, v in TOKENS["type"]["families"].items()]
 for group in ("spacing", "radius", "size"):
     _vars += [f"--{t['name']}:{t['value']};" for t in TOKENS[group]["tokens"]]
 # A var() naming a token that doesn't exist voids its whole declaration, silently.
-import re as _re
 _defined = {v.split(":")[0][2:] for v in _vars} | {f"p-{r}" for r in ROLES} | {"p-btn"}
 _used = set(_re.findall(r"var\(--([a-z0-9-]+)", CSS))
 _missing = sorted(_used - _defined)

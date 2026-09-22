@@ -21,6 +21,15 @@ Wrap each in `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 | `copy` | 2 | `<rect x="9" y="9" width="11" height="11" rx="2"></rect><path d="M5 15V6a2 2 0 0 1 2-2h9"></path>` |
 | `tick` | 2.2 | `<path d="M5 12.5l4.5 4.5L19 7"></path>` |
 | `saved` | 2 | `<path d="M6 3.5h12v17l-6-4.2-6 4.2z"></path>` |
+| `food` | 2 | `<path d="M5 3v5a2.5 2.5 0 0 0 5 0V3"></path><path d="M7.5 8.5V21"></path><path d="M17 3c-1.6 1.5-2.4 3.4-2.4 5.6 0 1.8.9 2.9 2.4 3.1V21"></path>` |
+| `cafe` | 2 | `<path d="M4 8h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"></path><path d="M17 9.5h1.5a2.5 2.5 0 0 1 0 5H17"></path><path d="M7.5 2.5v2M11.5 2.5v2"></path><path d="M3 21h15"></path>` |
+| `bar` | 2 | `<path d="M4 4h16l-8 8.5z"></path><path d="M12 12.5V20"></path><path d="M8.5 20h7"></path>` |
+| `sights` | 2 | `<path d="M12 2.5l3.2 5.5H8.8z"></path><path d="M6.5 8h11l2 6h-15z"></path><path d="M3.5 21h17"></path><path d="M9.5 21v-4.5h5V21"></path>` |
+| `museum` | 2 | `<path d="M3.5 9.5L12 4.5l8.5 5z"></path><path d="M6.5 10v7M10 10v7M14 10v7M17.5 10v7"></path><path d="M3.5 20.5h17"></path>` |
+| `shopping` | 2 | `<path d="M5.5 8h13l-1.2 12.5H6.7z"></path><path d="M9 8V5.8a3 3 0 0 1 6 0V8"></path>` |
+| `outdoors` | 2 | `<circle cx="17.5" cy="6" r="2.6"></circle><path d="M2 20l6.5-9.5 4.2 5.6 2.8-3.7 6.5 7.6z"></path>` |
+| `activity` | 2 | `<path d="M12 2.5l2.4 6.1 6.1 2.4-6.1 2.4L12 19.5l-2.4-6.1L3.5 11l6.1-2.4z"></path>` |
+| `search` | 2 | `<circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4.5 4.5"></path>` |
 | `status` | 2 | `<path d="M3 12h4l3-8 4 16 3-8h4"></path>` |
 | `link` | 2 | `<path d="M14 4h6v6"></path><path d="M20 4l-9 9"></path><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"></path>` |
 | `add` | 2 | `<path d="M12 5v14"></path><path d="M5 12h14"></path>` |
