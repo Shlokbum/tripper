@@ -14,17 +14,20 @@ import Now from "@/components/Now";
 import Tickets from "@/components/Tickets";
 import TicketScreen from "@/components/TicketScreen";
 import DocViewer from "@/components/DocViewer";
+import SavedScreen from "@/components/Saved";
+import SaveForm from "@/components/SaveForm";
 import { findHop, nextStep, parseTravellers } from "@/lib/hop";
 import { localToday } from "@/lib/now";
 import { buildDays, openingIndex } from "@/lib/days";
+import { groupSaves, saveSummary, toGoLine } from "@/lib/saves";
 import { mapsUrl } from "@/lib/maps";
 import { fillFromPlace, isUnlinked, needsDetails } from "@/lib/enrich";
 import {
   HOP_LABELS, SUGGESTED_PLACES, TRANSIT_MODES,
-  type DocKind, type Hop, type PlaceResult, type Stay, type TransitMode, type Trip, type TripDoc,
+  type DocKind, type Hop, type PlaceResult, type SavedPlace, type Stay, type TransitMode, type Trip, type TripDoc,
 } from "@/lib/types";
 
-type View = "loading" | "welcome" | "basics" | "now" | "chain" | "tickets" | "stay" | "leg" | "hop" | "doc" | "done";
+type View = "loading" | "welcome" | "basics" | "now" | "chain" | "tickets" | "stay" | "leg" | "hop" | "doc" | "saved" | "save" | "done";
 type Tab = "now" | "trip" | "tickets";
 
 interface Draft {
@@ -64,6 +67,10 @@ export default function Setup() {
   /** The hop the ticket screen shows. */
   const [activeHop, setActiveHop] = useState<string | null>(null);
   const [docs, setDocs] = useState<TripDoc[]>([]);
+  const [saves, setSaves] = useState<SavedPlace[]>([]);
+  /** The place whose saved list is open, and the save being added or edited. */
+  const [savedArea, setSavedArea] = useState<string | null>(null);
+  const [editingSave, setEditingSave] = useState<SavedPlace | null>(null);
   const [viewing, setViewing] = useState<{ doc: TripDoc; title: string } | null>(null);
   /** The day Now is showing. Null until the trip loads, then it opens on today. */
   const [dayIdx, setDayIdx] = useState<number | null>(null);
@@ -96,6 +103,7 @@ export default function Setup() {
           setDocs(list);
           for (const d of list) store.docBlob(d).catch(() => { /* offline: next time */ });
         });
+        store.listSaves(s.trip.id).then((list) => { if (alive) setSaves(list); });
       }
 
       // Stays linked to a Google listing but missing its phone, address or
@@ -255,6 +263,36 @@ export default function Setup() {
     setActiveHop(hopId); enterSub("hop");
   }, [enterSub]);
 
+  const openSaved = useCallback((place: string) => {
+    setSavedArea(place); enterSub("saved");
+  }, [enterSub]);
+
+  /** Add to the open place, or edit one of its saves. Same form either way. */
+  const openSaveForm = useCallback((existing?: SavedPlace) => {
+    setEditingSave(existing ?? null); enterSub("save");
+  }, [enterSub]);
+
+  // Writes go straight out: a saved place is small, and losing one to a
+  // half-finished trip save would be worse than a moment's wait.
+  const putSave = useCallback(async (rec: SavedPlace) => {
+    setSaves((prev) => {
+      const i = prev.findIndex((x) => x.id === rec.id);
+      if (i < 0) return [...prev, rec];
+      const next = [...prev]; next[i] = rec; return next;
+    });
+    try { await store.putSave(rec); }
+    catch (e) { setSaveError(e instanceof Error ? e.message : "Couldn't save that"); setSaveState("error"); }
+  }, [store]);
+
+  const dropSave = useCallback(async (rec: SavedPlace) => {
+    setSaves((prev) => prev.filter((x) => x.id !== rec.id));
+    try { await store.removeSave(rec); } catch { /* it's gone from the screen */ }
+  }, [store]);
+
+  const toggleVisited = useCallback((rec: SavedPlace) => {
+    putSave({ ...rec, visitedAt: rec.visitedAt ? undefined : new Date().toISOString() });
+  }, [putSave]);
+
   const openEditStay = useCallback((s: Stay) => {
     setEditingId(s.id);
     setDraft({
@@ -287,7 +325,16 @@ export default function Setup() {
       notes: draft.notes || undefined,
     };
     setStays((prev) => (editingId ? prev.map((s) => (s.id === editingId ? rec : s)) : [...prev, rec]));
-  }, [draft, editingId]);
+
+    // The place is the key a saved place hangs off. Rename it here and the
+    // list is stranded somewhere no screen has a door to.
+    const was = editingId ? stays.find((s) => s.id === editingId)?.placeName : undefined;
+    if (trip && was && was !== rec.placeName) {
+      setSaves((prev) => prev.map((sv) =>
+        sv.area.trim().toLowerCase() === was.trim().toLowerCase() ? { ...sv, area: rec.placeName } : sv));
+      store.renameArea(trip.id, was, rec.placeName).catch(() => { /* retried on next edit */ });
+    }
+  }, [draft, editingId, stays, trip, store]);
 
   const closeStay = useCallback(() => { setDraft(null); setEditingId(null); }, []);
 
@@ -350,11 +397,13 @@ export default function Setup() {
       <Shell step="NOW" bare save={{ state: saveState, error: saveError }} tab="now" onTab={onTab}>
         <Now
           days={days} index={index} todayIndex={todayIndex} today={today}
+          saves={saves}
           onIndex={setDayIdx}
           onOpenStay={openEditStay}
           onAddStay={() => openAddStay(days[index]?.date)}
           onOpenLeg={(key) => openLeg(key)}
           onOpenHop={openHop}
+          onOpenSaved={openSaved}
           onOpenTrip={() => onTab("trip")}
         />
       </Shell>
@@ -449,6 +498,46 @@ export default function Setup() {
     );
   }
 
+  if (view === "saved" && savedArea) {
+    const stay = stays.find((x) => x.placeName === savedArea);
+    const meta = [
+      stay && formatRange(stay.arriveDate, stay.departDate),
+      stay && `${nightsIn(stay.arriveDate, stay.departDate)} ${nightsIn(stay.arriveDate, stay.departDate) === 1 ? "night" : "nights"}`,
+      stay?.hotelName,
+    ].filter(Boolean).join(" · ");
+    return (
+      <Shell step="" bare save={{ state: saveState, error: saveError }} migration={store.pendingMigration}>
+        <SavedScreen
+          place={savedArea}
+          meta={meta || undefined}
+          saves={saves}
+          onBack={() => leaveSub()}
+          onAdd={() => openSaveForm()}
+          onEdit={(rec) => openSaveForm(rec)}
+          onToggle={toggleVisited}
+        />
+      </Shell>
+    );
+  }
+
+  if (view === "save" && savedArea && trip) {
+    const here = SUGGESTED_PLACES.find((p) => p.name === savedArea);
+    return (
+      <Shell step="" bare save={{ state: saveState, error: saveError }} migration={store.pendingMigration}>
+        <SaveForm
+          place={savedArea}
+          placeLat={here?.lat ?? stays.find((x) => x.placeName === savedArea)?.lat}
+          placeLng={here?.lng ?? stays.find((x) => x.placeName === savedArea)?.lng}
+          tripId={trip.id}
+          existing={editingSave ?? undefined}
+          onCancel={() => leaveSub(() => setEditingSave(null))}
+          onSave={(rec) => leaveSub(() => { putSave(rec); setEditingSave(null); })}
+          onDelete={(rec) => leaveSub(() => { dropSave(rec); setEditingSave(null); })}
+        />
+      </Shell>
+    );
+  }
+
   if (view === "done") {
     return (
       <Shell step="READY" save={{ state: saveState, error: saveError }}>
@@ -497,9 +586,10 @@ export default function Setup() {
         )}
 
         <Chain
-          legs={legs} stays={sorted}
+          legs={legs} stays={sorted} saves={saves}
           onStay={openEditStay}
           onLeg={(key) => openLeg(key)}
+          onSaved={openSaved}
         />
 
         <div className="btnrow stack">
@@ -635,9 +725,11 @@ function Basics({ trip, editing, onBack, onSave }: {
 
 /* ---------- the chain ---------- */
 
-function Chain({ legs, stays, onStay, onLeg }: {
+function Chain({ legs, stays, saves, onStay, onLeg, onSaved }: {
   legs: Leg[]; stays: Stay[];
   onStay: (s: Stay) => void; onLeg: (key: string) => void;
+  saves: SavedPlace[];
+  onSaved: (place: string) => void;
 }) {
   if (stays.length === 0) {
     return <div className="empty">Nothing yet.<br />Add your first night.</div>;
@@ -684,11 +776,31 @@ function Chain({ legs, stays, onStay, onLeg }: {
                 {s.notes && <span className="note-mark">✎ note</span>}
               </button>
             </div>
+            <SavedLink place={s.placeName} saves={saves} onOpen={() => onSaved(s.placeName)} />
             {after && legNode(after)}
           </div>
         );
       })}
     </div>
+  );
+}
+
+/**
+ * The place's saved list, on the trip's own spine — where you add in bulk
+ * before you leave, when there is no "today" to reach it from.
+ */
+function SavedLink({ place, saves, onOpen }: {
+  place: string; saves: SavedPlace[]; onOpen: () => void;
+}) {
+  const { toGo, been } = groupSaves(saves, place);
+  const total = toGo.length + been.length;
+  // Quiet when empty: this sits under every stay, and six shouted prompts
+  // would drown the spine it hangs off.
+  return (
+    <button className={`saved-link${total ? " has" : ""}`} onClick={onOpen}>
+      {total === 0 ? "+ Save a place" : toGoLine(toGo.length, been.length)}
+      {total > 0 && <span className="sub">{saveSummary(toGo.length ? toGo : been, 2)}</span>}
+    </button>
   );
 }
 

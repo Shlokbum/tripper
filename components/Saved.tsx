@@ -1,0 +1,162 @@
+"use client";
+
+// Everything saved for one place — design/system SavedScreen and SavedPlace.
+//
+// A save belongs to a place, so this screen is the same whichever day you
+// reached it from. Rows open in place rather than pushing another screen:
+// a note and two buttons don't deserve a journey.
+
+import { useState, type CSSProperties } from "react";
+import { groupSaves, hasLocation, saveMeta } from "@/lib/saves";
+import { mapsUrl } from "@/lib/maps";
+import { sceneFor, type Shape } from "@/lib/scenes";
+import { SAVE_CATEGORY_LABEL, type SavedPlace } from "@/lib/types";
+import { Icon, type IconName } from "./Icons";
+
+export default function SavedScreen({ place, meta, saves, onBack, onAdd, onEdit, onToggle }: {
+  place: string;
+  /** "1–4 Oct · 3 nights · Riva Surya" — where this place sits in the trip. */
+  meta?: string;
+  saves: SavedPlace[];
+  onBack: () => void;
+  onAdd: () => void;
+  onEdit: (s: SavedPlace) => void;
+  onToggle: (s: SavedPlace) => void;
+}) {
+  const { toGo, been } = groupSaves(saves, place);
+  const [open, setOpen] = useState<string | null>(null);
+  const toggleOpen = (id: string) => setOpen((cur) => (cur === id ? null : id));
+
+  return (
+    <div className="tp-root saved-screen">
+      <div className="tp-head">
+        <button type="button" className="tp-back" aria-label="Back" onClick={onBack}>
+          <Icon name="prev" size={20} />
+        </button>
+        <span className="tp-lines">
+          <span className="tp-head-title">{place}</span>
+          {meta && <span className="tp-meta">{meta}</span>}
+        </span>
+      </div>
+
+      <SceneBand place={place} />
+
+      <div className="tp-screen">
+        {toGo.length > 0 && (
+          <>
+            <div className="tp-label-row">
+              <span className="tp-label">To go</span>
+              <span className="tp-count">{toGo.length}</span>
+            </div>
+            <div className="tp-saves">
+              {toGo.map((s) => (
+                <SaveRow key={s.id} save={s} open={open === s.id}
+                         onOpen={() => toggleOpen(s.id)} onEdit={() => onEdit(s)} onToggle={() => onToggle(s)} />
+              ))}
+            </div>
+          </>
+        )}
+
+        <button type="button" className="tp-prompt" onClick={onAdd}>
+          <span className="tp-well"><Icon name="add" /></span>
+          <span className="tp-lines">
+            <span className="tp-item">{saves.length ? "Add a place" : `Somewhere you want to go in ${place}?`}</span>
+            <span className="tp-meta">Search Maps, or just type a name</span>
+          </span>
+        </button>
+
+        {been.length > 0 && (
+          <>
+            <div className="tp-rule" aria-hidden="true" />
+            <div className="tp-label-row">
+              <span className="tp-label">Been there</span>
+              <span className="tp-count">{been.length}</span>
+            </div>
+            <div className="tp-saves">
+              {been.map((s) => (
+                <SaveRow key={s.id} save={s} open={open === s.id}
+                         onOpen={() => toggleOpen(s.id)} onEdit={() => onEdit(s)} onToggle={() => onToggle(s)} />
+              ))}
+            </div>
+          </>
+        )}
+      </div>
+    </div>
+  );
+}
+
+/* ---------- the scene, as a strip ---------- */
+
+function shapeStyle(s: Shape): CSSProperties {
+  if (s.role === "water") return { top: s.y };
+  const r = s.round;
+  return {
+    left: s.x, top: s.y, width: s.w, height: s.h,
+    borderRadius: r === "circle" ? "50%" : r === "hill" ? "50% 50% 0 0" : r ? `${r}px ${r}px 0 0` : undefined,
+  };
+}
+
+const isFullWidth = (s: Shape) =>
+  s.role === "water" || ((s.x ?? 0) <= 0 && (s.x ?? 0) + (s.w ?? 0) >= 390);
+
+/** A window onto the place's own poster: no name, the header already said it. */
+function SceneBand({ place }: { place: string }) {
+  const scene = sceneFor(place);
+  return (
+    <div className="tp-band" aria-hidden="true">
+      <div className={`tp-poster ${scene.palette}`}>
+        {scene.shapes.filter(isFullWidth).map((s, i) => (
+          <div key={`w${i}`} className={`s s-${s.role}`}
+               style={{ ...shapeStyle(s), left: 0, right: 0, width: undefined }} />
+        ))}
+        <div className="scene">
+          {scene.shapes.filter((s) => !isFullWidth(s)).map((s, i) => (
+            <div key={i} className={`s s-${s.role}`} style={shapeStyle(s)} />
+          ))}
+        </div>
+      </div>
+    </div>
+  );
+}
+
+/* ---------- one saved place ---------- */
+
+export function SaveRow({ save, open, onOpen, onEdit, onToggle }: {
+  save: SavedPlace; open: boolean; onOpen: () => void; onEdit: () => void; onToggle: () => void;
+}) {
+  const been = Boolean(save.visitedAt);
+  const icon: IconName = been ? "tick" : ((save.category ?? "saved") as IconName);
+  const meta = open ? "" : saveMeta(save, (c) => SAVE_CATEGORY_LABEL[c as keyof typeof SAVE_CATEGORY_LABEL]);
+  const mapped = hasLocation(save);
+
+  return (
+    <div className={`tp-save${been ? " been" : ""}${open ? " open" : ""}`}>
+      <button type="button" className="tp-save-hit" onClick={onOpen}
+              aria-expanded={open} aria-label={save.name} />
+      <div className="tp-save-top">
+        <span className="tp-well"><Icon name={icon} /></span>
+        <span className="tp-lines">
+          <span className="tp-item">{save.name}</span>
+          {meta && <span className="tp-meta">{meta}</span>}
+        </span>
+        {mapped && (
+          <a className="tp-act" aria-label={`Open ${save.name} in Maps`} target="_blank" rel="noreferrer"
+             href={mapsUrl({ hotelName: save.name, hotelPlaceId: save.placeId, lat: save.lat, lng: save.lng })}>
+            <Icon name="map" size={18} />
+          </a>
+        )}
+      </div>
+      {open && (
+        <div className="tp-save-more">
+          {save.note?.trim() && <p className="tp-save-note">{save.note}</p>}
+          <div className="tp-save-acts">
+            <button type="button" className="tp-act" onClick={onToggle}>
+              <Icon name="tick" size={17} />{been ? "Not yet" : "Been there"}
+            </button>
+            <button type="button" className="tp-act" onClick={onEdit}>Edit</button>
+          </div>
+        </div>
+      )}
+    </div>
+  );
+}

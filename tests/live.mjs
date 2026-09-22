@@ -50,6 +50,8 @@ const COLUMNS = {
              "depart_time","arrive_time","phone","booking_ref",
              "from_terminal","to_terminal","gate","seat","baggage","manage_url","operator_phone"],
   documents: ["id","user_id","trip_id","hop_id","kind","traveller","path","file_name","mime","size","created_at"],
+  saved_places: ["id","user_id","trip_id","area","name","category","note","place_id",
+                 "address_latin","lat","lng","visited_at","created_at"],
 };
 
 for (const [table, cols] of Object.entries(COLUMNS)) {
@@ -98,6 +100,15 @@ await check("supabase", "RLS hides every document from an anonymous key", async 
   assert(r.ok, `HTTP ${r.status} — has migration 0007 been run?`);
   const rows = await r.json();
   assert(rows.length === 0, `anonymous read returned ${rows.length} document(s)`);
+  return "returns empty";
+});
+
+await check("supabase", "RLS hides every saved place from an anonymous key", async () => {
+  skipIf(!SUPA_URL, "no Supabase config");
+  const r = await fetch(`${SUPA_URL}/rest/v1/saved_places?select=*`, { headers: sbHeaders });
+  assert(r.ok, `HTTP ${r.status} — has migration 0008 been run?`);
+  const rows = await r.json();
+  assert(rows.length === 0, `anonymous read returned ${rows.length} saved place(s)`);
   return "returns empty";
 });
 

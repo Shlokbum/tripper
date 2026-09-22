@@ -9,16 +9,19 @@ import type { Leg } from "@/lib/chain";
 import { gapAfter, hasDetails, hopEnds, ordinal, stackEnds, type DayPlan } from "@/lib/days";
 import { placeSize, sceneFor, type Shape } from "@/lib/scenes";
 import { mapsUrl, telUrl, whatsappUrl } from "@/lib/maps";
-import { HOP_LABELS, type Hop, type Stay } from "@/lib/types";
+import { HOP_LABELS, type Hop, type SavedPlace, type Stay } from "@/lib/types";
+import { groupSaves, saveSummary, toGoLine } from "@/lib/saves";
 import { CopyIcon } from "./Copy";
 import { Icon, MODE_ICON } from "./Icons";
 
-export default function Now({ days, index, todayIndex, today, onIndex, onOpenStay, onAddStay, onOpenLeg, onOpenHop, onOpenTrip }: {
+export default function Now({ days, index, todayIndex, today, saves, onIndex, onOpenStay, onAddStay, onOpenLeg, onOpenHop, onOpenSaved, onOpenTrip }: {
   days: DayPlan[];
   index: number;
   /** The day that is actually today, when today falls inside the trip. */
   todayIndex: number | null;
   today: string;
+  /** Every saved place on the trip; the day shows the ones for its place. */
+  saves: SavedPlace[];
   onIndex: (i: number) => void;
   onOpenStay: (s: Stay) => void;
   onAddStay: () => void;
@@ -26,6 +29,8 @@ export default function Now({ days, index, todayIndex, today, onIndex, onOpenSta
   onOpenLeg: (key: string) => void;
   /** A ticket or stub opens that one hop on its own screen. */
   onOpenHop: (hopId: string) => void;
+  /** The place's saved list — the same list on every day you're here. */
+  onOpenSaved: (place: string) => void;
   onOpenTrip: () => void;
 }) {
   const day = days[index];
@@ -57,7 +62,8 @@ export default function Now({ days, index, todayIndex, today, onIndex, onOpenSta
           </button>
         )}
 
-        <DaySheet day={day} onOpenStay={onOpenStay} onAddStay={onAddStay} onOpenLeg={onOpenLeg} onOpenHop={onOpenHop} onOpenTrip={onOpenTrip} />
+        <DaySheet day={day} saves={saves} onOpenStay={onOpenStay} onAddStay={onAddStay} onOpenLeg={onOpenLeg}
+                  onOpenHop={onOpenHop} onOpenSaved={onOpenSaved} onOpenTrip={onOpenTrip} />
       </div>
     </div>
   );
@@ -145,14 +151,20 @@ function Poster({ day, onPrev, onNext }: { day: DayPlan; onPrev: () => void; onN
 
 /* ---------- sheet ---------- */
 
-function DaySheet({ day, onOpenStay, onAddStay, onOpenLeg, onOpenHop, onOpenTrip }: {
+function DaySheet({ day, saves, onOpenStay, onAddStay, onOpenLeg, onOpenHop, onOpenSaved, onOpenTrip }: {
   day: DayPlan;
+  saves: SavedPlace[];
   onOpenStay: (s: Stay) => void;
   onAddStay: () => void;
   onOpenLeg: (key: string) => void;
   onOpenHop: (hopId: string) => void;
+  onOpenSaved: (place: string) => void;
   onOpenTrip: () => void;
 }) {
+  // The last day's poster is home, and you aren't going anywhere there.
+  const savedBlock = day.kind === "last" ? null
+    : <SavedSection place={day.place} saves={saves} onOpen={() => onOpenSaved(day.place)} />;
+
   const stayBlock = day.stay
     ? <StayCard stay={day.stay} night={day.night} onEdit={() => onOpenStay(day.stay!)} />
     : day.missingStay
@@ -173,6 +185,7 @@ function DaySheet({ day, onOpenStay, onAddStay, onOpenLeg, onOpenHop, onOpenTrip
           </span>
         </div>
         {stayBlock && <><div className="tp-rule" aria-hidden="true" />{stayBlock}</>}
+        {savedBlock && <><div className="tp-rule" aria-hidden="true" />{savedBlock}</>}
         {day.tomorrow.length > 0 && (
           <>
             <div className="tp-rule" aria-hidden="true" />
@@ -200,6 +213,35 @@ function DaySheet({ day, onOpenStay, onAddStay, onOpenLeg, onOpenHop, onOpenTrip
                      meta="Add where you fly from and the journey home appears here" onClick={onOpenTrip} />
         )}
       {day.kind === "travel" && stayBlock && <><div className="tp-rule" aria-hidden="true" />{stayBlock}</>}
+      {savedBlock && <><div className="tp-rule" aria-hidden="true" />{savedBlock}</>}
+    </>
+  );
+}
+
+/**
+ * One row for the place's saved list. It shows on every day of that place —
+ * the same list, seen from whichever day you're on.
+ */
+export function SavedSection({ place, saves, onOpen }: {
+  place: string; saves: SavedPlace[]; onOpen: () => void;
+}) {
+  const { toGo, been } = groupSaves(saves, place);
+  const total = toGo.length + been.length;
+  return (
+    <>
+      <span className="tp-label">Saved in {place}</span>
+      {total === 0 ? (
+        <AddPrompt icon="add" item={`Somewhere you want to go in ${place}?`}
+                   meta="Add a place and it shows on every day you’re here" onClick={onOpen} />
+      ) : (
+        <button type="button" className="tp-stub" onClick={onOpen}>
+          <span className="tp-well"><Icon name="saved" /></span>
+          <span className="tp-lines">
+            <span className="tp-item">{toGoLine(toGo.length, been.length)}</span>
+            <span className="tp-meta">{saveSummary(toGo.length ? toGo : been)}</span>
+          </span>
+        </button>
+      )}
     </>
   );
 }
