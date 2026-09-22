@@ -80,6 +80,11 @@ Each of these cost us something. Don't relearn them.
   bug.
 - **Don't over-filter a search.** Restricting Places to `lodging` hid real
   guesthouses. Missing the hotel someone is staying in beats showing a café.
+- **Every screen change goes through history.** The app is one page; Android's
+  back gesture closed it. Open forms with `enterSub`, close them with
+  `leaveSub`, switch tabs with `onTab` — never bare `setView`. And never
+  `replaceState` on mount: it runs before Next.js patches history, strips its
+  state, and going back then reloads the page.
 - **Extraction proposes, the user confirms.** Anything a model isn't sure of stays
   blank and labelled, never guessed.
 

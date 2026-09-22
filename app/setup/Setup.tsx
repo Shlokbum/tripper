@@ -134,16 +134,99 @@ export default function Setup() {
   const days = useMemo(() => buildDays(trip, stays, legFills), [trip, stays, legFills]);
   const today = localToday(trip?.timezone ?? "Asia/Bangkok");
 
+  /* ---------- the back gesture ----------
+   *
+   * The app is one page, so Android's back gesture had no history to go back
+   * through and closed the app. Each screen you open now leaves a history
+   * entry: back closes a form and returns to where it was opened, back from
+   * Trip or Tickets goes to Now, and back from Now leaves the app. Paging
+   * between days deliberately adds nothing, or leaving would take ten swipes.
+   *
+   * A form's own buttons go through history too (leaveSub), so the history
+   * stack and the screen never disagree.
+   */
+  const inSub = useRef(false);        // a form or sub-screen has a history entry
+  const onTabEntry = useRef(false);   // Trip or Tickets has a history entry
+  const pending = useRef<(() => void) | null>(null);
+  const onBackGesture = useRef<() => void>(() => {});
+
+  // What a back swipe does on each sub-screen. Rebuilt every render so it sees
+  // the current draft. A stay that would save does: a swipe shouldn't lose it.
+  onBackGesture.current = () => {
+    if (view === "stay") {
+      const ok = draft && draft.placeName && draft.arriveDate && draft.departDate > draft.arriveDate;
+      if (ok) commitStay();
+      else { setDraft(null); setEditingId(null); setView(back); }
+    } else if (view === "leg") {
+      setActiveLeg(null); setView(back);
+    } else {
+      setView("chain");
+    }
+  };
+
+  useEffect(() => {
+    // Don't touch the entry we started on. This effect runs before Next.js
+    // patches the history API, and overwriting that entry's state strips
+    // Next's own data from it — then going back to it reloads the page.
+    const onPop = () => {
+      if (inSub.current) {
+        inSub.current = false;
+        const action = pending.current ?? onBackGesture.current;
+        pending.current = null;
+        action();
+        return;
+      }
+      if (onTabEntry.current) {
+        onTabEntry.current = false;
+        setView("now");
+      }
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
+
+  /** Open a form or sub-screen, leaving a history entry for back to close. */
+  const enterSub = useCallback((v: View) => {
+    if (!inSub.current) {
+      window.history.pushState({ tripper: "sub" }, "");
+      inSub.current = true;
+    }
+    setView(v);
+  }, []);
+
+  /** Close the open form with its own button: pop its entry, then act. */
+  const leaveSub = useCallback((action: () => void) => {
+    if (inSub.current) {
+      pending.current = action;
+      window.history.back();
+    } else {
+      action();
+    }
+  }, []);
+
+  const onTab = useCallback((t: Tab) => {
+    if (t === "now") {
+      if (onTabEntry.current) window.history.back(); // popstate lands on Now
+      else setView("now");
+      return;
+    }
+    if (!onTabEntry.current) {
+      window.history.pushState({ tripper: "tab" }, "");
+      onTabEntry.current = true;
+    }
+    setView(t === "trip" ? "chain" : "tickets");
+  }, []);
+
   const openAddStay = useCallback((from: View = "chain", arrive?: string) => {
     setEditingId(null);
     setDraft(emptyDraft(arrive ?? nextArrival(trip, stays)));
     setBack(from);
-    setView("stay");
-  }, [trip, stays]);
+    enterSub("stay");
+  }, [trip, stays, enterSub]);
 
   const openLeg = useCallback((key: string, from: View) => {
-    setActiveLeg(key); setBack(from); setView("leg");
-  }, []);
+    setActiveLeg(key); setBack(from); enterSub("leg");
+  }, [enterSub]);
 
   const openEditStay = useCallback((s: Stay, from: View = "chain") => {
     setEditingId(s.id);
@@ -157,8 +240,8 @@ export default function Setup() {
       phone: s.phone ?? "",
       notes: s.notes ?? "",
     });
-    setView("stay");
-  }, []);
+    enterSub("stay");
+  }, [enterSub]);
 
   const commitStay = useCallback(() => {
     if (!draft || !draft.placeName || !draft.arriveDate || draft.departDate <= draft.arriveDate) return;
@@ -186,9 +269,6 @@ export default function Setup() {
     setDraft(null); setEditingId(null); setView(back);
   }, [editingId, back]);
 
-  const onTab = useCallback((t: Tab) => {
-    setView(t === "now" ? "now" : t === "trip" ? "chain" : "tickets");
-  }, []);
 
   if (session.status === "loading") {
     return <Shell step="">{<div className="pane"><p className="hint">Loading…</p></div>}</Shell>;
@@ -232,7 +312,7 @@ export default function Setup() {
           onOpenStay={(s) => openEditStay(s, "now")}
           onAddStay={() => openAddStay("now", days[index]?.date)}
           onOpenLeg={(key) => openLeg(key, "now")}
-          onOpenTrip={() => setView("chain")}
+          onOpenTrip={() => onTab("trip")}
         />
       </Shell>
     );
@@ -250,8 +330,11 @@ export default function Setup() {
     return (
       <Basics
         trip={trip} editing={Boolean(trip)}
-        onBack={() => setView(trip ? "chain" : "welcome")}
-        onSave={(next) => { setTrip(next); setView("chain"); }}
+        onBack={() => (trip ? leaveSub(() => setView("chain")) : setView("welcome"))}
+        onSave={(next) => {
+          if (trip) leaveSub(() => { setTrip(next); setView("chain"); });
+          else { setTrip(next); onTab("trip"); } // first run: Trip, with back leading to Now
+        }}
       />
     );
   }
@@ -260,8 +343,8 @@ export default function Setup() {
     return (
       <StayForm
         draft={draft} setDraft={setDraft} editing={Boolean(editingId)}
-        onCancel={() => { setDraft(null); setEditingId(null); setView(back); }}
-        onDelete={deleteStay} onSave={commitStay}
+        onCancel={() => leaveSub(() => { setDraft(null); setEditingId(null); setView(back); })}
+        onDelete={() => leaveSub(deleteStay)} onSave={() => leaveSub(commitStay)}
       />
     );
   }
@@ -273,7 +356,7 @@ export default function Setup() {
         <LegForm
           leg={leg}
           onChange={(hops) => setLegFills((p) => ({ ...p, [activeLeg]: hops }))}
-          onDone={() => { setActiveLeg(null); setView(back); }}
+          onDone={() => leaveSub(() => { setActiveLeg(null); setView(back); })}
         />
       );
     }
@@ -292,8 +375,8 @@ export default function Setup() {
             <span className="flag ok">Saved</span>
           </div>
           <div className="btnrow stack">
-            <button className="fill" onClick={() => { setDayIdx(null); setView("now"); }}>See today</button>
-            <button className="ghost" onClick={() => setView("chain")}>Back to my trip</button>
+            <button className="fill" onClick={() => leaveSub(() => { setDayIdx(null); onTab("now"); })}>See today</button>
+            <button className="ghost" onClick={() => leaveSub(() => setView("chain"))}>Back to my trip</button>
           </div>
         </div>
       </Shell>
@@ -304,7 +387,7 @@ export default function Setup() {
   return (
     <Shell step="TRIP" save={{ state: saveState, error: saveError }} tab="trip" onTab={onTab}>
       <div className="pane">
-        <button className="title-edit" onClick={() => setView("basics")}>
+        <button className="title-edit" onClick={() => enterSub("basics")}>
           <h1 className="ask">{trip?.name || "Your trip"}</h1>
           <span className="title-sub">
             {trip?.originCity ? `from ${trip.originCity}` : "add where you fly from"}
@@ -334,7 +417,7 @@ export default function Setup() {
 
         <div className="btnrow stack">
           <button className="fill" onClick={() => openAddStay("chain")}>Add a stay</button>
-          <button className="ghost" disabled={sorted.length === 0} onClick={() => setView("done")}>Done</button>
+          <button className="ghost" disabled={sorted.length === 0} onClick={() => enterSub("done")}>Done</button>
         </div>
       </div>
     </Shell>
