@@ -135,6 +135,15 @@ export function hopEnds(leg: Leg, i: number): { from?: string; to?: string } {
   };
 }
 
+/**
+ * Whether a ticket's two ends must stack rather than share a line. Place names
+ * never shrink or break mid-word, so past 14 characters together — Bangkok and
+ * Bangalore — they go one above the other. Mirrors STACK_AT in the design system.
+ */
+export function stackEnds(from?: string, to?: string): boolean {
+  return (from?.length ?? 0) + (to?.length ?? 0) > 14;
+}
+
 /** "second", for "Your second night in Koh Phangan". */
 export function ordinal(n: number): string {
   return ["first", "second", "third", "fourth", "fifth", "sixth", "seventh"][n - 1] ?? `${n}th`;

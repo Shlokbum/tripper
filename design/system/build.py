@@ -69,6 +69,14 @@ CSS = r"""
 .tp-end{display:flex;flex-direction:column;gap:2px;} .tp-end.to{align-items:flex-end;}
 .tp-endpoint{font-family:var(--font-display);font-size:18px;line-height:1.2;font-weight:700;}
 .tp-dash{width:44px;margin-bottom:20px;border-top:2px dashed var(--line-dashed);}
+/* Stacked ends: departure above arrival, each with its time on the right.
+   Always on the hero ticket; on a small ticket when the names are too long to share a line. */
+.tp-stops{display:flex;flex-direction:column;}
+.tp-stop{display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-12);}
+.tp-stop .tp-lines{min-width:0;}
+.tp-stop .tp-endpoint{overflow-wrap:anywhere;}
+.tp-time{flex-shrink:0;font-family:var(--font-display);font-size:18px;line-height:1.2;font-weight:700;}
+.tp-stop-link{height:14px;margin:4px 0 4px 10px;border-left:2px dashed var(--line-dashed);}
 .tp-perf{position:relative;margin:0 var(--space-14);border-top:2px dashed var(--line-dashed);}
 .tp-perf::before,.tp-perf::after{content:"";position:absolute;top:-9px;width:16px;height:16px;border-radius:var(--radius-circle);background:var(--surface);}
 .tp-perf::before{left:-23px;} .tp-perf::after{right:-23px;}
@@ -105,8 +113,8 @@ CSS = r"""
 .tp-screen{padding:var(--space-16) var(--space-20) var(--space-24);display:flex;flex-direction:column;gap:var(--space-14);}
 .tp-ticket.hero .tp-ticket-top{padding:var(--space-16) var(--space-16) 18px;gap:var(--space-14);}
 .tp-ticket.hero .tp-endpoint{font-size:26px;line-height:1.1;}
-.tp-ticket.hero .tp-ends{align-items:start;}
-.tp-ticket.hero .tp-dash{margin:14px 0 0;}
+.tp-ticket.hero .tp-time{font-size:22px;}
+.tp-ticket.hero .tp-stop-link{height:18px;margin:6px 0 6px 12px;}
 .tp-code{display:flex;align-items:center;justify-content:space-between;gap:var(--space-12);padding:var(--space-12) var(--space-16) var(--space-14);}
 .tp-code-value{display:block;font-family:var(--font-display);font-size:22px;line-height:1.2;font-weight:700;letter-spacing:.08em;}
 .tp-copy{flex-shrink:0;min-height:var(--size-touch);padding:0 var(--space-16);border-radius:var(--radius-pill);border:0;background:var(--brand-soft);color:var(--brand);font:700 13px/18px var(--font-text);cursor:pointer;display:flex;align-items:center;gap:var(--space-6);}
@@ -222,13 +230,26 @@ def prompt(ic, item, meta):
     return (f'<button type="button" class="tp-prompt"><span class="tp-well">{icon(ic)}</span>'
             f'<span class="tp-lines"><span class="tp-item">{item}</span><span class="tp-meta">{meta}</span></span></button>')
 
+# Two names share a line only while they fit: past 14 characters together they stack.
+STACK_AT = 14
+
+def stops(frm, dep, to, arr, frm_meta="", to_meta=""):
+    def stop(name, meta, time):
+        m = f'<span class="tp-meta">{meta}</span>' if meta else ""
+        return (f'<div class="tp-stop"><span class="tp-lines"><span class="tp-endpoint">{name}</span>{m}</span>'
+                f'<span class="tp-time">{time}</span></div>')
+    return (f'<div class="tp-stops">{stop(frm, frm_meta, dep)}'
+            f'<div class="tp-stop-link" aria-hidden="true"></div>{stop(to, to_meta, arr)}</div>')
+
 def ticket(ic, mode, number, frm, dep, to, arr, ref_label, ref):
+    ends = (stops(frm, dep, to, arr) if len(frm) + len(to) > STACK_AT else
+            f'<div class="tp-ends"><span class="tp-end"><span class="tp-endpoint">{frm}</span><span class="tp-meta">{dep}</span></span>'
+            f'<span class="tp-dash" aria-hidden="true"></span>'
+            f'<span class="tp-end to"><span class="tp-endpoint">{to}</span><span class="tp-meta">{arr}</span></span></div>')
     return (f'<div class="tp-ticket"><div class="tp-ticket-top">'
             f'<div class="tp-ticket-head"><span class="tp-ticket-mode"><span class="tp-well">{icon(ic)}</span>{mode}</span>'
             f'<span class="tp-ticket-no">{number}</span></div>'
-            f'<div class="tp-ends"><span class="tp-end"><span class="tp-endpoint">{frm}</span><span class="tp-meta">{dep}</span></span>'
-            f'<span class="tp-dash" aria-hidden="true"></span>'
-            f'<span class="tp-end to"><span class="tp-endpoint">{to}</span><span class="tp-meta">{arr}</span></span></div></div>'
+            f'{ends}</div>'
             f'<div class="tp-perf" aria-hidden="true"></div>'
             f'<div class="tp-ticket-foot"><span>{ref_label}</span><b>{ref}</b></div></div>')
 
@@ -247,9 +268,7 @@ def hero_ticket():
     return (f'<div class="tp-ticket hero"><div class="tp-ticket-top">'
             f'<div class="tp-ticket-head"><span class="tp-ticket-mode"><span class="tp-well">{icon("flight")}</span>Flight</span>'
             f'<span class="tp-ticket-no">[AIRLINE] [FLIGHT NO.]</span></div>'
-            f'<div class="tp-ends"><span class="tp-end"><span class="tp-endpoint">Phuket</span><span class="tp-meta">Terminal D</span><span class="tp-item">[DEPARTS]</span></span>'
-            f'<span class="tp-dash" aria-hidden="true"></span>'
-            f'<span class="tp-end to"><span class="tp-endpoint">Bangkok</span><span class="tp-meta">Don Mueang</span><span class="tp-item">[ARRIVES]</span></span></div></div>'
+            f'{stops("Bangkok", "[DEPARTS]", "Bangalore", "[ARRIVES]", "Suvarnabhumi", "Terminal 1")}</div>'
             f'<div class="tp-perf" aria-hidden="true"></div>'
             f'<div class="tp-code"><span class="tp-lines"><span class="tp-label">PNR</span><span class="tp-code-value">[PNR]</span></span>'
             f'<button type="button" class="tp-copy">{icon("copy",16)}Copy</button></div></div>')
@@ -507,8 +526,11 @@ Every leg of today's movement, in order, joined by a dotted line.
 - Don't mark any leg as a warning. Missing is not wrong.
 """)
 
-write("Ticket", '<!-- @dsCard group="Transit" height=170 width=390 subtitle="A leg with details" -->',
-  ticket("flight", "Flight", "[AIRLINE] [FLIGHT NO.]", "Phuket", "[DEPARTS]", "Bangkok", "[ARRIVES]", "PNR", "[PNR]"),
+write("Ticket", '<!-- @dsCard group="Transit" height=390 width=390 subtitle="Short names share a line; long ones stack" -->',
+  '<div style="display:flex;flex-direction:column;gap:12px;">'
+  + ticket("flight", "Flight", "[AIRLINE] [FLIGHT NO.]", "Phuket", "[DEPARTS]", "Bangkok", "[ARRIVES]", "PNR", "[PNR]")
+  + ticket("flight", "Flight", "[AIRLINE] [FLIGHT NO.]", "Bangkok", "[DEPARTS]", "Bangalore", "[ARRIVES]", "PNR", "[PNR]")
+  + '</div>',
   """# Ticket
 
 A leg you've added details for, drawn as a ticket stub: the operator and number, both ends with their times, and the reference below the perforation.
@@ -517,13 +539,14 @@ A leg you've added details for, drawn as a ticket stub: the operator and number,
 
 - Do use place names for the ends, not airport codes, unless the airport itself matters.
 - Show only fields that were entered. With no times, drop the time lines; with no reference, drop the perforation and footer.
-- The same ticket, larger, is the Tickets tab.
+- Two ends share a line only while they fit. When the names together run past 14 characters — Bangkok and Bangalore — stack them: departure above arrival, each time on the right. Never shrink or clip a place name to make it fit.
+- On the TicketScreen the ends are always stacked, at the larger size.
 """)
 
 write("TicketScreen", '<!-- @dsCard group="Screens" height=1240 width=390 subtitle="One flight, everything you need for it" -->',
   '<div style="width:390px;display:flex;flex-direction:column;">'
   + f'<div class="tp-head"><button type="button" class="tp-back" aria-label="Back">{icon("prev",20)}</button>'
-  + '<span class="tp-lines"><span class="tp-head-title">Flight · Wed 30 Sep</span><span class="tp-meta">Koh Phi Phi → Pattaya, leg 2 of 3</span></span></div>'
+  + '<span class="tp-lines"><span class="tp-head-title">Flight · Sun 4 Oct</span><span class="tp-meta">Bangkok → Bangalore</span></span></div>'
   + '<div class="tp-screen">' + hero_ticket()
   + '<div class="tp-actions">'
   + f'<a class="tp-act primary" href="#">{icon("map",17)}Airport</a>'

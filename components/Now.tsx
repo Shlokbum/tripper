@@ -6,7 +6,7 @@
 import { useRef, type CSSProperties } from "react";
 import { dayName, daysBetween, formatShort } from "@/lib/dates";
 import type { Leg } from "@/lib/chain";
-import { gapAfter, hasDetails, hopEnds, ordinal, type DayPlan } from "@/lib/days";
+import { gapAfter, hasDetails, hopEnds, ordinal, stackEnds, type DayPlan } from "@/lib/days";
 import { placeSize, sceneFor, type Shape } from "@/lib/scenes";
 import { mapsUrl, telUrl, whatsappUrl } from "@/lib/maps";
 import { HOP_LABELS, type Hop, type Stay } from "@/lib/types";
@@ -268,7 +268,10 @@ export function Ticket({ hop, from, to, onClick }: {
           <span className="tp-ticket-mode"><span className="tp-well"><Icon name={MODE_ICON[mode]} /></span>{mode}</span>
           {number && <span className="tp-ticket-no">{number}</span>}
         </div>
-        {hasEnds && (
+        {hasEnds && stackEnds(from, to) && (
+          <Stops from={from} to={to} depart={hop.departTime} arrive={hop.arriveTime} />
+        )}
+        {hasEnds && !stackEnds(from, to) && (
           <div className="tp-ends">
             <span className="tp-end">
               <span className="tp-endpoint">{from ?? "—"}</span>
@@ -290,6 +293,28 @@ export function Ticket({ hop, from, to, onClick }: {
         </>
       )}
     </button>
+  );
+}
+
+/** Departure above arrival, each with its time on the right. Never overlaps. */
+export function Stops({ from, to, depart, arrive, fromMeta, toMeta }: {
+  from?: string; to?: string; depart?: string; arrive?: string; fromMeta?: string; toMeta?: string;
+}) {
+  const stop = (name: string | undefined, meta: string | undefined, time: string | undefined) => (
+    <div className="tp-stop">
+      <span className="tp-lines">
+        <span className="tp-endpoint">{name ?? "—"}</span>
+        {meta && <span className="tp-meta">{meta}</span>}
+      </span>
+      {time && <span className="tp-time">{time}</span>}
+    </div>
+  );
+  return (
+    <div className="tp-stops">
+      {stop(from, fromMeta, depart)}
+      <div className="tp-stop-link" aria-hidden="true" />
+      {stop(to, toMeta, arrive)}
+    </div>
   );
 }
 

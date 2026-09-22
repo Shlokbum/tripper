@@ -11,6 +11,7 @@ import { boardingSlots, docsFor, flightStatusUrl, placeSearchUrl, type HopRef, t
 import { telUrl, whatsappUrl } from "@/lib/maps";
 import { HOP_LABELS, type DocKind, type TripDoc } from "@/lib/types";
 import { Icon, MODE_ICON } from "./Icons";
+import { Stops } from "./Now";
 
 export default function TicketScreen({ hopRef, travellers, docs, next, onBack, onEdit, onNext, onUpload, onView }: {
   hopRef: HopRef;
@@ -57,19 +58,11 @@ export default function TicketScreen({ hopRef, travellers, docs, next, onBack, o
               <span className="tp-ticket-mode"><span className="tp-well"><Icon name={MODE_ICON[mode]} /></span>{mode}</span>
               {number && <span className="tp-ticket-no">{number}</span>}
             </div>
-            <div className="tp-ends">
-              <span className="tp-end">
-                <span className="tp-endpoint">{ends.from ?? "—"}</span>
-                {hop.fromTerminal && <span className="tp-meta">Terminal {hop.fromTerminal}</span>}
-                {hop.departTime && <span className="tp-item">{hop.departTime}</span>}
-              </span>
-              <span className="tp-dash" aria-hidden="true" />
-              <span className="tp-end to">
-                <span className="tp-endpoint">{ends.to ?? "—"}</span>
-                {hop.toTerminal && <span className="tp-meta">Terminal {hop.toTerminal}</span>}
-                {hop.arriveTime && <span className="tp-item">{hop.arriveTime}</span>}
-              </span>
-            </div>
+            <Stops
+              from={ends.from} to={ends.to} depart={hop.departTime} arrive={hop.arriveTime}
+              fromMeta={hop.fromTerminal ? `Terminal ${hop.fromTerminal}` : undefined}
+              toMeta={hop.toTerminal ? `Terminal ${hop.toTerminal}` : undefined}
+            />
           </div>
           {/* 2. At the counter */}
           {hop.bookingRef && (

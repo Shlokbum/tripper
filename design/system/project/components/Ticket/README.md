@@ -6,4 +6,5 @@ A leg you've added details for, drawn as a ticket stub: the operator and number,
 
 - Do use place names for the ends, not airport codes, unless the airport itself matters.
 - Show only fields that were entered. With no times, drop the time lines; with no reference, drop the perforation and footer.
-- The same ticket, larger, is the Tickets tab.
+- Two ends share a line only while they fit. When the names together run past 14 characters — Bangkok and Bangalore — stack them: departure above arrival, each time on the right. Never shrink or clip a place name to make it fit.
+- On the TicketScreen the ends are always stacked, at the larger size.

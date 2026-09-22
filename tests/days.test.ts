@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildDays, gapAfter, hasDetails, hopEnds, openingIndex } from "../lib/days";
+import { buildDays, gapAfter, hasDetails, hopEnds, openingIndex, stackEnds } from "../lib/days";
 import { placeSize, sceneFor } from "../lib/scenes";
 import type { Hop, Stay, Trip } from "../lib/types";
 
@@ -167,6 +167,15 @@ describe("hops", () => {
     expect(hopEnds(leg, 0)).toEqual({ from: "Koh Phi Phi", to: "Phuket" });
     expect(hopEnds(leg, 1)).toEqual({ from: "Phuket", to: "Bangkok" });
     expect(hopEnds(leg, 2)).toEqual({ from: "Bangkok", to: "Pattaya" });
+  });
+});
+
+describe("ticket ends", () => {
+  it("share a line while short, stack once they'd collide", () => {
+    expect(stackEnds("Phuket", "Bangkok")).toBe(false);
+    expect(stackEnds("Bangkok", "Bangalore")).toBe(true);
+    expect(stackEnds("Koh Phi Phi", "Phuket")).toBe(true);
+    expect(stackEnds(undefined, "Pattaya")).toBe(false);
   });
 });
 

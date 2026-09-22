@@ -64,6 +64,14 @@
 .tp-end{display:flex;flex-direction:column;gap:2px;} .tp-end.to{align-items:flex-end;}
 .tp-endpoint{font-family:var(--font-display);font-size:18px;line-height:1.2;font-weight:700;}
 .tp-dash{width:44px;margin-bottom:20px;border-top:2px dashed var(--line-dashed);}
+/* Stacked ends: departure above arrival, each with its time on the right.
+   Always on the hero ticket; on a small ticket when the names are too long to share a line. */
+.tp-stops{display:flex;flex-direction:column;}
+.tp-stop{display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-12);}
+.tp-stop .tp-lines{min-width:0;}
+.tp-stop .tp-endpoint{overflow-wrap:anywhere;}
+.tp-time{flex-shrink:0;font-family:var(--font-display);font-size:18px;line-height:1.2;font-weight:700;}
+.tp-stop-link{height:14px;margin:4px 0 4px 10px;border-left:2px dashed var(--line-dashed);}
 .tp-perf{position:relative;margin:0 var(--space-14);border-top:2px dashed var(--line-dashed);}
 .tp-perf::before,.tp-perf::after{content:"";position:absolute;top:-9px;width:16px;height:16px;border-radius:var(--radius-circle);background:var(--surface);}
 .tp-perf::before{left:-23px;} .tp-perf::after{right:-23px;}
@@ -100,8 +108,8 @@
 .tp-screen{padding:var(--space-16) var(--space-20) var(--space-24);display:flex;flex-direction:column;gap:var(--space-14);}
 .tp-ticket.hero .tp-ticket-top{padding:var(--space-16) var(--space-16) 18px;gap:var(--space-14);}
 .tp-ticket.hero .tp-endpoint{font-size:26px;line-height:1.1;}
-.tp-ticket.hero .tp-ends{align-items:start;}
-.tp-ticket.hero .tp-dash{margin:14px 0 0;}
+.tp-ticket.hero .tp-time{font-size:22px;}
+.tp-ticket.hero .tp-stop-link{height:18px;margin:6px 0 6px 12px;}
 .tp-code{display:flex;align-items:center;justify-content:space-between;gap:var(--space-12);padding:var(--space-12) var(--space-16) var(--space-14);}
 .tp-code-value{display:block;font-family:var(--font-display);font-size:22px;line-height:1.2;font-weight:700;letter-spacing:.08em;}
 .tp-copy{flex-shrink:0;min-height:var(--size-touch);padding:0 var(--space-16);border-radius:var(--radius-pill);border:0;background:var(--brand-soft);color:var(--brand);font:700 13px/18px var(--font-text);cursor:pointer;display:flex;align-items:center;gap:var(--space-6);}
