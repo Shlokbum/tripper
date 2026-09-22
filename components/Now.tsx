@@ -8,7 +8,7 @@ import { dayName, daysBetween, formatShort } from "@/lib/dates";
 import type { Leg } from "@/lib/chain";
 import { gapAfter, hasDetails, hopEnds, ordinal, type DayPlan } from "@/lib/days";
 import { placeSize, sceneFor, type Shape } from "@/lib/scenes";
-import { directionsUrl, mapsUrl, telUrl } from "@/lib/maps";
+import { mapsUrl, telUrl, whatsappUrl } from "@/lib/maps";
 import { HOP_LABELS, type Hop, type Stay } from "@/lib/types";
 import { Icon, MODE_ICON } from "./Icons";
 
@@ -326,6 +326,8 @@ function StayCard({ stay, night, onEdit }: {
     ? night.n === 1 ? `${night.of} nights` : `night ${night.n} of ${night.of}`
     : "1 night";
   const target = { ...stay, hotelName: stay.hotelName || stay.placeName };
+  const wa = stay.phone ? whatsappUrl(stay.phone) : undefined;
+  const actionCount = 1 + (stay.phone ? 1 : 0) + (wa ? 1 : 0);
 
   return (
     <div className="tp-stay">
@@ -337,14 +339,18 @@ function StayCard({ stay, night, onEdit }: {
         <span className="tp-chip brand">{nights}</span>
       </div>
 
-      <div className={`tp-actions${stay.phone ? "" : " two"}`}>
-        <a className="tp-act primary" href={directionsUrl(target)} target="_blank" rel="noreferrer">
-          <Icon name="directions" size={17} />Go
-        </a>
-        {stay.phone && <a className="tp-act" href={telUrl(stay.phone)}><Icon name="call" size={17} />Call</a>}
-        <a className="tp-act" href={mapsUrl(target)} target="_blank" rel="noreferrer">
+      {/* Map is the one primary action: directions are a tap away on the Maps
+          place page. A bare directions link hung on Android instead of routing. */}
+      <div className={`tp-actions${actionCount === 1 ? " one" : actionCount === 2 ? " two" : ""}`}>
+        <a className="tp-act primary" href={mapsUrl(target)} target="_blank" rel="noreferrer">
           <Icon name="map" size={17} />Map
         </a>
+        {stay.phone && <a className="tp-act" href={telUrl(stay.phone)}><Icon name="call" size={17} />Call</a>}
+        {wa && (
+          <a className="tp-act" href={wa} target="_blank" rel="noreferrer">
+            <Icon name="whatsapp" size={17} />WhatsApp
+          </a>
+        )}
       </div>
 
       {stay.notes && (

@@ -6,7 +6,7 @@ Tripper is a phone-first trip workspace built for **use-time**, not plan-time: t
 2. **A day belongs to where you sleep that night.** The poster names tonight's place. That one rule settles every multi-city day: 30 Sep passes through Koh Phi Phi, Phuket and Bangkok, and the poster simply says **Pattaya**, with "from Koh Phi Phi, via Phuket and Bangkok" beneath it. The last day's poster is home — Bangalore, "Tonight · Home" — above the flight that gets you there.
 3. **The poster is the place; the sheet is the facts.** The top of every day is a flat, screen-printed scene that says *where*. The white sheet that rises over it says *what to do*: addresses, tickets, buttons. Emotion above, utility below — never mixed.
 4. **Missing is not wrong.** Ferries and taxis get sorted on the day; that is the normal case, not a problem. Absent information is shown calmly, never in warning colours. `signal` exists only for things that are actually broken.
-5. **Link out; don't rebuild.** Directions, maps and calls open Google Maps and the phone dialler. Tripper holds the facts Maps doesn't know — the booking, the host's directions, the PNR — and hands off the rest.
+5. **Link out; don't rebuild.** Maps, calls and messages open Google Maps, the phone dialler and WhatsApp. Tripper holds the facts Maps doesn't know — the booking, the host's directions, the PNR — and hands off the rest.
 
 ## Anatomy of a day screen
 
@@ -63,7 +63,7 @@ The design was chosen from three directions. They no longer compete; each has on
 
 - Tripper is **light-only**. The poster supplies all the colour; the sheet stays `surface`.
 - Text is `ink` or `ink-muted`. Nothing else is a text colour in the sheet except `brand` on `brand-soft` and `on-chip` on `chip`.
-- **One primary action per card**, filled `brand` with `on-brand` text: Go. Every other action is `brand-soft` with `brand` text: Call, Map.
+- **One primary action per card**, filled `brand` with `on-brand` text: Map. Every other action is `brand-soft` with `brand` text: Call, WhatsApp.
 - `signal` on `signal-soft` is reserved for real failures — a save that didn't happen. It is not for missing information.
 - Borders are `line`. Dashed edges, perforations and hop connectors are `line-dashed`, which is decorative: the text beside it must carry the meaning.
 

@@ -248,8 +248,12 @@ button.now-aside.link {
   font-size:min(var(--base, 54px), calc((min(100vw, 460px) - 44px) / (var(--len, 7) * 0.84)));
 }
 .tp-actions.two { grid-template-columns:repeat(2,minmax(0,1fr)); }
+.tp-actions.one { grid-template-columns:1fr; }
 button.tp-ticket { width:100%; padding:0; text-align:left; font:inherit; color:var(--ink); cursor:pointer; }
 .tp-stay .linkish { align-self:flex-start; }
 .tickets { gap:18px; }
 .ticket-group { display:flex; flex-direction:column; gap:10px; }
 .tp-tabs { position:sticky; bottom:0; z-index:5; padding-bottom:env(safe-area-inset-bottom); }
+/* Three actions share a row. On the narrowest phones the labels keep the room. */
+.tp-act { min-width:0; white-space:nowrap; }
+@media (max-width: 350px) { .tp-actions .tp-act svg { display:none; } }

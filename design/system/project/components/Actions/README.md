@@ -1,9 +1,10 @@
 # Actions
 
-The three things you do with a place: go there, call it, see it on a map.
+The three things you do with a stay: open it in Maps, call it, message or call it on WhatsApp.
 
-**Provide:** a Google Maps directions link (`/maps/dir/?api=1&destination=…`, coordinates first), a `tel:` link in international form, and a Google Maps place link using the place id.
+**Provide:** a Google Maps place link using the place id (`/maps/search/?api=1&query=…&query_place_id=…`), a `tel:` link in international form, and a `https://wa.me/<digits>` link from the same number.
 
-- Go is the one primary action — filled `brand`. Call and Map are `brand-soft`.
-- Leave out Call when there's no number; the other two stay the same width.
-- Don't rebuild maps or directions in the app — these links hand off to Maps and the dialler.
+- Map is the one primary action — filled `brand`. Directions are one tap away on the Maps place page, so there is no separate Go button: a bare `/maps/dir/` link hung on Android instead of routing.
+- Call and WhatsApp are `brand-soft`. Both need the phone number; with no number, Map fills the row alone.
+- WhatsApp needs the country code. A local number starting with 0 gets the trip country's code (66 for Thailand).
+- Don't rebuild maps, directions or messaging in the app — these links hand off to Maps, the dialler and WhatsApp.
