@@ -80,8 +80,17 @@ CSS = r"""
 .tp-perf{position:relative;margin:0 var(--space-14);border-top:2px dashed var(--line-dashed);}
 .tp-perf::before,.tp-perf::after{content:"";position:absolute;top:-9px;width:16px;height:16px;border-radius:var(--radius-circle);background:var(--surface);}
 .tp-perf::before{left:-23px;} .tp-perf::after{right:-23px;}
-.tp-ticket-foot{padding:11px var(--space-14) var(--space-12);display:flex;justify-content:space-between;align-items:baseline;font-size:13px;line-height:18px;}
-.tp-ticket-foot span{color:var(--ink-muted);} .tp-ticket-foot b{letter-spacing:.06em;}
+.tp-ticket-foot{padding:11px var(--space-14) var(--space-12);display:flex;justify-content:space-between;align-items:center;font-size:13px;line-height:18px;}
+.tp-ticket-foot>span{color:var(--ink-muted);} .tp-ticket-foot b{letter-spacing:.06em;}
+.tp-ref{display:flex;align-items:center;gap:var(--space-8);}
+/* A tappable ticket: one hit area under the whole card, so the copy button
+   beside the reference is the only other thing a tap can land on. */
+.tp-ticket-hit{position:absolute;inset:0;border:0;padding:0;background:transparent;border-radius:inherit;cursor:pointer;}
+.tp-ticket.tap>*{pointer-events:none;}
+.tp-ticket.tap .tp-ticket-hit,.tp-ticket.tap .tp-ref,.tp-ticket.tap .tp-copy{pointer-events:auto;}
+.tp-copy{flex-shrink:0;border:0;padding:0;background:transparent;color:var(--brand);cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.tp-copy.icon{position:relative;width:30px;height:30px;margin:-6px -6px -6px 0;border-radius:var(--radius-circle);}
+.tp-copy.icon::after{content:"";position:absolute;inset:-7px;}
 
 /* ---- journey ---- */
 .tp-journey{display:flex;flex-direction:column;}
@@ -117,7 +126,7 @@ CSS = r"""
 .tp-ticket.hero .tp-stop-link{height:18px;margin:6px 0 6px 12px;}
 .tp-code{display:flex;align-items:center;justify-content:space-between;gap:var(--space-12);padding:var(--space-12) var(--space-16) var(--space-14);}
 .tp-code-value{display:block;font-family:var(--font-display);font-size:22px;line-height:1.2;font-weight:700;letter-spacing:.08em;}
-.tp-copy{flex-shrink:0;min-height:var(--size-touch);padding:0 var(--space-16);border-radius:var(--radius-pill);border:0;background:var(--brand-soft);color:var(--brand);font:700 13px/18px var(--font-text);cursor:pointer;display:flex;align-items:center;gap:var(--space-6);}
+.tp-copy.wide{min-height:var(--size-touch);padding:0 var(--space-16);border-radius:var(--radius-pill);background:var(--brand-soft);font:700 13px/18px var(--font-text);gap:var(--space-6);}
 .tp-edit{min-height:var(--size-action);border-radius:var(--radius-md);border:1px solid var(--line);background:var(--surface);color:var(--brand);font:700 14px/18px var(--font-text);cursor:pointer;}
 .tp-viewer{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;background:var(--surface);}
 .tp-viewer-body{flex:1;overflow:auto;padding:var(--space-12);display:flex;flex-direction:column;align-items:center;gap:var(--space-12);}
@@ -151,6 +160,7 @@ ICONS = {  # name: (stroke width, inner markup)
   "file":       (2,   '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5"></path><path d="M9 13h6"></path><path d="M9 17h4"></path>'),
   "upload":     (2,   '<path d="M12 16V4"></path><path d="M7 9l5-5 5 5"></path><path d="M5 20h14"></path>'),
   "copy":       (2,   '<rect x="9" y="9" width="11" height="11" rx="2"></rect><path d="M5 15V6a2 2 0 0 1 2-2h9"></path>'),
+  "tick":       (2.2, '<path d="M5 12.5l4.5 4.5L19 7"></path>'),
   "status":     (2,   '<path d="M3 12h4l3-8 4 16 3-8h4"></path>'),
   "link":       (2,   '<path d="M14 4h6v6"></path><path d="M20 4l-9 9"></path><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"></path>'),
   "add":        (2,   '<path d="M12 5v14"></path><path d="M5 12h14"></path>'),
@@ -241,17 +251,23 @@ def stops(frm, dep, to, arr, frm_meta="", to_meta=""):
     return (f'<div class="tp-stops">{stop(frm, frm_meta, dep)}'
             f'<div class="tp-stop-link" aria-hidden="true"></div>{stop(to, to_meta, arr)}</div>')
 
+def copy_icon(what="booking reference"):
+    return (f'<button type="button" class="tp-copy icon" aria-label="Copy {what}">{icon("copy",17)}</button>')
+
 def ticket(ic, mode, number, frm, dep, to, arr, ref_label, ref):
     ends = (stops(frm, dep, to, arr) if len(frm) + len(to) > STACK_AT else
             f'<div class="tp-ends"><span class="tp-end"><span class="tp-endpoint">{frm}</span><span class="tp-meta">{dep}</span></span>'
             f'<span class="tp-dash" aria-hidden="true"></span>'
             f'<span class="tp-end to"><span class="tp-endpoint">{to}</span><span class="tp-meta">{arr}</span></span></div>')
-    return (f'<div class="tp-ticket"><div class="tp-ticket-top">'
+    return (f'<div class="tp-ticket tap">'
+            f'<button type="button" class="tp-ticket-hit" aria-label="{mode} {frm} to {to}"></button>'
+            f'<div class="tp-ticket-top">'
             f'<div class="tp-ticket-head"><span class="tp-ticket-mode"><span class="tp-well">{icon(ic)}</span>{mode}</span>'
             f'<span class="tp-ticket-no">{number}</span></div>'
             f'{ends}</div>'
             f'<div class="tp-perf" aria-hidden="true"></div>'
-            f'<div class="tp-ticket-foot"><span>{ref_label}</span><b>{ref}</b></div></div>')
+            f'<div class="tp-ticket-foot"><span>{ref_label}</span>'
+            f'<div class="tp-ref"><b>{ref}</b>{copy_icon(ref_label.lower())}</div></div></div>')
 
 LINK = '<div class="tp-link" aria-hidden="true"><i></i></div>'
 
@@ -271,7 +287,7 @@ def hero_ticket():
             f'{stops("Bangkok", "[DEPARTS]", "Bangalore", "[ARRIVES]", "Suvarnabhumi", "Terminal 1")}</div>'
             f'<div class="tp-perf" aria-hidden="true"></div>'
             f'<div class="tp-code"><span class="tp-lines"><span class="tp-label">PNR</span><span class="tp-code-value">[PNR]</span></span>'
-            f'<button type="button" class="tp-copy">{icon("copy",16)}Copy</button></div></div>')
+            f'<button type="button" class="tp-copy wide">{icon("copy",16)}Copy</button></div></div>')
 
 
 VILLA_DIR = "https://www.google.com/maps/dir/?api=1&amp;destination=Villa%20Archie%2C%20Koh%20Phangan"
@@ -541,6 +557,8 @@ A leg you've added details for, drawn as a ticket stub: the operator and number,
 - Show only fields that were entered. With no times, drop the time lines; with no reference, drop the perforation and footer.
 - Two ends share a line only while they fit. When the names together run past 14 characters — Bangkok and Bangalore — stack them: departure above arrival, each time on the right. Never shrink or clip a place name to make it fit.
 - On the TicketScreen the ends are always stacked, at the larger size.
+- A reference is always copyable: an icon-only copy button beside it here, a labelled one on the TicketScreen. The icon turns to a tick for a moment after the tap.
+- Tapping the ticket opens the hop. The whole card is one hit area laid underneath, so the copy button is the only other thing a tap can land on.
 """)
 
 write("TicketScreen", '<!-- @dsCard group="Screens" height=1240 width=390 subtitle="One flight, everything you need for it" -->',

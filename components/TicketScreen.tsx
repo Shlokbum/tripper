@@ -10,6 +10,7 @@ import { hopEnds } from "@/lib/days";
 import { boardingSlots, docsFor, flightStatusUrl, placeSearchUrl, type HopRef, type NextStep } from "@/lib/hop";
 import { telUrl, whatsappUrl } from "@/lib/maps";
 import { HOP_LABELS, type DocKind, type TripDoc } from "@/lib/types";
+import { CopyCode } from "./Copy";
 import { Icon, MODE_ICON } from "./Icons";
 import { Stops } from "./Now";
 
@@ -162,28 +163,6 @@ function Actions({ items }: { items: (ActionItem | false | undefined | "")[] }) 
           <Icon name={a.icon} size={17} />{a.label}
         </a>
       ))}
-    </div>
-  );
-}
-
-function CopyCode({ label, value }: { label: string; value: string }) {
-  const [copied, setCopied] = useState(false);
-  const copy = async () => {
-    try {
-      await navigator.clipboard.writeText(value);
-      setCopied(true);
-      setTimeout(() => setCopied(false), 1800);
-    } catch { /* clipboard blocked: the code is on screen to read out */ }
-  };
-  return (
-    <div className="tp-code">
-      <span className="tp-lines">
-        <span className="tp-label">{label}</span>
-        <span className="tp-code-value">{value}</span>
-      </span>
-      <button type="button" className="tp-copy" onClick={copy} aria-live="polite">
-        <Icon name="copy" size={16} />{copied ? "Copied" : "Copy"}
-      </button>
     </div>
   );
 }

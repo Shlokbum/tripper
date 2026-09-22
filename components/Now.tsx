@@ -10,6 +10,7 @@ import { gapAfter, hasDetails, hopEnds, ordinal, stackEnds, type DayPlan } from 
 import { placeSize, sceneFor, type Shape } from "@/lib/scenes";
 import { mapsUrl, telUrl, whatsappUrl } from "@/lib/maps";
 import { HOP_LABELS, type Hop, type Stay } from "@/lib/types";
+import { CopyIcon } from "./Copy";
 import { Icon, MODE_ICON } from "./Icons";
 
 export default function Now({ days, index, todayIndex, today, onIndex, onOpenStay, onAddStay, onOpenLeg, onOpenHop, onOpenTrip }: {
@@ -261,8 +262,13 @@ export function Ticket({ hop, from, to, onClick }: {
   const mode = hop.mode!;
   const number = [hop.carrier, hop.reference].filter(Boolean).join(" ");
   const hasEnds = from || to;
+  const refLabel = HOP_LABELS[mode].bookingRef;
   return (
-    <button type="button" className="tp-ticket" onClick={onClick}>
+    // One hit area under the whole card: a button can't hold another, and the
+    // reference needs a copy button of its own.
+    <div className="tp-ticket tap">
+      <button type="button" className="tp-ticket-hit" onClick={onClick}
+              aria-label={[mode, number, route(from, to)].filter(Boolean).join(", ")} />
       <div className="tp-ticket-top">
         <div className="tp-ticket-head">
           <span className="tp-ticket-mode"><span className="tp-well"><Icon name={MODE_ICON[mode]} /></span>{mode}</span>
@@ -289,10 +295,16 @@ export function Ticket({ hop, from, to, onClick }: {
       {hop.bookingRef && (
         <>
           <div className="tp-perf" aria-hidden="true" />
-          <div className="tp-ticket-foot"><span>{HOP_LABELS[mode].bookingRef}</span><b>{hop.bookingRef}</b></div>
+          <div className="tp-ticket-foot">
+            <span>{refLabel}</span>
+            <div className="tp-ref">
+              <b>{hop.bookingRef}</b>
+              <CopyIcon value={hop.bookingRef} what={refLabel} />
+            </div>
+          </div>
         </>
       )}
-    </button>
+    </div>
   );
 }
 

@@ -85,8 +85,17 @@ body{margin:0;background:var(--surface);}
 .tp-perf{position:relative;margin:0 var(--space-14);border-top:2px dashed var(--line-dashed);}
 .tp-perf::before,.tp-perf::after{content:"";position:absolute;top:-9px;width:16px;height:16px;border-radius:var(--radius-circle);background:var(--surface);}
 .tp-perf::before{left:-23px;} .tp-perf::after{right:-23px;}
-.tp-ticket-foot{padding:11px var(--space-14) var(--space-12);display:flex;justify-content:space-between;align-items:baseline;font-size:13px;line-height:18px;}
-.tp-ticket-foot span{color:var(--ink-muted);} .tp-ticket-foot b{letter-spacing:.06em;}
+.tp-ticket-foot{padding:11px var(--space-14) var(--space-12);display:flex;justify-content:space-between;align-items:center;font-size:13px;line-height:18px;}
+.tp-ticket-foot>span{color:var(--ink-muted);} .tp-ticket-foot b{letter-spacing:.06em;}
+.tp-ref{display:flex;align-items:center;gap:var(--space-8);}
+/* A tappable ticket: one hit area under the whole card, so the copy button
+   beside the reference is the only other thing a tap can land on. */
+.tp-ticket-hit{position:absolute;inset:0;border:0;padding:0;background:transparent;border-radius:inherit;cursor:pointer;}
+.tp-ticket.tap>*{pointer-events:none;}
+.tp-ticket.tap .tp-ticket-hit,.tp-ticket.tap .tp-ref,.tp-ticket.tap .tp-copy{pointer-events:auto;}
+.tp-copy{flex-shrink:0;border:0;padding:0;background:transparent;color:var(--brand);cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.tp-copy.icon{position:relative;width:30px;height:30px;margin:-6px -6px -6px 0;border-radius:var(--radius-circle);}
+.tp-copy.icon::after{content:"";position:absolute;inset:-7px;}
 
 /* ---- journey ---- */
 .tp-journey{display:flex;flex-direction:column;}
@@ -122,7 +131,7 @@ body{margin:0;background:var(--surface);}
 .tp-ticket.hero .tp-stop-link{height:18px;margin:6px 0 6px 12px;}
 .tp-code{display:flex;align-items:center;justify-content:space-between;gap:var(--space-12);padding:var(--space-12) var(--space-16) var(--space-14);}
 .tp-code-value{display:block;font-family:var(--font-display);font-size:22px;line-height:1.2;font-weight:700;letter-spacing:.08em;}
-.tp-copy{flex-shrink:0;min-height:var(--size-touch);padding:0 var(--space-16);border-radius:var(--radius-pill);border:0;background:var(--brand-soft);color:var(--brand);font:700 13px/18px var(--font-text);cursor:pointer;display:flex;align-items:center;gap:var(--space-6);}
+.tp-copy.wide{min-height:var(--size-touch);padding:0 var(--space-16);border-radius:var(--radius-pill);background:var(--brand-soft);font:700 13px/18px var(--font-text);gap:var(--space-6);}
 .tp-edit{min-height:var(--size-action);border-radius:var(--radius-md);border:1px solid var(--line);background:var(--surface);color:var(--brand);font:700 14px/18px var(--font-text);cursor:pointer;}
 .tp-viewer{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;background:var(--surface);}
 .tp-viewer-body{flex:1;overflow:auto;padding:var(--space-12);display:flex;flex-direction:column;align-items:center;gap:var(--space-12);}
