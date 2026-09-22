@@ -15,6 +15,7 @@ import Tickets from "@/components/Tickets";
 import { localToday } from "@/lib/now";
 import { buildDays, openingIndex } from "@/lib/days";
 import { mapsUrl } from "@/lib/maps";
+import { fillFromPlace, isUnlinked, needsDetails } from "@/lib/enrich";
 import { HOP_LABELS, SUGGESTED_PLACES, TRANSIT_MODES, type Hop, type PlaceResult, type Stay, type TransitMode, type Trip } from "@/lib/types";
 
 type View = "loading" | "welcome" | "basics" | "now" | "chain" | "tickets" | "stay" | "leg" | "done";
@@ -76,6 +77,32 @@ export default function Setup() {
       // Always open on Now, never where you left off: what is useful depends on
       // the moment, not on what you were last doing.
       setView(s.trip ? "now" : "welcome");
+
+      // Stays linked to a Google listing but missing its phone, address or
+      // location — saved before phones existed, or when a fetch failed — get
+      // the gaps filled. Only empty fields; the save effect persists them.
+      for (const stay of s.stays.filter(needsDetails)) {
+        fetch("/api/places/details", {
+          method: "POST", headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ placeId: stay.hotelPlaceId, localLanguage: "th" }),
+        })
+          .then((r) => r.json())
+          .then((data: { place?: PlaceResult }) => {
+            const place = data.place;
+            if (!alive || !place) return;
+            setStays((prev) => {
+              let changed = false;
+              const next = prev.map((x) => {
+                if (x.id !== stay.id || x.hotelPlaceId !== place.placeId) return x;
+                const filled = fillFromPlace(x, place);
+                if (filled !== x) changed = true;
+                return filled;
+              });
+              return changed ? next : prev;
+            });
+          })
+          .catch(() => { /* offline or no key: try again next time the app opens */ });
+      }
     });
     return () => { alive = false; };
   }, [store, canLoad]);
@@ -596,6 +623,8 @@ function HotelField({ draft, update }: { draft: Draft; update: (p: Partial<Draft
   const [hits, setHits] = useState<Suggestion[]>([]);
   const [configured, setConfigured] = useState<boolean | null>(null);
   const [busy, setBusy] = useState(false);
+  // A stay that opens with a hand-typed hotel says so, until you search again.
+  const [unlinkedNote, setUnlinkedNote] = useState(() => isUnlinked(draft));
   const session = useRef<string>(newId());
 
   useEffect(() => { setQuery(draft.hotelName); }, [draft.hotelName]);
@@ -655,11 +684,19 @@ function HotelField({ draft, update }: { draft: Draft; update: (p: Partial<Draft
       <input id="hh" type="text" autoComplete="off" value={query}
              placeholder={configured === false ? "you can add this later" : "search for your hotel"}
              onChange={(e) => {
+               setUnlinkedNote(false);
                setQuery(e.target.value);
                update({ hotelName: e.target.value, hotelPlaceId: undefined, addressLatin: undefined, addressLocal: undefined, lat: undefined, lng: undefined });
              }} />
 
       {busy && <p className="hint" style={{ marginTop: 6 }}>Looking up the address…</p>}
+
+      {unlinkedNote && configured !== false && (
+        <p className="hint" style={{ marginTop: 6 }}>
+          Not linked to Google Maps, so there&rsquo;s no address or phone to fill in. Search
+          again and pick your hotel from the list.
+        </p>
+      )}
 
       {hits.length > 0 && (
         <div className="sugg" style={{ marginTop: 8 }}>

@@ -71,6 +71,9 @@ Each of these cost us something. Don't relearn them.
 - **Never let a save fail silently.** The top bar reports it.
 - **Never trust the shape of stored data.** Older versions wrote different
   shapes; normalise on load. `normalizeLegFills` is the pattern.
+- **A new field needs a backfill.** Phones were added after stays were saved,
+  so older stays had none until `lib/enrich.ts` filled them on load. When a
+  field comes from an API, fetch it for existing records too — empty fields only.
 - **Test the seams, not the parts.** Every bug that reached this app passed a
   test of its pieces — the API worked while the UI never called it, the load path
   read data the save path never wrote. Clean-slate tests cannot catch a migration
