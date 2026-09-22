@@ -19,6 +19,7 @@ const ICONS = {
   upload: [2, <><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M5 20h14"/></>],
   copy: [2, <><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></>],
   tick: [2.2, <><path d="M5 12.5l4.5 4.5L19 7"/></>],
+  saved: [2, <><path d="M6 3.5h12v17l-6-4.2-6 4.2z"/></>],
   status: [2, <><path d="M3 12h4l3-8 4 16 3-8h4"/></>],
   link: [2, <><path d="M14 4h6v6"/><path d="M20 4l-9 9"/><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></>],
   add: [2, <><path d="M12 5v14"/><path d="M5 12h14"/></>],

@@ -91,6 +91,23 @@ CSS = r"""
 .tp-copy.icon{position:relative;width:30px;height:30px;margin:-6px -6px -6px 0;border-radius:var(--radius-circle);}
 .tp-copy.icon::after{content:"";position:absolute;inset:-7px;}
 
+/* ---- saved places: what you want to do in a place ---- */
+.tp-saves{display:flex;flex-direction:column;gap:var(--space-8);}
+.tp-save{position:relative;display:flex;align-items:center;gap:var(--space-12);padding:var(--space-12) var(--space-14);border-radius:var(--radius-md);background:var(--surface-sunk);border:1px solid var(--line);}
+.tp-save-hit{position:absolute;inset:0;border:0;padding:0;background:transparent;border-radius:inherit;cursor:pointer;}
+.tp-save>*{pointer-events:none;}
+.tp-save .tp-save-hit,.tp-save .tp-act{pointer-events:auto;}
+.tp-save .tp-lines{gap:3px;}
+.tp-save .tp-act{width:auto;flex-shrink:0;padding:0 13px;min-height:38px;font-size:13px;}
+.tp-kind{color:var(--ink-muted);font-weight:700;}
+/* Been there: the same row, stepped back so what's left to do reads first. */
+.tp-save.been{background:transparent;}
+.tp-save.been .tp-item{color:var(--ink-muted);}
+.tp-save.been .tp-well{background:var(--surface-sunk);color:var(--ink-muted);}
+/* A strip of the place's own scene, above its list. */
+.tp-band{position:relative;height:140px;overflow:hidden;overflow:clip;}
+.tp-band .tp-poster{position:absolute;left:0;right:0;top:-150px;}
+
 /* ---- journey ---- */
 .tp-journey{display:flex;flex-direction:column;}
 .tp-link{padding-left:32px;} .tp-link i{display:block;width:0;height:14px;border-left:2px dotted var(--line-dashed);}
@@ -160,6 +177,7 @@ ICONS = {  # name: (stroke width, inner markup)
   "upload":     (2,   '<path d="M12 16V4"></path><path d="M7 9l5-5 5 5"></path><path d="M5 20h14"></path>'),
   "copy":       (2,   '<rect x="9" y="9" width="11" height="11" rx="2"></rect><path d="M5 15V6a2 2 0 0 1 2-2h9"></path>'),
   "tick":       (2.2, '<path d="M5 12.5l4.5 4.5L19 7"></path>'),
+  "saved":      (2,   '<path d="M6 3.5h12v17l-6-4.2-6 4.2z"></path>'),
   "status":     (2,   '<path d="M3 12h4l3-8 4 16 3-8h4"></path>'),
   "link":       (2,   '<path d="M14 4h6v6"></path><path d="M20 4l-9 9"></path><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"></path>'),
   "add":        (2,   '<path d="M12 5v14"></path><path d="M5 12h14"></path>'),
@@ -231,9 +249,10 @@ def poster(place, place_html=None, caption=None, today=1, via=None, prev=True, n
 
 # ---------------------------------------------------------------- pieces
 def stub(mode_icon, item, meta, chip="On the day"):
+    c = f'<span class="tp-chip">{chip}</span>' if chip else ""
     return (f'<button type="button" class="tp-stub"><span class="tp-well">{icon(mode_icon)}</span>'
             f'<span class="tp-lines"><span class="tp-item">{item}</span><span class="tp-meta">{meta}</span></span>'
-            f'<span class="tp-chip">{chip}</span></button>')
+            f'{c}</button>')
 
 def prompt(ic, item, meta):
     return (f'<button type="button" class="tp-prompt"><span class="tp-well">{icon(ic)}</span>'
@@ -269,6 +288,46 @@ def ticket(ic, mode, number, frm, dep, to, arr, ref_label, ref):
             f'<div class="tp-ref"><b>{ref}</b>{copy_icon(ref_label.lower())}</div></div></div>')
 
 LINK = '<div class="tp-link" aria-hidden="true"><i></i></div>'
+
+# ---------------------------------------------------------------- saved places
+def save_row(name, kind, why, act="map", been=False):
+    """One saved place. `act`: "map" when it has a location, "link" when all we
+    have is where it came from, None when it's an idea with nowhere attached."""
+    a = ""
+    if act == "map":  a = f'<a class="tp-act" href="#">{icon("map",17)}Map</a>'
+    if act == "link": a = f'<a class="tp-act" href="#">{icon("link",17)}Open</a>'
+    meta = f'<span class="tp-kind">{kind}</span> · {why}' if kind else why
+    return (f'<div class="tp-save{" been" if been else ""}">'
+            f'<button type="button" class="tp-save-hit" aria-label="{name}"></button>'
+            f'<span class="tp-well">{icon("tick") if been else icon("saved")}</span>'
+            f'<span class="tp-lines"><span class="tp-item">{name}</span>'
+            f'<span class="tp-meta">{meta}</span></span>{a}</div>')
+
+def saves(*rows):
+    return f'<div class="tp-saves">{"".join(rows)}</div>'
+
+BKK_SAVES = [
+    ("Jay Fai", "Food", "crab omelette — Ankit’s story", "map", False),
+    ("Wat Arun", "Sights", "go at sunset, from the river side", "map", False),
+    ("Chatuchak Market", "Shopping", "weekends only", "map", False),
+    ("Muay Thai at Rajadamnern", "Night", "Sat fight card, pay at the door", "map", False),
+    ("A proper Thai massage", "", "anywhere — ask the hotel", None, False),
+    ("that rooftop from the reel", "", "saved from Instagram", "link", False),
+]
+BKK_BEEN = [
+    ("Wat Pho", "Sights", "the reclining Buddha", None, True),
+    ("Iconsiam", "Shopping", "food hall on the ground floor", None, True),
+]
+
+def saved_section(place="Bangkok", left=5, names="Jay Fai, Wat Arun, Chatuchak and 2 more"):
+    """The one section a day screen gains: the place's list, one row deep."""
+    return (f'<span class="tp-label">Saved in {place}</span>'
+            + stub("saved", f"{left} still to go", names, chip=None))
+
+def saved_empty(place="Bangkok"):
+    return (f'<span class="tp-label">Saved in {place}</span>'
+            + prompt("add", f"Somewhere you want to go in {place}?",
+                     "Add a place and it shows on every day you’re here"))
 
 def doc_empty(item, meta):
     return (f'<button type="button" class="tp-prompt"><span class="tp-well">{icon("upload")}</span>'
@@ -651,6 +710,65 @@ An empty slot phrased as a question, for something that hasn't been added: a leg
 - The dashed edge is decorative; the question carries the meaning.
 - Don't count prompts as warnings anywhere else in the app.
 """)
+
+write("SavedPlace", '<!-- @dsCard group="Saved" height=290 width=390 subtitle="With a location, with only a link, with neither, been" -->',
+  '<div class="tp-root" style="padding:16px;">'
+  + saves(save_row(*BKK_SAVES[0]), save_row(*BKK_SAVES[5]), save_row(*BKK_SAVES[4]), save_row(*BKK_BEEN[0]))
+  + '</div>',
+  """# SavedPlace
+
+One thing you want to do in a place: a restaurant from a friend, a temple from a reel, a massage you haven't booked. It belongs to the **place**, never to a date.
+
+**Provide:** the name; an optional category — Food, Sights, Shopping, Night, Outdoors — and the *why*, the line that makes a save from six weeks ago mean something; and whichever of a map location or a source link you have.
+
+- The why is on the row, not behind a tap. It is the reason the save is worth keeping.
+- **Map** when we know where it is, **Open** when all we have is the link it came from, neither when it's an idea with nowhere attached — an experience is the same row with no location.
+- Tapping anywhere else opens it to edit, mark, or remove. One hit area under the card, as on a Ticket.
+- Been there: the same row, stepped back — muted name, a tick in the well, no fill. Never strike it through, never hide it.
+- Don't put an address on the row. Maps has the address; the row has the reason.
+""")
+
+write("SavedSection", '<!-- @dsCard group="Saved" height=240 width=390 subtitle="On a day, and before anything is saved" -->',
+  '<div class="tp-root tp-sheet" style="margin:0;">' + saved_section()
+  + '<div class="tp-rule" aria-hidden="true"></div>' + saved_empty("Phuket") + '</div>',
+  """# SavedSection
+
+What a day screen gains: one row, under tonight's stay, for the place's whole list.
+
+**Provide:** the place, how many are still to go, and the first few names.
+
+- The names are the point. "5 still to go" alone tells you nothing; "Jay Fai, Wat Arun, Chatuchak and 2 more" reminds you what's in there without opening it.
+- It shows on **every day of that place** — the same list, seen from whichever day you're on. Nothing is saved to a date and nothing is duplicated.
+- Empty is an AddPrompt, never a warning: "Somewhere you want to go in Phuket?"
+- It sits after the stay. The stay is tonight's certainty; this is optional.
+""")
+
+write("SavedScreen", '<!-- @dsCard group="Screens" height=1000 width=390 subtitle="Everything saved for Bangkok" -->',
+  '<div style="width:390px;display:flex;flex-direction:column;">'
+  + f'<div class="tp-root"><div class="tp-head"><button type="button" class="tp-back" aria-label="Back">{icon("prev",20)}</button>'
+  + '<span class="tp-lines"><span class="tp-head-title">Bangkok</span>'
+  + '<span class="tp-meta">1–4 Oct · 3 nights · Riva Surya</span></span></div>'
+  + f'<div class="tp-band">{poster("Bangkok", "", with_pager=False)}</div></div>'
+  + '<div class="tp-root tp-screen">'
+  + '<div class="tp-label-row"><span class="tp-label">To go</span><span class="tp-count">6</span></div>'
+  + saves(*[save_row(*s) for s in BKK_SAVES])
+  + prompt("add", "Add a place", "Search Maps, paste a link, or just type a name")
+  + '<div class="tp-rule" aria-hidden="true"></div>'
+  + '<div class="tp-label-row"><span class="tp-label">Been there</span><span class="tp-count">2</span></div>'
+  + saves(*[save_row(*s) for s in BKK_BEEN])
+  + '</div></div>',
+  """# SavedScreen
+
+Everything saved for one place, on a screen of its own — reached from the day you're there, or from that stay on the Trip tab. A full screen like the TicketScreen: a back button, and the phone's back gesture closes it.
+
+**Provide:** the place, the dates you're there and tonight's hotel; the list, split into **To go** and **Been there**.
+
+- A strip of the place's own scene sits under the header. It is the same scene as that place's poster — one scene per place, everywhere.
+- To go first, in the order they were saved. Been there last, stepped back, with a count.
+- The add prompt lives between the two groups, so it's reachable without scrolling past everything you've done.
+- Three ways in, all of them under five seconds: search Maps, paste a link, or just type a name. A list nobody fills is worse than no list.
+- Don't rank, score or recommend. Tripper holds what you saved and why; it doesn't have opinions.
+""", pad=False)
 
 write("Sheet", '<!-- @dsCard group="Structure" height=210 width=390 subtitle="Label, rule and a calm block" -->',
   '<div style="display:flex;flex-direction:column;gap:14px;">'

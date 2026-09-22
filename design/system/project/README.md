@@ -51,6 +51,20 @@ Its order follows the moments you open it: **before you leave** (the hero ticket
 
 **Travellers** are named once, in the trip's details. A flight then shows one boarding-pass slot per name.
 
+## Saved places
+
+Everything you want to do in a place — a restaurant from a friend, a temple from a reel, a massage you haven't booked — belongs to the **place**, never to a date. You save Jay Fai to *Bangkok* once and it shows on every Bangkok day, because those days *are* Bangkok. Nothing is assigned to a day and nothing is duplicated.
+
+An **experience is not a separate thing.** A saved place is a name, an optional category, the *why*, and whichever of a map location or a source link you have. "Muay Thai at Rajadamnern" has a location; "a proper Thai massage" has none and is still a row.
+
+- The **why** is the field that makes a save from six weeks ago worth keeping. It is always on the row, never behind a tap.
+- Two groups: **To go**, then **Been there** — stepped back, never struck through, never hidden.
+- Each day gains one section under the stay, naming the first few so you're reminded without opening it. Empty is an AddPrompt, never a warning.
+- Adding is three ways and under five seconds: search Maps, paste a link, or just type a name. A list nobody fills is worse than no list.
+- Tripper never ranks, scores or recommends. It holds what you saved and why.
+
+See **SavedPlace**, **SavedSection** and **SavedScreen**.
+
 ## How the three explored directions are used
 
 The design was chosen from three directions. They no longer compete; each has one job.

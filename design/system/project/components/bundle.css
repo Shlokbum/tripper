@@ -86,6 +86,23 @@
 .tp-copy.icon{position:relative;width:30px;height:30px;margin:-6px -6px -6px 0;border-radius:var(--radius-circle);}
 .tp-copy.icon::after{content:"";position:absolute;inset:-7px;}
 
+/* ---- saved places: what you want to do in a place ---- */
+.tp-saves{display:flex;flex-direction:column;gap:var(--space-8);}
+.tp-save{position:relative;display:flex;align-items:center;gap:var(--space-12);padding:var(--space-12) var(--space-14);border-radius:var(--radius-md);background:var(--surface-sunk);border:1px solid var(--line);}
+.tp-save-hit{position:absolute;inset:0;border:0;padding:0;background:transparent;border-radius:inherit;cursor:pointer;}
+.tp-save>*{pointer-events:none;}
+.tp-save .tp-save-hit,.tp-save .tp-act{pointer-events:auto;}
+.tp-save .tp-lines{gap:3px;}
+.tp-save .tp-act{width:auto;flex-shrink:0;padding:0 13px;min-height:38px;font-size:13px;}
+.tp-kind{color:var(--ink-muted);font-weight:700;}
+/* Been there: the same row, stepped back so what's left to do reads first. */
+.tp-save.been{background:transparent;}
+.tp-save.been .tp-item{color:var(--ink-muted);}
+.tp-save.been .tp-well{background:var(--surface-sunk);color:var(--ink-muted);}
+/* A strip of the place's own scene, above its list. */
+.tp-band{position:relative;height:140px;overflow:hidden;overflow:clip;}
+.tp-band .tp-poster{position:absolute;left:0;right:0;top:-150px;}
+
 /* ---- journey ---- */
 .tp-journey{display:flex;flex-direction:column;}
 .tp-link{padding-left:32px;} .tp-link i{display:block;width:0;height:14px;border-left:2px dotted var(--line-dashed);}
