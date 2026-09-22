@@ -147,3 +147,45 @@ export const SUGGESTED_PLACES: { name: string; region: string; lat: number; lng:
   { name: "Ayutthaya",    region: "Phra Nakhon Si Ayutthaya", lat: 14.3532, lng: 100.5689 },
   { name: "Kanchanaburi", region: "Kanchanaburi Province",    lat: 14.0227, lng:  99.5328 },
 ];
+
+/** What a saved place is: the icon on its row, and the only structure it carries. */
+export type SaveCategory =
+  | "food" | "cafe" | "bar" | "sights" | "museum" | "shopping" | "outdoors" | "activity";
+
+export const SAVE_CATEGORIES: { key: SaveCategory; label: string }[] = [
+  { key: "food",     label: "Food" },
+  { key: "cafe",     label: "Café" },
+  { key: "bar",      label: "Bar" },
+  { key: "sights",   label: "Sights" },
+  { key: "museum",   label: "Museum" },
+  { key: "shopping", label: "Shopping" },
+  { key: "outdoors", label: "Outdoors" },
+  { key: "activity", label: "Activity" },
+];
+
+export const SAVE_CATEGORY_LABEL: Record<SaveCategory, string> =
+  Object.fromEntries(SAVE_CATEGORIES.map((c) => [c.key, c.label])) as Record<SaveCategory, string>;
+
+/**
+ * Somewhere you want to go, or something you want to do. It belongs to a
+ * place — never to a date — so it shows on every day you're in that place.
+ * An experience is the same row with no location.
+ */
+export interface SavedPlace {
+  id: string;
+  tripId: string;
+  /** The place it belongs to: a stay's placeName. */
+  area: string;
+  name: string;
+  category?: SaveCategory;
+  /** Why you saved it: which dish, which plan, who told you. */
+  note?: string;
+  /** What Google knows, when it knows anything. */
+  placeId?: string;
+  addressLatin?: string;
+  lat?: number;
+  lng?: number;
+  /** When you went. Absent means still to go. */
+  visitedAt?: string;
+  createdAt: string;
+}

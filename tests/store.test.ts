@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getStore, newId } from "../lib/store";
-import type { Stay } from "../lib/types";
+import type { SavedPlace, Stay } from "../lib/types";
 
 // No Supabase env in the test runner, so getStore() gives the local
 // implementation — the one that has to keep working when nothing is configured.
@@ -152,6 +152,83 @@ describe("ticket details and documents, on this device", () => {
     await expect(getStore().addDoc({ tripId: "t1", hopId: "h1", kind: "eticket", file: file("image/png") }))
       .rejects.toThrow(/won't store files/);
     expect(await getStore().listDocs("t1")).toEqual([]);
+  });
+});
+
+describe("saved places, on this device", () => {
+  beforeEach(() => { vi.unstubAllGlobals(); });
+
+  const base: SavedPlace = {
+    id: "sp1", tripId: "t1", area: "Bangkok", name: "Jay Fai",
+    category: "food", note: "Crab omelette, not the tom yum.\nCash only.",
+    placeId: "ChIJjayfai", addressLatin: "327 Maha Chai Rd", lat: 13.752, lng: 100.505,
+    createdAt: "2026-09-20T10:00:00Z",
+  };
+
+  it("round-trips every field the form can set", async () => {
+    install(fakeStorage());
+    const store = getStore();
+    await store.putSave(base);
+    const [back] = await store.listSaves("t1");
+    expect(back).toEqual(base);
+  });
+
+  it("keeps a save with no category, note or location", async () => {
+    install(fakeStorage());
+    const store = getStore();
+    const bare: SavedPlace = { id: "sp2", tripId: "t1", area: "Bangkok",
+                               name: "A proper Thai massage", createdAt: "2026-09-20T10:00:00Z" };
+    await store.putSave(bare);
+    expect((await store.listSaves("t1"))[0]).toEqual(bare);
+  });
+
+  it("updates in place rather than adding a second row", async () => {
+    install(fakeStorage());
+    const store = getStore();
+    await store.putSave(base);
+    await store.putSave({ ...base, visitedAt: "2026-10-02T09:00:00Z" });
+    const all = await store.listSaves("t1");
+    expect(all).toHaveLength(1);
+    expect(all[0].visitedAt).toBe("2026-10-02T09:00:00Z");
+  });
+
+  it("keeps one trip's saves out of another's", async () => {
+    install(fakeStorage());
+    const store = getStore();
+    await store.putSave(base);
+    await store.putSave({ ...base, id: "sp3", tripId: "t2", name: "Somewhere else" });
+    expect((await store.listSaves("t1")).map((s) => s.name)).toEqual(["Jay Fai"]);
+    expect((await store.listSaves("t2")).map((s) => s.name)).toEqual(["Somewhere else"]);
+  });
+
+  it("removes one without touching the rest", async () => {
+    install(fakeStorage());
+    const store = getStore();
+    await store.putSave(base);
+    await store.putSave({ ...base, id: "sp4", name: "Wat Arun" });
+    await store.removeSave(base);
+    expect((await store.listSaves("t1")).map((s) => s.name)).toEqual(["Wat Arun"]);
+  });
+
+  // Renaming a stay's place must carry its saves, or they are stranded on a
+  // place no screen has a door to.
+  it("moves a place's saves when the stay is renamed", async () => {
+    install(fakeStorage());
+    const store = getStore();
+    await store.putSave(base);
+    await store.putSave({ ...base, id: "sp5", area: "Phuket", name: "Kata Beach" });
+    const moved = await store.renameArea("t1", "bangkok", "Krung Thep");
+    expect(moved).toBe(1);
+    const all = await store.listSaves("t1");
+    expect(all.find((s) => s.name === "Jay Fai")!.area).toBe("Krung Thep");
+    expect(all.find((s) => s.name === "Kata Beach")!.area).toBe("Phuket");
+  });
+
+  it("survives a browser that refuses to store anything", async () => {
+    install(fakeStorage({ throwOnWrite: true }));
+    const store = getStore();
+    await expect(store.putSave(base)).resolves.toBeTruthy();
+    expect(await store.listSaves("t1")).toEqual([]);
   });
 });
 

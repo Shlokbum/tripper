@@ -7,7 +7,7 @@
 import { getSupabase, isSupabaseConfigured } from "./supabase";
 import type { LegFills } from "./chain";
 import { docCache } from "./docCache";
-import type { DocKind, Hop, Stay, Trip, TripDoc } from "./types";
+import type { DocKind, Hop, SavedPlace, Stay, Trip, TripDoc } from "./types";
 
 export interface TripState {
   trip: Trip | null;
@@ -36,6 +36,13 @@ export interface Store {
   removeDoc(doc: TripDoc): Promise<void>;
   /** The file, from the phone if it's there, otherwise fetched and kept. */
   docBlob(doc: TripDoc): Promise<Blob>;
+
+  listSaves(tripId: string): Promise<SavedPlace[]>;
+  /** Insert or update — the add form and the edit form are the same screen. */
+  putSave(save: SavedPlace): Promise<SavedPlace>;
+  removeSave(save: SavedPlace): Promise<void>;
+  /** A stay's place was renamed; its saves follow it. Returns how many moved. */
+  renameArea(tripId: string, from: string, to: string): Promise<number>;
 }
 
 /** Big enough for any e-ticket PDF or screenshot; the bucket enforces it too. */
@@ -87,6 +94,7 @@ export function normalizeLegFills(raw: unknown): LegFills {
 }
 
 const LOCAL_DOCS_KEY = "tripper.docs.v1";
+const LOCAL_SAVES_KEY = "tripper.saves.v1";
 
 class LocalStore implements Store {
   readonly backend = "local" as const;
@@ -135,6 +143,56 @@ class LocalStore implements Store {
     const blob = await docCache.get(doc.id);
     if (!blob) throw new Error("File not found on this device");
     return blob;
+  }
+
+  private readSaves(): SavedPlace[] {
+    try {
+      const raw = window.localStorage.getItem(LOCAL_SAVES_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed : [];
+    } catch {
+      return [];
+    }
+  }
+
+  private writeSaves(saves: SavedPlace[]) {
+    try {
+      window.localStorage.setItem(LOCAL_SAVES_KEY, JSON.stringify(saves));
+    } catch {
+      /* private mode or quota */
+    }
+  }
+
+  async listSaves(tripId: string): Promise<SavedPlace[]> {
+    if (typeof window === "undefined") return [];
+    return this.readSaves().filter((s) => s.tripId === tripId);
+  }
+
+  async putSave(save: SavedPlace): Promise<SavedPlace> {
+    if (typeof window === "undefined") return save;
+    const all = this.readSaves();
+    const i = all.findIndex((s) => s.id === save.id);
+    if (i >= 0) all[i] = save; else all.push(save);
+    this.writeSaves(all);
+    return save;
+  }
+
+  async removeSave(save: SavedPlace): Promise<void> {
+    if (typeof window === "undefined") return;
+    this.writeSaves(this.readSaves().filter((s) => s.id !== save.id));
+  }
+
+  async renameArea(tripId: string, from: string, to: string): Promise<number> {
+    if (typeof window === "undefined") return 0;
+    const want = from.trim().toLowerCase();
+    let moved = 0;
+    const all = this.readSaves().map((s) => {
+      if (s.tripId !== tripId || s.area.trim().toLowerCase() !== want) return s;
+      moved++;
+      return { ...s, area: to };
+    });
+    if (moved) this.writeSaves(all);
+    return moved;
   }
 
   async load(): Promise<TripState> {
@@ -235,6 +293,39 @@ const toDoc = (r: DocRow): TripDoc => ({
 const COLUMNS_0007 = ["from_terminal", "to_terminal", "gate", "seat", "baggage", "manage_url", "operator_phone"];
 
 /** Postgres and PostgREST name a missing column in two different ways. */
+export function isMissingTable(message: string): boolean {
+  return /relation .* does not exist|could not find the table/i.test(message);
+}
+
+interface SaveRow {
+  id: string; trip_id: string; area: string; name: string;
+  category: string | null; note: string | null; place_id: string | null;
+  address_latin: string | null; lat: number | null; lng: number | null;
+  visited_at: string | null; created_at: string;
+}
+
+function toSave(r: SaveRow): SavedPlace {
+  return {
+    id: r.id, tripId: r.trip_id, area: r.area, name: r.name,
+    category: (r.category ?? undefined) as SavedPlace["category"],
+    note: r.note ?? undefined,
+    placeId: r.place_id ?? undefined,
+    addressLatin: r.address_latin ?? undefined,
+    lat: r.lat ?? undefined, lng: r.lng ?? undefined,
+    visitedAt: r.visited_at ?? undefined,
+    createdAt: r.created_at,
+  };
+}
+
+function fromSave(s: SavedPlace, userId: string) {
+  return {
+    id: s.id, user_id: userId, trip_id: s.tripId, area: s.area, name: s.name,
+    category: s.category ?? null, note: s.note ?? null, place_id: s.placeId ?? null,
+    address_latin: s.addressLatin ?? null, lat: s.lat ?? null, lng: s.lng ?? null,
+    visited_at: s.visitedAt ?? null, created_at: s.createdAt,
+  };
+}
+
 export function isMissingColumn(message: string): boolean {
   return /column .* does not exist|could not find the '.*' column/i.test(message);
 }
@@ -306,6 +397,50 @@ class SupabaseStore implements Store {
     if (error || !data) throw new Error(error?.message ?? "Couldn't fetch the file — are you online?");
     await docCache.put(doc.id, data);
     return data;
+  }
+
+  async listSaves(tripId: string): Promise<SavedPlace[]> {
+    const sb = getSupabase();
+    if (!sb) return [];
+    const { data, error } = await sb.from("saved_places").select("*").eq("trip_id", tripId)
+      .order("created_at", { ascending: true });
+    if (error) return []; // before migration 0008 the table doesn't exist
+    return (data as SaveRow[]).map(toSave);
+  }
+
+  async putSave(save: SavedPlace): Promise<SavedPlace> {
+    const sb = getSupabase();
+    if (!sb) throw new Error("Not connected");
+    const { data: auth } = await sb.auth.getUser();
+    const userId = auth.user?.id;
+    if (!userId) throw new Error("Not signed in");
+
+    const { data, error } = await sb.from("saved_places")
+      .upsert(fromSave(save, userId)).select().single();
+    if (error) {
+      if (isMissingTable(error.message)) {
+        this.pendingMigration = "0008_saved_places.sql";
+        throw new Error("Saved places aren't set up yet — run migration 0008 in Supabase");
+      }
+      throw new Error(error.message);
+    }
+    return toSave(data as SaveRow);
+  }
+
+  async removeSave(save: SavedPlace): Promise<void> {
+    const sb = getSupabase();
+    if (!sb) return;
+    const { error } = await sb.from("saved_places").delete().eq("id", save.id);
+    if (error) throw new Error(error.message);
+  }
+
+  async renameArea(tripId: string, from: string, to: string): Promise<number> {
+    const sb = getSupabase();
+    if (!sb) return 0;
+    const { data, error } = await sb.from("saved_places").update({ area: to })
+      .eq("trip_id", tripId).ilike("area", from.trim()).select("id");
+    if (error) return 0;
+    return (data as { id: string }[]).length;
   }
 
   async load(): Promise<TripState> {
