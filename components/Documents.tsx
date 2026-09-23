@@ -112,12 +112,15 @@ function SlotRow({ slot, onAdd, onView, onOpenLeg }: {
   const icon = ICON[slot.kind];
 
   if (slot.doc) {
-    // The label is already the title of a "something else"; under it, the file.
-    const meta = slot.detail || slot.doc.fileName;
+    // The name of the document, never its file name: IMG_2031.jpg tells you
+    // nothing. A detail stays where it means something — a route, a hotel.
     return (
       <button type="button" className="tp-stub" onClick={() => onView(slot.doc!, slot.title)}>
         <span className="tp-well"><Icon name={icon} /></span>
-        <span className="tp-lines"><span className="tp-item">{slot.title}</span><span className="tp-meta">{meta}</span></span>
+        <span className="tp-lines">
+          <span className="tp-item">{slot.title}</span>
+          {slot.detail && <span className="tp-meta">{slot.detail}</span>}
+        </span>
         <span className="tp-chip brand">View</span>
       </button>
     );

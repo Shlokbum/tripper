@@ -210,7 +210,7 @@ export function staySlots(stays: Stay[], docs: TripDoc[]): Slot[] {
     const mine = docs.filter((d) => d.stayId === s.id);
     if (mine.length) {
       return mine.map((d) => ({
-        key: d.id, kind: d.kind, title: s.placeName, detail: where || d.label || d.fileName,
+        key: d.id, kind: d.kind, title: s.placeName, detail: where || d.label,
         hint: "", doc: d, target: null,
       }));
     }

@@ -45,7 +45,9 @@
 .tp-prompt{background:transparent;border:1.5px dashed var(--line-dashed);}
 .tp-well{flex-shrink:0;width:var(--size-well);height:var(--size-well);border-radius:var(--radius-circle);background:var(--surface);color:var(--brand);display:flex;align-items:center;justify-content:center;}
 .tp-prompt .tp-well{background:var(--surface-sunk);color:var(--ink-muted);}
-.tp-lines{display:flex;flex-direction:column;gap:2px;flex-grow:1;min-width:0;}
+/* A name with no spaces — a file, a long hotel — breaks rather than pushing
+   out of its card. Inherited, so it covers every line inside. */
+.tp-lines{display:flex;flex-direction:column;gap:2px;flex-grow:1;min-width:0;overflow-wrap:anywhere;}
 .tp-item{font-size:15px;line-height:20px;font-weight:700;}
 .tp-meta{font-size:13px;line-height:18px;color:var(--ink-muted);}
 .tp-calm{display:flex;align-items:center;gap:var(--space-12);padding:var(--space-12) var(--space-14);border-radius:var(--radius-md);background:var(--calm);}

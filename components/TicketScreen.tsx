@@ -175,7 +175,7 @@ function DocList({ docs, kind, name, onUpload, onView }: {
   return (
     <>
       {docs.map((d, i) => (
-        <DocSlot key={d.id} name={docs.length > 1 ? `${name} ${i + 1}` : name} filledMeta={`${d.fileName} · ${kindOf(d)}`}
+        <DocSlot key={d.id} name={docs.length > 1 ? `${name} ${i + 1}` : name}
                  doc={d} kind={kind} onUpload={onUpload} onView={onView} emptyMeta="" />
       ))}
       <DocSlot name={docs.length ? `Add another ${name.toLowerCase()}` : `Add the ${name.toLowerCase()}`}
@@ -199,7 +199,10 @@ function DocSlot({ name, emptyMeta, filledMeta, doc, kind, traveller, onUpload, 
     return (
       <button type="button" className="tp-stub" onClick={() => onView(doc, title)}>
         <span className="tp-well"><Icon name="file" /></span>
-        <span className="tp-lines"><span className="tp-item">{name}</span><span className="tp-meta">{filledMeta}</span></span>
+        <span className="tp-lines">
+          <span className="tp-item">{name}</span>
+          {filledMeta && <span className="tp-meta">{filledMeta}</span>}
+        </span>
         <span className="tp-chip brand">View</span>
       </button>
     );

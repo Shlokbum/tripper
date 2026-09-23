@@ -65,7 +65,6 @@ export default function DocViewer({ doc, store, title, onClose, onRemove }: {
         <button type="button" className="tp-back" aria-label="Back" onClick={onClose}><Icon name="prev" size={20} /></button>
         <span className="tp-lines">
           <span className="tp-head-title">{title}</span>
-          <span className="tp-meta">{doc.fileName}</span>
         </span>
       </div>
 
