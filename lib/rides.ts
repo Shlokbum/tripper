@@ -66,7 +66,15 @@ export const BOLT: RideApp = {
   key: "bolt",
   label: "Bolt",
   pkg: BOLT_PKG,
-  // Unverified, as above. Bolt shipped as Taxify, and the package still says so.
+  // Unverified, and less certain than Grab's. Tried from India on 23 Sep 2026:
+  // the app opened but sat on the current location, because Bolt resolves its
+  // service area before it will take a destination and doesn't operate there —
+  // so that test can't say whether the destination was dropped or never reached.
+  // Retest in Bangkok. If it still doesn't prefill, the scheme is the first
+  // suspect: Bolt shipped as Taxify, the package still says so, and Bolt's own
+  // Play Store link declares the app's deep-link scheme as `taxify:`, not
+  // `bolt:`. Their https links open the app too (bolt.eu is App-Linked to the
+  // package), but no path on it is documented to carry a destination.
   url: (d) => intentUrl("bolt",
     `action/setPickupAndDestination?destination_lat=${d.lat}&destination_lng=${d.lng}` +
     `&destination_name=${encodeURIComponent(d.name)}`,
