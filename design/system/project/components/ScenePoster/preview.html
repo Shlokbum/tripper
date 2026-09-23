@@ -16,12 +16,12 @@ body{margin:0;background:var(--surface);}
 /* ---- poster: a terrain drawn in a palette ---- */
 .tp-poster{position:relative;height:var(--size-poster);overflow:hidden;overflow:clip;background:var(--p-sky);color:var(--p-ink);}
 .tp-poster :focus-visible{outline-color:currentColor;}
-.tp-poster.dawn{--p-sky:var(--scene-dawn-sky);--p-light:var(--scene-dawn-light);--p-land:var(--scene-dawn-land);--p-land-near:var(--scene-dawn-land-near);--p-water:var(--scene-dawn-water);--p-ripple:var(--scene-dawn-ripple);--p-glow:var(--scene-dawn-glow);--p-ink:var(--scene-dawn-ink);--p-btn:rgba(255,255,255,.45);}
-.tp-poster.day{--p-sky:var(--scene-day-sky);--p-light:var(--scene-day-light);--p-land:var(--scene-day-land);--p-land-near:var(--scene-day-land-near);--p-water:var(--scene-day-water);--p-ripple:var(--scene-day-ripple);--p-glow:var(--scene-day-glow);--p-ink:var(--scene-day-ink);--p-btn:rgba(255,255,255,.5);}
-.tp-poster.dusk{--p-sky:var(--scene-dusk-sky);--p-light:var(--scene-dusk-light);--p-land:var(--scene-dusk-land);--p-land-near:var(--scene-dusk-land-near);--p-water:var(--scene-dusk-water);--p-ripple:var(--scene-dusk-ripple);--p-glow:var(--scene-dusk-glow);--p-ink:var(--scene-dusk-ink);--p-btn:rgba(255,255,255,.42);}
-.tp-poster.night{--p-sky:var(--scene-night-sky);--p-light:var(--scene-night-light);--p-land:var(--scene-night-land);--p-land-near:var(--scene-night-land-near);--p-water:var(--scene-night-water);--p-ripple:var(--scene-night-ripple);--p-glow:var(--scene-night-glow);--p-ink:var(--scene-night-ink);--p-btn:rgba(255,255,255,.16);}
-.tp-poster.lagoon{--p-sky:var(--scene-lagoon-sky);--p-light:var(--scene-lagoon-light);--p-land:var(--scene-lagoon-land);--p-land-near:var(--scene-lagoon-land-near);--p-water:var(--scene-lagoon-water);--p-ripple:var(--scene-lagoon-ripple);--p-glow:var(--scene-lagoon-glow);--p-ink:var(--scene-lagoon-ink);--p-btn:rgba(255,255,255,.55);}
-.tp-poster.twilight{--p-sky:var(--scene-twilight-sky);--p-light:var(--scene-twilight-light);--p-land:var(--scene-twilight-land);--p-land-near:var(--scene-twilight-land-near);--p-water:var(--scene-twilight-water);--p-ripple:var(--scene-twilight-ripple);--p-glow:var(--scene-twilight-glow);--p-ink:var(--scene-twilight-ink);--p-btn:rgba(255,255,255,.3);}
+.tp-poster.dawn,.tp-swatch.dawn{--p-sky:var(--scene-dawn-sky);--p-light:var(--scene-dawn-light);--p-land:var(--scene-dawn-land);--p-land-near:var(--scene-dawn-land-near);--p-water:var(--scene-dawn-water);--p-ripple:var(--scene-dawn-ripple);--p-glow:var(--scene-dawn-glow);--p-ink:var(--scene-dawn-ink);--p-btn:rgba(255,255,255,.45);}
+.tp-poster.day,.tp-swatch.day{--p-sky:var(--scene-day-sky);--p-light:var(--scene-day-light);--p-land:var(--scene-day-land);--p-land-near:var(--scene-day-land-near);--p-water:var(--scene-day-water);--p-ripple:var(--scene-day-ripple);--p-glow:var(--scene-day-glow);--p-ink:var(--scene-day-ink);--p-btn:rgba(255,255,255,.5);}
+.tp-poster.dusk,.tp-swatch.dusk{--p-sky:var(--scene-dusk-sky);--p-light:var(--scene-dusk-light);--p-land:var(--scene-dusk-land);--p-land-near:var(--scene-dusk-land-near);--p-water:var(--scene-dusk-water);--p-ripple:var(--scene-dusk-ripple);--p-glow:var(--scene-dusk-glow);--p-ink:var(--scene-dusk-ink);--p-btn:rgba(255,255,255,.42);}
+.tp-poster.night,.tp-swatch.night{--p-sky:var(--scene-night-sky);--p-light:var(--scene-night-light);--p-land:var(--scene-night-land);--p-land-near:var(--scene-night-land-near);--p-water:var(--scene-night-water);--p-ripple:var(--scene-night-ripple);--p-glow:var(--scene-night-glow);--p-ink:var(--scene-night-ink);--p-btn:rgba(255,255,255,.16);}
+.tp-poster.lagoon,.tp-swatch.lagoon{--p-sky:var(--scene-lagoon-sky);--p-light:var(--scene-lagoon-light);--p-land:var(--scene-lagoon-land);--p-land-near:var(--scene-lagoon-land-near);--p-water:var(--scene-lagoon-water);--p-ripple:var(--scene-lagoon-ripple);--p-glow:var(--scene-lagoon-glow);--p-ink:var(--scene-lagoon-ink);--p-btn:rgba(255,255,255,.55);}
+.tp-poster.twilight,.tp-swatch.twilight{--p-sky:var(--scene-twilight-sky);--p-light:var(--scene-twilight-light);--p-land:var(--scene-twilight-land);--p-land-near:var(--scene-twilight-land-near);--p-water:var(--scene-twilight-water);--p-ripple:var(--scene-twilight-ripple);--p-glow:var(--scene-twilight-glow);--p-ink:var(--scene-twilight-ink);--p-btn:rgba(255,255,255,.3);}
 .tp-poster .s{position:absolute;}
 .s-light{background:var(--p-light);} .s-land{background:var(--p-land);} .s-land-near{background:var(--p-land-near);}
 .s-water{left:0;right:0;bottom:0;background:var(--p-water);}
@@ -156,6 +156,23 @@ textarea.tp-input{min-height:92px;padding:var(--space-12) var(--space-14);resize
 .tp-go-apps{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:var(--space-8);}
 .tp-go .tp-copy.wide{align-self:center;}
 
+/* ---- day picker: jumping to a day instead of swiping to it ---- */
+.tp-jump{display:inline-flex;align-items:center;gap:3px;border:0;padding:0;background:transparent;color:inherit;font:inherit;cursor:pointer;}
+.tp-days{width:100%;max-height:100%;background:var(--surface);border-radius:var(--radius-sheet) var(--radius-sheet) 0 0;display:flex;flex-direction:column;}
+.tp-days-head{display:flex;flex-direction:column;gap:var(--space-4);padding:var(--space-4) var(--space-20) var(--space-12);}
+.tp-days-list{overflow-y:auto;padding:0 var(--space-12) var(--space-24);display:flex;flex-direction:column;gap:2px;}
+.tp-day{display:flex;align-items:center;gap:var(--space-12);width:100%;text-align:left;padding:var(--space-8) var(--space-12);border:0;border-radius:var(--radius-md);background:transparent;color:var(--ink);font:inherit;cursor:pointer;}
+/* The day you're on, so the list opens telling you where you already are. */
+.tp-day[aria-current="true"]{background:var(--brand-soft);}
+.tp-day[aria-current="true"] .tp-day-n{color:var(--brand);}
+.tp-day-place{font-size:15px;line-height:20px;font-weight:700;}
+.tp-day-n{flex-shrink:0;font-size:13px;line-height:18px;font-weight:700;color:var(--ink-muted);}
+/* The place's own scene, shrunk to a tile: consecutive days in one place share
+   a colour, so Bangkok reads as a block without counting rows. */
+.tp-swatch{position:relative;flex-shrink:0;width:42px;height:42px;border-radius:12px;overflow:hidden;overflow:clip;background:var(--p-sky);}
+.tp-swatch b{position:absolute;left:7px;bottom:9px;width:28px;height:15px;border-radius:50% 50% 0 0;background:var(--p-land);}
+.tp-swatch i{position:absolute;left:0;right:0;bottom:0;height:11px;background:var(--p-water);}
+
 /* ---- journey ---- */
 .tp-journey{display:flex;flex-direction:column;}
 .tp-link{padding-left:32px;} .tp-link i{display:block;width:0;height:14px;border-left:2px dotted var(--line-dashed);}
@@ -212,7 +229,7 @@ textarea.tp-input{min-height:92px;padding:var(--space-12) var(--space-14);resize
 <div class="s s-ripple" style="left:0px;width:390px;top:304px;height:5px"></div>
 <div class="s s-ripple" style="left:36px;width:354px;top:320px;height:5px"></div>
 <div class="s s-ripple" style="left:0px;width:330px;top:336px;height:5px"></div>
-<div class="tp-pager"><button type="button" class="tp-pager-btn" aria-label="Previous day"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></button><div class="tp-pager-mid"><span class="tp-pager-cap">Day 2 of 10</span><div class="tp-dots" aria-hidden="true"><div class="tp-dot past"></div><div class="tp-dot today"></div><div class="tp-dot "></div><div class="tp-dot "></div><div class="tp-dot "></div><div class="tp-dot "></div><div class="tp-dot "></div><div class="tp-dot "></div><div class="tp-dot "></div><div class="tp-dot "></div></div></div><button type="button" class="tp-pager-btn" aria-label="Next day"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button></div>
+<div class="tp-pager"><button type="button" class="tp-pager-btn" aria-label="Previous day"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M15 6l-6 6 6 6"></path></svg></button><div class="tp-pager-mid"><button type="button" class="tp-pager-cap tp-jump" aria-haspopup="dialog">Day 2 of 10<svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button><div class="tp-dots" aria-hidden="true"><div class="tp-dot past"></div><div class="tp-dot today"></div><div class="tp-dot "></div><div class="tp-dot "></div><div class="tp-dot "></div><div class="tp-dot "></div><div class="tp-dot "></div><div class="tp-dot "></div><div class="tp-dot "></div><div class="tp-dot "></div></div></div><button type="button" class="tp-pager-btn" aria-label="Next day"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></button></div>
 <div class="tp-words"><span class="tp-date">Saturday 26 September</span><h2 class="tp-place">Koh<br>Phangan</h2><span class="tp-via">from Surat Thani</span></div>
 </div></div></div>
 </body>

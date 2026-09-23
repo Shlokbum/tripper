@@ -151,6 +151,23 @@ textarea.tp-input{min-height:92px;padding:var(--space-12) var(--space-14);resize
 .tp-go-apps{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:var(--space-8);}
 .tp-go .tp-copy.wide{align-self:center;}
 
+/* ---- day picker: jumping to a day instead of swiping to it ---- */
+.tp-jump{display:inline-flex;align-items:center;gap:3px;border:0;padding:0;background:transparent;color:inherit;font:inherit;cursor:pointer;}
+.tp-days{width:100%;max-height:100%;background:var(--surface);border-radius:var(--radius-sheet) var(--radius-sheet) 0 0;display:flex;flex-direction:column;}
+.tp-days-head{display:flex;flex-direction:column;gap:var(--space-4);padding:var(--space-4) var(--space-20) var(--space-12);}
+.tp-days-list{overflow-y:auto;padding:0 var(--space-12) var(--space-24);display:flex;flex-direction:column;gap:2px;}
+.tp-day{display:flex;align-items:center;gap:var(--space-12);width:100%;text-align:left;padding:var(--space-8) var(--space-12);border:0;border-radius:var(--radius-md);background:transparent;color:var(--ink);font:inherit;cursor:pointer;}
+/* The day you're on, so the list opens telling you where you already are. */
+.tp-day[aria-current="true"]{background:var(--brand-soft);}
+.tp-day[aria-current="true"] .tp-day-n{color:var(--brand);}
+.tp-day-place{font-size:15px;line-height:20px;font-weight:700;}
+.tp-day-n{flex-shrink:0;font-size:13px;line-height:18px;font-weight:700;color:var(--ink-muted);}
+/* The place's own scene, shrunk to a tile: consecutive days in one place share
+   a colour, so Bangkok reads as a block without counting rows. */
+.tp-swatch{position:relative;flex-shrink:0;width:42px;height:42px;border-radius:12px;overflow:hidden;overflow:clip;background:var(--p-sky);}
+.tp-swatch b{position:absolute;left:7px;bottom:9px;width:28px;height:15px;border-radius:50% 50% 0 0;background:var(--p-land);}
+.tp-swatch i{position:absolute;left:0;right:0;bottom:0;height:11px;background:var(--p-water);}
+
 /* ---- journey ---- */
 .tp-journey{display:flex;flex-direction:column;}
 .tp-link{padding-left:32px;} .tp-link i{display:block;width:0;height:14px;border-left:2px dotted var(--line-dashed);}
@@ -198,7 +215,7 @@ textarea.tp-input{min-height:92px;padding:var(--space-12) var(--space-14);resize
 """
 
 CSS = CSS.replace("@@PALETTES@@", "\n".join(
-    f".tp-poster.{name}{{" + "".join(f"--p-{r}:var(--scene-{name}-{r});" for r in ROLES) + f"--p-btn:{p['button']};}}"
+    f".tp-poster.{name},.tp-swatch.{name}{{" + "".join(f"--p-{r}:var(--scene-{name}-{r});" for r in ROLES) + f"--p-btn:{p['button']};}}"
     for name, p in SCENES["palettes"].items()))
 
 FONTS = '<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;800&amp;family=Figtree:wght@400;500;600;700&amp;display=swap">'
@@ -236,6 +253,7 @@ ICONS = {  # name: (stroke width, inner markup)
   "bed":        (2,   '<path d="M3 18V8"></path><path d="M3 13h18v5"></path><path d="M21 13v-2a3 3 0 0 0-3-3h-7v5"></path><circle cx="7" cy="11" r="1.6"></circle>'),
   "rest":       (2,   '<circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path>'),
   "note":       (2,   '<path d="M12 3v18"></path><path d="M5 6h11l3 3-3 3H5z"></path>'),
+  "down":       (2.2, '<path d="M6 9l6 6 6-6"></path>'),
   "prev":       (2.2, '<path d="M15 6l-6 6 6 6"></path>'),
   "next":       (2.2, '<path d="M9 6l6 6-6 6"></path>'),
 }
@@ -289,7 +307,9 @@ def pager(caption, today, prev=True, nxt=True):
          else f'<button type="button" class="tp-pager-btn" disabled aria-label="Previous day">{icon("prev",20)}</button>')
     n = (f'<button type="button" class="tp-pager-btn" aria-label="Next day">{icon("next",20)}</button>' if nxt
          else f'<button type="button" class="tp-pager-btn" disabled aria-label="Next day">{icon("next",20)}</button>')
-    return (f'<div class="tp-pager">{p}<div class="tp-pager-mid"><span class="tp-pager-cap">{caption}</span>'
+    cap = (f'<button type="button" class="tp-pager-cap tp-jump" aria-haspopup="dialog">'
+           f'{caption}{icon("down",15)}</button>')
+    return (f'<div class="tp-pager">{p}<div class="tp-pager-mid">{cap}'
             f'{dots(today)}</div>{n}</div>')
 
 def poster(place, place_html=None, caption=None, today=1, via=None, prev=True, nxt=True,
@@ -411,6 +431,30 @@ def saved_empty(place="Bangkok"):
     return (f'<span class="tp-label">Saved in {place}</span>'
             + prompt("add", f"Somewhere you want to go in {place}?",
                      "Add a place and it shows on every day you’re here"))
+
+# ---------------------------------------------------------------- the day picker
+def swatch(place):
+    """The place's scene as a tile — sky, land, water, no detail."""
+    _, palette = scene_for(place)
+    return f'<span class="tp-swatch {palette}" aria-hidden="true"><b></b><i></i></span>'
+
+def day_row(i, d, current=False, today=False):
+    """One day: where you'll be, what date that is, and which day of the trip."""
+    when = LONG[d[0]]
+    return (f'<button type="button" class="tp-day" aria-current="{"true" if current else "false"}">'
+            f'{swatch(d[1])}'
+            f'<span class="tp-lines"><span class="tp-day-place">{d[1]}</span>'
+            f'<span class="tp-meta">{"Today · " if today else ""}{when}</span></span>'
+            f'<span class="tp-day-n">Day {i+1}</span></button>')
+
+def day_picker(current=4, today=0, days=None):
+    rows = "".join(day_row(i, d, current=(i == current), today=(i == today))
+                   for i, d in enumerate(days or TRIP))
+    return (f'<div class="tp-scrim"><div class="tp-days">'
+            f'<div class="tp-grab" aria-hidden="true"></div>'
+            f'<div class="tp-days-head"><span class="tp-go-name">Go to a day</span>'
+            f'<span class="tp-meta">Thailand &middot; 25 September &ndash; 4 October</span></div>'
+            f'<div class="tp-days-list">{rows}</div></div></div>')
 
 # ---------------------------------------------------------------- getting there
 def go_sheet(name, addr, apps=("Grab", "Bolt")):
@@ -924,7 +968,25 @@ Adding a place. Capture is the step every personal travel tool dies on: if this 
 - Editing a saved place is this same form, with Remove at the bottom.
 """, pad=False)
 
-write("GoSheet", '<!-- @dsCard group="Saved" height=680 width=390 subtitle="With a country\'s ride apps, and without" -->',
+write("DayPicker", '<!-- @dsCard group="Screens" height=780 width=390 subtitle="Ten days, and where each one puts you" -->',
+  '<div style="position:relative;height:740px;overflow:hidden;border-radius:14px;border:1px solid var(--line);">'
+  + day_picker(current=4, today=0).replace('class="tp-scrim"', 'class="tp-scrim" style="position:absolute;"')
+  + '</div>',
+  """# DayPicker
+
+Ten days is nine swipes to the far end of a trip. The pager caption is the door out of that: tap **Day 5 of 10** and go straight to the day you meant.
+
+**Provide:** every day of the trip, the day you're on, and which one is today.
+
+- A row answers the only question you have while looking: **where will I be, and when is that?** The place is the line you read; the date is under it; the day number sits at the end, because you know *Bangkok*, not *day seven*.
+- The **scene tile** is the place's own poster, shrunk. Consecutive days in one place share a colour, so Bangkok reads as a block of three without counting rows — the same cue you've been swiping past.
+- The day you're on is filled, so the list opens by telling you where you already are. **Today** is named in the date line, not given a badge of its own.
+- Every day is listed, including travel days. A travel day belongs to where you sleep, exactly as the day screen has it — the list must not invent a second answer.
+- This is **by day**. The Trip tab is by place. Neither replaces the other: one is "when am I in Bangkok", the other is "what is my Bangkok booking".
+- Don't group, collapse or summarise the rows. Ten days fit; a longer trip scrolls.
+""")
+
+write("GoSheet",'<!-- @dsCard group="Saved" height=680 width=390 subtitle="With a country\'s ride apps, and without" -->',
   '<div style="display:flex;flex-direction:column;gap:20px;">'
   + '<div style="position:relative;height:300px;overflow:hidden;border-radius:14px;'
     'border:1px solid var(--line);">'

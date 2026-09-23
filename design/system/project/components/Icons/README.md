@@ -36,6 +36,7 @@ Wrap each in `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 | `bed` | 2 | `<path d="M3 18V8"></path><path d="M3 13h18v5"></path><path d="M21 13v-2a3 3 0 0 0-3-3h-7v5"></path><circle cx="7" cy="11" r="1.6"></circle>` |
 | `rest` | 2 | `<circle cx="12" cy="12" r="4"></circle><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"></path>` |
 | `note` | 2 | `<path d="M12 3v18"></path><path d="M5 6h11l3 3-3 3H5z"></path>` |
+| `down` | 2.2 | `<path d="M6 9l6 6 6-6"></path>` |
 | `prev` | 2.2 | `<path d="M15 6l-6 6 6 6"></path>` |
 | `next` | 2.2 | `<path d="M9 6l6 6-6 6"></path>` |
 
