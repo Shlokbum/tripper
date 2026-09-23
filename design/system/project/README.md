@@ -65,6 +65,18 @@ An **experience is not a separate thing.** A saved place is a name, an optional 
 
 See **SavedPlace**, **SavedSection**, **SavedScreen** and **AddSaved**.
 
+## Going to a day
+
+Paging is for neighbours: tomorrow, yesterday. Ten days is nine swipes to the far end of a trip, and the far end is usually the long stay you most want to look at. The pager caption is the door out of that — tap **Day 5 of 10** and go straight there.
+
+- A row answers the only question you have while looking: **where will I be, and when is that?** The place leads, the date sits under it, the day number goes last.
+- The **scene tile** is the place's own poster shrunk to sky, land and water. Consecutive days in one place share a colour, so three Bangkok days read as one block.
+- The day you're on is filled, so the list opens by telling you where you already are. Today is named in the date line, never badged.
+- This is **by day**; the Trip tab is **by place**. Neither replaces the other.
+- Jumping adds no history, exactly as paging doesn't. Back from a day leaves the app whether you swiped there or jumped.
+
+See **DayPicker**.
+
 ## Getting there
 
 A **Map** button never goes straight out any more. It opens the **GoSheet**: Google Maps, the country's ride apps, and Copy address.

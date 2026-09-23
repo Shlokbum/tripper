@@ -17,6 +17,7 @@ import DocViewer from "@/components/DocViewer";
 import SavedScreen from "@/components/Saved";
 import SaveForm from "@/components/SaveForm";
 import GoSheet from "@/components/GoSheet";
+import DayPicker from "@/components/DayPicker";
 import type { Destination } from "@/lib/rides";
 import { findHop, nextStep, parseTravellers } from "@/lib/hop";
 import { localToday } from "@/lib/now";
@@ -75,6 +76,8 @@ export default function Setup() {
   const [editingSave, setEditingSave] = useState<SavedPlace | null>(null);
   /** Where the Map button was tapped. An overlay, so it sits over any screen. */
   const [going, setGoing] = useState<Destination | null>(null);
+  /** The day list, open over the Now tab. */
+  const [pickingDay, setPickingDay] = useState(false);
   const [viewing, setViewing] = useState<{ doc: TripDoc; title: string } | null>(null);
   /** The day Now is showing. Null until the trip loads, then it opens on today. */
   const [dayIdx, setDayIdx] = useState<number | null>(null);
@@ -186,6 +189,8 @@ export default function Setup() {
   viewRef.current = view;
   const goingRef = useRef<Destination | null>(going);
   goingRef.current = going;
+  const pickingRef = useRef(pickingDay);
+  pickingRef.current = pickingDay;
 
   // What a back swipe does on each screen. Rebuilt every render so it sees the
   // current draft. A stay that would save does: a swipe shouldn't lose it.
@@ -193,6 +198,7 @@ export default function Setup() {
     // The Go sheet sits over a screen rather than replacing it, so back closes
     // it and leaves you where you were. `from` is that same screen.
     if (goingRef.current) { setGoing(null); setView(from); return; }
+    if (pickingRef.current) { setPickingDay(false); setView(from); return; }
     if (view === "stay") {
       const ok = draft && draft.placeName && draft.arriveDate && draft.departDate > draft.arriveDate;
       if (ok) saveStay();
@@ -282,6 +288,17 @@ export default function Setup() {
   }, [enterSub]);
 
   const closeGo = useCallback(() => leaveSub(() => setGoing(null)), [leaveSub]);
+
+  /** The day list. Same overlay pattern as the Go sheet: back closes it. */
+  const openDays = useCallback(() => {
+    setPickingDay(true);
+    enterSub(viewRef.current);
+  }, [enterSub]);
+
+  /** Close and land on the day in one step, so history and screen agree. */
+  const pickDay = useCallback((i: number) => {
+    leaveSub(() => { setPickingDay(false); setDayIdx(i); });
+  }, [leaveSub]);
 
   const openSaved = useCallback((place: string) => {
     setSavedArea(place); enterSub("saved");
@@ -432,7 +449,16 @@ export default function Setup() {
           onOpenSaved={openSaved}
           onOpenTrip={() => onTab("trip")}
           onGo={openGo}
+          onOpenDays={openDays}
         />
+        {pickingDay && (
+          <DayPicker
+            days={days} index={index} todayIndex={todayIndex}
+            tripName={trip?.name}
+            onPick={pickDay}
+            onClose={() => leaveSub(() => setPickingDay(false))}
+          />
+        )}
         {goSheet}
       </Shell>
     );

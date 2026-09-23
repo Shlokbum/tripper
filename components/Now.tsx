@@ -15,7 +15,7 @@ import { groupSaves, saveSummary, toGoLine } from "@/lib/saves";
 import { CopyIcon } from "./Copy";
 import { Icon, MODE_ICON } from "./Icons";
 
-export default function Now({ days, index, todayIndex, today, saves, onIndex, onOpenStay, onAddStay, onOpenLeg, onOpenHop, onOpenSaved, onOpenTrip, onGo }: {
+export default function Now({ days, index, todayIndex, today, saves, onIndex, onOpenStay, onAddStay, onOpenLeg, onOpenHop, onOpenSaved, onOpenTrip, onGo, onOpenDays }: {
   days: DayPlan[];
   index: number;
   /** The day that is actually today, when today falls inside the trip. */
@@ -35,6 +35,8 @@ export default function Now({ days, index, todayIndex, today, saves, onIndex, on
   onOpenTrip: () => void;
   /** Maps, or the country's ride apps, for tonight's stay. */
   onGo: (d: Destination) => void;
+  /** The day list, so the far end of the trip isn't nine swipes away. */
+  onOpenDays: () => void;
 }) {
   const day = days[index];
   if (!day) {
@@ -52,7 +54,7 @@ export default function Now({ days, index, todayIndex, today, saves, onIndex, on
 
   return (
     <div className="tp-root now">
-      <Poster day={day} onPrev={() => go(index - 1)} onNext={() => go(index + 1)} />
+      <Poster day={day} onPrev={() => go(index - 1)} onNext={() => go(index + 1)} onOpenDays={onOpenDays} />
       <div className="tp-sheet">
         <div className="tp-grab" aria-hidden="true" />
 
@@ -86,7 +88,9 @@ function shapeStyle(s: Shape): CSSProperties {
 const isFullWidth = (s: Shape) =>
   s.role === "water" || ((s.x ?? 0) <= 0 && (s.x ?? 0) + (s.w ?? 0) >= 390);
 
-function Poster({ day, onPrev, onNext }: { day: DayPlan; onPrev: () => void; onNext: () => void }) {
+function Poster({ day, onPrev, onNext, onOpenDays }: {
+  day: DayPlan; onPrev: () => void; onNext: () => void; onOpenDays: () => void;
+}) {
   const scene = sceneFor(day.place);
   const touch = useRef<{ x: number; y: number } | null>(null);
 
@@ -127,7 +131,10 @@ function Poster({ day, onPrev, onNext }: { day: DayPlan; onPrev: () => void; onN
           <Icon name="prev" size={20} />
         </button>
         <div className="tp-pager-mid">
-          <span className="tp-pager-cap">Day {day.index + 1} of {day.total}</span>
+          <button type="button" className="tp-pager-cap tp-jump" aria-haspopup="dialog"
+                  onClick={onOpenDays}>
+            Day {day.index + 1} of {day.total}<Icon name="down" size={15} />
+          </button>
           {day.total <= 16 && (
             <div className="tp-dots" aria-hidden="true">
               {Array.from({ length: day.total }, (_, i) => (
