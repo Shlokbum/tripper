@@ -104,6 +104,20 @@ Each of these cost us something. Don't relearn them.
   `S.browser_fallback_url`: a missing app lands on the store, never a blank
   page. Both formats are guesses until they're tried on a real phone in
   Thailand — `lib/rides.ts` keeps each to one line for that reason.
+- **A destructive action never sits where a safe one sits.** Delete was the
+  left button when editing a stay; Cancel was the left button when adding one.
+  The tap that means "never mind" deleted a real stay — and a stay isn't one
+  record, it's a day of the trip plus the legs either side of it. Destructive
+  actions ask first and name what goes.
+- **Days are derived, so losing a stay loses a day.** Nothing stores days;
+  `buildDays` computes them from stays. Anything that removes a stay has to be
+  weighed as removing that day and shifting every day after it.
+- **Transit outlives its leg.** `legFills` is keyed `stayId>stayId` and
+  `normalizeLegFills` keeps keys whose stays are gone, so hops survive a
+  deleted stay as orphans and carry that stay's id in `leg_key`. That is what
+  made the deletion above recoverable: re-inserting the stay with its original
+  id re-linked the hops, their references and their documents. Don't "tidy up"
+  orphaned leg keys without replacing that safety net.
 - **Extraction proposes, the user confirms.** Anything a model isn't sure of stays
   blank and labelled, never guessed.
 
