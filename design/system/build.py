@@ -22,6 +22,7 @@ CSS = r"""
 .s-water{left:0;right:0;bottom:0;background:var(--p-water);}
 .s-ripple{background:var(--p-ripple);} .s-glow{background:var(--p-glow);}
 .tp-words{position:absolute;left:var(--space-22);right:var(--space-22);top:84px;display:flex;flex-direction:column;gap:var(--space-6);}
+.tp-date{font-size:12px;line-height:16px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;}
 .tp-place{margin:0;font-family:var(--font-display);font-size:54px;line-height:.95;font-weight:800;letter-spacing:-.02em;}
 .tp-via{font-size:14px;line-height:20px;font-weight:600;}
 
@@ -84,7 +85,8 @@ CSS = r"""
 .tp-ref{display:flex;align-items:center;gap:var(--space-8);}
 /* A tappable ticket: one hit area under the whole card, so the copy button
    beside the reference is the only other thing a tap can land on. */
-.tp-ticket-hit{position:absolute;inset:0;border:0;padding:0;background:transparent;border-radius:inherit;cursor:pointer;}
+.tp-ticket-hit{position:absolute;inset:0;z-index:0;border:0;padding:0;background:transparent;border-radius:inherit;cursor:pointer;}
+.tp-ticket .tp-copy{position:relative;z-index:1;}
 .tp-ticket.tap>*{pointer-events:none;}
 .tp-ticket.tap .tp-ticket-hit,.tp-ticket.tap .tp-ref,.tp-ticket.tap .tp-copy{pointer-events:auto;}
 .tp-copy{flex-shrink:0;border:0;padding:0;background:transparent;color:var(--brand);cursor:pointer;display:flex;align-items:center;justify-content:center;}
@@ -95,7 +97,11 @@ CSS = r"""
 .tp-saves{display:flex;flex-direction:column;gap:var(--space-8);}
 .tp-save{position:relative;display:flex;flex-direction:column;border-radius:var(--radius-md);background:var(--surface-sunk);border:1px solid var(--line);}
 .tp-save-top{display:flex;align-items:center;gap:var(--space-12);padding:var(--space-12) var(--space-14);}
-.tp-save-hit{position:absolute;inset:0;border:0;padding:0;background:transparent;border-radius:inherit;cursor:pointer;}
+.tp-save-hit{position:absolute;inset:0;z-index:0;border:0;padding:0;background:transparent;border-radius:inherit;cursor:pointer;}
+/* A control on the row has to out-stack the hit area as well as take its
+   pointer events: an absolutely positioned hit button paints over static
+   siblings, and hit-testing finds whatever is on top. */
+.tp-save .tp-act{position:relative;z-index:1;}
 .tp-save>*{pointer-events:none;}
 .tp-save .tp-save-hit,.tp-save .tp-act{pointer-events:auto;}
 .tp-save .tp-lines{gap:3px;}
@@ -277,9 +283,11 @@ def pager(caption, today, prev=True, nxt=True):
     return (f'<div class="tp-pager">{p}<div class="tp-pager-mid"><span class="tp-pager-cap">{caption}</span>'
             f'{dots(today)}</div>{n}</div>')
 
-def poster(place, place_html=None, caption=None, today=1, via=None, prev=True, nxt=True, with_pager=True, scene=None):
+def poster(place, place_html=None, caption=None, today=1, via=None, prev=True, nxt=True,
+           with_pager=True, scene=None, date=None):
     terrain_name, palette = scene or scene_for(place)
-    words = f'<h2 class="tp-place">{place_html or place}</h2>'
+    words = f'<span class="tp-date">{date}</span>' if date else ""
+    words += f'<h2 class="tp-place">{place_html or place}</h2>'
     if via: words += f'<span class="tp-via">{via}</span>'
     pg = pager(caption, today, prev, nxt) if with_pager else ""
     return f'<div class="tp-poster {palette}">\n{terrain(terrain_name)}\n{pg}\n<div class="tp-words">{words}</div>\n</div>'
@@ -467,10 +475,16 @@ TRIP = [  # the Thailand trip, day by day: date, tonight, via, kind
 ]
 def name_html(place):
     return place.replace(" ", "<br>", 1) if place.startswith("Koh ") else place.replace(" ", "<br>")
+LONG = {"Fri 25 Sep": "Friday 25 September", "Sat 26 Sep": "Saturday 26 September",
+        "Sun 27 Sep": "Sunday 27 September", "Mon 28 Sep": "Monday 28 September",
+        "Tue 29 Sep": "Tuesday 29 September", "Wed 30 Sep": "Wednesday 30 September",
+        "Thu 1 Oct": "Thursday 1 October", "Fri 2 Oct": "Friday 2 October",
+        "Sat 3 Oct": "Saturday 3 October", "Sun 4 Oct": "Sunday 4 October"}
+
 def trip_poster(i, pager_on=True):
     date, place, via, _ = TRIP[i]
-    return poster(place, name_html(place), f"Day {i+1} of 10 · {date}", today=i, via=via,
-                  prev=i > 0, nxt=i < 9, with_pager=pager_on)
+    return poster(place, name_html(place), f"Day {i+1} of 10", today=i, via=via,
+                  prev=i > 0, nxt=i < 9, with_pager=pager_on, date=LONG[date])
 
 write("DayScreen", '<!-- @dsCard group="Screens" height=1000 width=390 subtitle="A travel day, assembled" -->',
   '<div style="width:390px;display:flex;flex-direction:column;">'

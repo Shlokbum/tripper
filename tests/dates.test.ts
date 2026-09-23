@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  addDays, dayLabel, dayName, daysBetween, formatRange, formatShort, nightsIn, toIso,
+  addDays, dayLabel, dayName, daysBetween, formatLong, formatRange, formatShort, nightsIn, toIso,
 } from "../lib/dates";
 
 // These run under several timezones via `npm run test:tz`. The original bug —
@@ -77,6 +77,12 @@ describe(`date maths [TZ=${TZ}]`, () => {
 
   it("formats dates and ranges", () => {
     expect(formatShort("2026-09-25")).toBe("25 Sep");
+    // The line above a day's place name. Spelled out, and never shifted by a
+    // timezone: east of Greenwich a UTC conversion would name the day before.
+    expect(formatLong("2026-09-25")).toBe("Friday 25 September");
+    expect(formatLong("2026-09-29")).toBe("Tuesday 29 September");
+    expect(formatLong("2026-10-01")).toBe("Thursday 1 October");
+    expect(formatLong("")).toBe("");
     expect(formatRange("2026-09-25", "2026-09-26")).toBe("25 Sep");
     expect(formatRange("2026-09-26", "2026-09-28")).toBe("26 Sep–27 Sep");
   });

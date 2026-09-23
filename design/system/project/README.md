@@ -12,7 +12,7 @@ Tripper is a phone-first trip workspace built for **use-time**, not plan-time: t
 
 Top to bottom, always in this order:
 
-1. **Poster** (`size-poster`, 372px) — the scene, the day pager, the place name in `place`, and the via line on a travel day. Nothing labels the name: the day *is* that place.
+1. **Poster** (`size-poster`, 372px) — the scene, the day pager (`Day 5 of 10` and the dots, nothing else), then the date spelled out — `TUESDAY 29 SEPTEMBER` — the place name in `place`, and the via line on a travel day. The date sits with the name because that is what you read: the pager counts, the words say when and where.
 2. **Sheet** — `surface`, `radius-sheet` on its top corners, rising `space-24` over the poster, padded `space-20` at the sides and `space-12` at the top, with a 40×4 grabber in `line`. Sections sit `space-14` apart.
 3. **Tab bar** — `size-tab`, three tabs: **Now · Trip · Tickets**.
 
@@ -145,7 +145,7 @@ Two families, both from Google Fonts: **Unbounded** for display, **Figtree** for
 - The place name is `place` — Unbounded 800 at 54px, tight leading. It breaks only at a space it already has, and never runs past two lines. If its longest word won't fit the width, step the size down (46px, then 40px) rather than breaking the word.
 - Stay names are `title`. A ticket's two ends are `endpoint`.
 - Everything else is Figtree: `item` for the first line of a stub, `meta` for its second, `body` for addresses and notes, `action` for buttons and tabs, `chip` inside pills.
-- Uppercase is only ever `label`, in the sheet. Nothing on the poster is uppercase.
+- Uppercase is only ever `label` in the sheet and the poster's `date` line.
 
 ## Space, shape and touch
 

@@ -17,6 +17,7 @@
 .s-water{left:0;right:0;bottom:0;background:var(--p-water);}
 .s-ripple{background:var(--p-ripple);} .s-glow{background:var(--p-glow);}
 .tp-words{position:absolute;left:var(--space-22);right:var(--space-22);top:84px;display:flex;flex-direction:column;gap:var(--space-6);}
+.tp-date{font-size:12px;line-height:16px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;}
 .tp-place{margin:0;font-family:var(--font-display);font-size:54px;line-height:.95;font-weight:800;letter-spacing:-.02em;}
 .tp-via{font-size:14px;line-height:20px;font-weight:600;}
 
@@ -79,7 +80,8 @@
 .tp-ref{display:flex;align-items:center;gap:var(--space-8);}
 /* A tappable ticket: one hit area under the whole card, so the copy button
    beside the reference is the only other thing a tap can land on. */
-.tp-ticket-hit{position:absolute;inset:0;border:0;padding:0;background:transparent;border-radius:inherit;cursor:pointer;}
+.tp-ticket-hit{position:absolute;inset:0;z-index:0;border:0;padding:0;background:transparent;border-radius:inherit;cursor:pointer;}
+.tp-ticket .tp-copy{position:relative;z-index:1;}
 .tp-ticket.tap>*{pointer-events:none;}
 .tp-ticket.tap .tp-ticket-hit,.tp-ticket.tap .tp-ref,.tp-ticket.tap .tp-copy{pointer-events:auto;}
 .tp-copy{flex-shrink:0;border:0;padding:0;background:transparent;color:var(--brand);cursor:pointer;display:flex;align-items:center;justify-content:center;}
@@ -90,7 +92,11 @@
 .tp-saves{display:flex;flex-direction:column;gap:var(--space-8);}
 .tp-save{position:relative;display:flex;flex-direction:column;border-radius:var(--radius-md);background:var(--surface-sunk);border:1px solid var(--line);}
 .tp-save-top{display:flex;align-items:center;gap:var(--space-12);padding:var(--space-12) var(--space-14);}
-.tp-save-hit{position:absolute;inset:0;border:0;padding:0;background:transparent;border-radius:inherit;cursor:pointer;}
+.tp-save-hit{position:absolute;inset:0;z-index:0;border:0;padding:0;background:transparent;border-radius:inherit;cursor:pointer;}
+/* A control on the row has to out-stack the hit area as well as take its
+   pointer events: an absolutely positioned hit button paints over static
+   siblings, and hit-testing finds whatever is on top. */
+.tp-save .tp-act{position:relative;z-index:1;}
 .tp-save>*{pointer-events:none;}
 .tp-save .tp-save-hit,.tp-save .tp-act{pointer-events:auto;}
 .tp-save .tp-lines{gap:3px;}

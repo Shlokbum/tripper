@@ -4,7 +4,7 @@
 // Every rule here comes from design/system/project/README.md.
 
 import { useRef, type CSSProperties } from "react";
-import { dayName, daysBetween, formatShort } from "@/lib/dates";
+import { dayName, daysBetween, formatLong, formatShort } from "@/lib/dates";
 import type { Leg } from "@/lib/chain";
 import { gapAfter, hasDetails, hopEnds, ordinal, stackEnds, type DayPlan } from "@/lib/days";
 import { placeSize, sceneFor, type Shape } from "@/lib/scenes";
@@ -124,7 +124,7 @@ function Poster({ day, onPrev, onNext }: { day: DayPlan; onPrev: () => void; onN
           <Icon name="prev" size={20} />
         </button>
         <div className="tp-pager-mid">
-          <span className="tp-pager-cap">Day {day.index + 1} of {day.total} · {dayName(day.date)} {formatShort(day.date)}</span>
+          <span className="tp-pager-cap">Day {day.index + 1} of {day.total}</span>
           {day.total <= 16 && (
             <div className="tp-dots" aria-hidden="true">
               {Array.from({ length: day.total }, (_, i) => (
@@ -139,6 +139,7 @@ function Poster({ day, onPrev, onNext }: { day: DayPlan; onPrev: () => void; onN
       </div>
 
       <div className="tp-words">
+        <span className="tp-date">{formatLong(day.date)}</span>
         <h1 className="tp-place" style={{
           "--base": `${placeSize(day.place)}px`,
           "--len": Math.max(...day.place.split(/\s+/).map((w) => w.length)),

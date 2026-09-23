@@ -48,6 +48,17 @@ export function formatShort(iso: IsoDate): string {
   return `${d.getDate()} ${MONTHS[d.getMonth()]}`;
 }
 
+const DAYS_LONG = ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"];
+const MONTHS_LONG = ["January", "February", "March", "April", "May", "June",
+                     "July", "August", "September", "October", "November", "December"];
+
+/** "Tuesday 29 September" — the line above a day's place name. */
+export function formatLong(iso: IsoDate): string {
+  if (!iso) return "";
+  const d = parse(iso);
+  return `${DAYS_LONG[d.getDay()]} ${d.getDate()} ${MONTHS_LONG[d.getMonth()]}`;
+}
+
 export function formatRange(from: IsoDate, to: IsoDate): string {
   const nights = Math.max(1, daysBetween(from, to));
   return nights > 1 ? `${formatShort(from)}–${formatShort(addDays(to, -1))}` : formatShort(from);
