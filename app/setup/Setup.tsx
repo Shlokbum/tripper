@@ -866,6 +866,11 @@ function StayForm({ draft, setDraft, editing, onCancel, onDelete, onSave }: {
   draft: Draft; setDraft: (d: Draft | ((p: Draft | null) => Draft | null)) => void;
   editing: boolean; onCancel: () => void; onDelete: () => void; onSave: () => void;
 }) {
+  // Delete asks first. It used to sit where Cancel sits when adding, so the
+  // same tap that means "never mind" meant "lose this stay" — and losing a
+  // stay takes its day out of the trip and shifts every day after it.
+  const [confirming, setConfirming] = useState(false);
+
   const update = (patch: Partial<Draft>) =>
     setDraft((p) => (p ? { ...p, ...patch } : p));
 
@@ -959,11 +964,28 @@ function StayForm({ draft, setDraft, editing, onCancel, onDelete, onSave }: {
         )}
 
         <div className="btnrow">
-          {editing
-            ? <button className="ghost" onClick={onDelete}>Delete</button>
-            : <button className="ghost" onClick={onCancel}>Cancel</button>}
+          <button className="ghost" onClick={onCancel}>Cancel</button>
           <button className="fill" disabled={!canSave} onClick={onSave}>{editing ? "Save" : "Add"}</button>
         </div>
+
+        {editing && (
+          confirming ? (
+            <div className="confirm">
+              <p className="hint">
+                Delete {draft.placeName || "this stay"}? The {nightsIn(draft.arriveDate, draft.departDate) === 1
+                  ? "day" : "days"} you're there {nightsIn(draft.arriveDate, draft.departDate) === 1
+                  ? "goes" : "go"} with it, and any transport booked to or from
+                here stops showing.
+              </p>
+              <div className="btnrow">
+                <button className="ghost" onClick={() => setConfirming(false)}>Keep it</button>
+                <button className="ghost danger" onClick={onDelete}>Delete it</button>
+              </div>
+            </div>
+          ) : (
+            <button className="linkish" onClick={() => setConfirming(true)}>Delete this stay</button>
+          )
+        )}
       </div>
     </Shell>
   );

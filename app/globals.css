@@ -87,6 +87,12 @@ button {
 }
 button.fill { background:var(--accent); color:var(--surface); }
 button.ghost { border-color:var(--rule); color:var(--ink-2); }
+/* Deleting is never the tap you land on by accident: it sits apart from the
+   row Cancel lives in, and asks before it does anything. */
+button.ghost.danger { border-color:var(--signal); color:var(--signal); }
+.confirm { display:flex; flex-direction:column; gap:8px; padding:12px 14px; border-radius:12px;
+           background:var(--signal-soft); margin-top:12px; }
+.confirm .btnrow { margin-top:0; padding-top:0; }
 button[disabled] { opacity:.4; cursor:not-allowed; }
 .btnrow { display:flex; gap:8px; margin-top:auto; padding-top:10px; }
 .btnrow.stack { flex-direction:column; }
