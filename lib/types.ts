@@ -160,19 +160,27 @@ export const SUGGESTED_PLACES: { name: string; region: string; lat: number; lng:
   { name: "Kanchanaburi", region: "Kanchanaburi Province",    lat: 14.0227, lng:  99.5328 },
 ];
 
-/** What a saved place is: the icon on its row, and the only structure it carries. */
+/**
+ * What a saved place is: the icon on its row, the filter it sits under, and
+ * the only structure it carries. Six, each answering a question you'd ask
+ * standing somewhere: where do I eat, what do I see, where do we go tonight,
+ * what have we booked to do, which beach, where do I shop.
+ *
+ * There were eight. Café merged into Food & drink, Museum into Sights, and
+ * Bar into Entertainment — see OLD_CATEGORIES in lib/saves.ts, which moves
+ * anything stored before the change.
+ */
 export type SaveCategory =
-  | "food" | "cafe" | "bar" | "sights" | "museum" | "shopping" | "outdoors" | "activity";
+  | "food" | "sights" | "entertainment" | "activity" | "outdoors" | "shopping";
 
+/** In this order everywhere: the picker, the filter chips. */
 export const SAVE_CATEGORIES: { key: SaveCategory; label: string }[] = [
-  { key: "food",     label: "Food" },
-  { key: "cafe",     label: "Café" },
-  { key: "bar",      label: "Bar" },
-  { key: "sights",   label: "Sights" },
-  { key: "museum",   label: "Museum" },
-  { key: "shopping", label: "Shopping" },
-  { key: "outdoors", label: "Outdoors" },
-  { key: "activity", label: "Activity" },
+  { key: "food",          label: "Food & drink" },
+  { key: "sights",        label: "Sights" },
+  { key: "entertainment", label: "Entertainment" },
+  { key: "activity",      label: "Activities" },
+  { key: "outdoors",      label: "Outdoors" },
+  { key: "shopping",      label: "Shopping" },
 ];
 
 export const SAVE_CATEGORY_LABEL: Record<SaveCategory, string> =

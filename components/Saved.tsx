@@ -7,7 +7,9 @@
 // a note and two buttons don't deserve a journey.
 
 import { useState, type CSSProperties } from "react";
-import { groupSaves, hasLocation, saveMeta } from "@/lib/saves";
+import {
+  applyFilter, filterChips, groupSaves, hasLocation, saveMeta, type SaveFilter,
+} from "@/lib/saves";
 import type { Destination } from "@/lib/rides";
 import { sceneFor, type Shape } from "@/lib/scenes";
 import { SAVE_CATEGORY_LABEL, type SavedPlace } from "@/lib/types";
@@ -25,7 +27,14 @@ export default function SavedScreen({ place, meta, saves, onBack, onAdd, onEdit,
   /** Opens the Go sheet: Maps, or the country's ride apps. */
   onGo: (d: Destination) => void;
 }) {
-  const { toGo, been } = groupSaves(saves, place);
+  const groups = groupSaves(saves, place);
+  const chips = filterChips([...groups.toGo, ...groups.been]);
+  const [chosen, setChosen] = useState<SaveFilter | null>(null);
+  // A chip whose last save was retagged or removed filters nothing: show all.
+  const filter = chips.some((c) => c.key === chosen) ? chosen : null;
+  const toGo = applyFilter(groups.toGo, filter);
+  const been = applyFilter(groups.been, filter);
+  const pick = (k: SaveFilter | null) => setChosen((cur) => (k === null || cur === k ? null : k));
   const [open, setOpen] = useState<string | null>(null);
   const toggleOpen = (id: string) => setOpen((cur) => (cur === id ? null : id));
 
@@ -44,6 +53,21 @@ export default function SavedScreen({ place, meta, saves, onBack, onAdd, onEdit,
       <SceneBand place={place} />
 
       <div className="tp-screen">
+        {chips.length > 0 && (
+          <div className="tp-filters" role="group" aria-label="Show only">
+            <button type="button" className="tp-filter" aria-pressed={filter === null} onClick={() => pick(null)}>
+              All <b>{groups.toGo.length + groups.been.length}</b>
+            </button>
+            {chips.map((c) => (
+              <button key={c.key} type="button" className="tp-filter" aria-pressed={filter === c.key}
+                      onClick={() => pick(c.key)}>
+                <Icon name={c.key === "other" ? "saved" : c.key} size={16} />
+                {c.label} <b>{c.count}</b>
+              </button>
+            ))}
+          </div>
+        )}
+
         {toGo.length > 0 && (
           <>
             <div className="tp-label-row">

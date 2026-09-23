@@ -976,7 +976,7 @@ function Shell({ step, save, tab, onTab, bare, migration, children }: {
       )}
       {migration && (
         <div className="savefail" role="status">
-          Flight details and files need a database update: run{" "}
+          The database needs an update: run{" "}
           <b>supabase/migrations/{migration}</b> in the Supabase SQL editor. Everything else is saving.
         </div>
       )}

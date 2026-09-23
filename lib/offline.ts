@@ -14,6 +14,7 @@
 
 import { normalizeLegFills, type TripState } from "./store";
 import { formatShort, toIso } from "./dates";
+import { normalizeSave } from "./saves";
 import type { SavedPlace, TripDoc } from "./types";
 
 const KEY = "tripper.mirror.v1";
@@ -58,7 +59,7 @@ export function readMirror(): Mirror | null {
       stays: list(m.stays),
       legFills: normalizeLegFills(m.legFills),
       docs: list(m.docs),
-      saves: list(m.saves),
+      saves: list<SavedPlace>(m.saves).map(normalizeSave),
       syncedAt: typeof m.syncedAt === "string" ? m.syncedAt : null,
       tripUnsaved: m.tripUnsaved === true,
       savesUnsaved: m.savesUnsaved === true,

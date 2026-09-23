@@ -1,32 +1,12 @@
-import { readdirSync, readFileSync } from "node:fs";
+import { readFileSync } from "node:fs";
 import { join } from "node:path";
-import { PGlite } from "@electric-sql/pglite";
+import type { PGlite } from "@electric-sql/pglite";
 import { beforeAll, describe, expect, it } from "vitest";
+import { migrated } from "./pg";
 
 // Migration 0010 against a real Postgres (PGlite, in-process). Every migration
-// runs in order on top of stand-ins for what Supabase provides — auth.users,
-// auth.uid(), the storage schema, the anon and authenticated roles — so this
-// is the schema the live database has, not a copy of it.
-
-const SUPABASE_STANDINS = `
-  create schema auth;
-  create table auth.users (id uuid primary key);
-  create function auth.uid() returns uuid language sql stable as
-    $$ select nullif(current_setting('request.uid', true), '')::uuid $$;
-  create schema storage;
-  create table storage.buckets (id text primary key, name text, public boolean, file_size_limit bigint,
-                                allowed_mime_types text[]);
-  create table storage.objects (id uuid primary key default gen_random_uuid(), bucket_id text, name text);
-  alter table storage.objects enable row level security;
-  create function storage.foldername(name text) returns text[] language sql immutable as
-    $$ select string_to_array(name, '/') $$;
-  create role anon;
-  create role authenticated;
-  grant usage on schema public to anon, authenticated;
-  -- Supabase grants the app every new table and function by default.
-  alter default privileges in schema public grant all on tables to anon, authenticated;
-  alter default privileges in schema public grant all on functions to anon, authenticated;
-`;
+// runs in order on top of stand-ins for what Supabase provides — see pg.ts —
+// so this is the schema the live database has, not a copy of it.
 
 const USER = "00000000-0000-0000-0000-000000000001";
 const TRIP = "10000000-0000-0000-0000-000000000001";
@@ -66,12 +46,7 @@ async function seed() {
 const stay = () => one("select * from segments where id = $1", [PHUKET]);
 
 beforeAll(async () => {
-  db = new PGlite();
-  await db.exec(SUPABASE_STANDINS);
-  const dir = join(__dirname, "..", "supabase", "migrations");
-  for (const f of readdirSync(dir).filter((n) => n.endsWith(".sql")).sort()) {
-    await db.exec(readFileSync(join(dir, f), "utf8"));
-  }
+  db = await migrated();
   await seed();
 });
 

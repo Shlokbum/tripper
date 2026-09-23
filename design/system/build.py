@@ -97,6 +97,11 @@ CSS = r"""
 
 /* ---- saved places: what you want to do in a place ---- */
 .tp-saves{display:flex;flex-direction:column;gap:var(--space-8);}
+.tp-filters{display:flex;gap:var(--space-8);overflow-x:auto;scrollbar-width:none;margin:0 calc(-1 * var(--space-20));padding:0 var(--space-20);}
+.tp-filters::-webkit-scrollbar{display:none;}
+.tp-filter{flex-shrink:0;display:inline-flex;align-items:center;gap:var(--space-6);min-height:36px;padding:0 var(--space-12);border-radius:var(--radius-pill);border:1px solid var(--line);background:var(--surface);color:var(--ink-muted);font:700 13px/16px var(--font-text);white-space:nowrap;cursor:pointer;}
+.tp-filter b{font-weight:600;opacity:.7;}
+.tp-filter[aria-pressed="true"]{border-color:var(--brand);background:var(--brand-soft);color:var(--brand);}
 .tp-save{position:relative;display:flex;flex-direction:column;border-radius:var(--radius-md);background:var(--surface-sunk);border:1px solid var(--line);}
 .tp-save-top{display:flex;align-items:center;gap:var(--space-12);padding:var(--space-12) var(--space-14);}
 .tp-save-hit{position:absolute;inset:0;z-index:0;border:0;padding:0;background:transparent;border-radius:inherit;cursor:pointer;}
@@ -139,7 +144,7 @@ textarea.tp-input{min-height:92px;padding:var(--space-12) var(--space-14);resize
 .tp-found .tp-well{background:var(--surface);}
 .tp-found .tp-act{width:auto;flex-shrink:0;padding:0 13px;min-height:38px;font-size:13px;background:var(--surface);}
 /* A category is picked, never typed: eight tiles, icon first. */
-.tp-picker{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--space-8);}
+.tp-picker{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-8);}
 .tp-pick{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--space-6);min-height:68px;padding:var(--space-8) 2px;border-radius:var(--radius-md);border:1px solid var(--line);background:var(--surface);color:var(--ink-muted);font:700 11px/14px var(--font-text);cursor:pointer;}
 .tp-pick[aria-pressed="true"]{border-color:var(--brand);background:var(--brand-soft);color:var(--brand);}
 .tp-primary{min-height:var(--size-action);border-radius:var(--radius-md);border:0;background:var(--brand);color:var(--on-brand);font:700 15px/20px var(--font-text);cursor:pointer;}
@@ -250,10 +255,8 @@ ICONS = {  # name: (stroke width, inner markup)
   "tick":       (2.2, '<path d="M5 12.5l4.5 4.5L19 7"></path>'),
   "saved":      (2,   '<path d="M6 3.5h12v17l-6-4.2-6 4.2z"></path>'),
   "food":       (2,   '<path d="M5 3v5a2.5 2.5 0 0 0 5 0V3"></path><path d="M7.5 8.5V21"></path><path d="M17 3c-1.6 1.5-2.4 3.4-2.4 5.6 0 1.8.9 2.9 2.4 3.1V21"></path>'),
-  "cafe":       (2,   '<path d="M4 8h13v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5z"></path><path d="M17 9.5h1.5a2.5 2.5 0 0 1 0 5H17"></path><path d="M7.5 2.5v2M11.5 2.5v2"></path><path d="M3 21h15"></path>'),
-  "bar":        (2,   '<path d="M4 4h16l-8 8.5z"></path><path d="M12 12.5V20"></path><path d="M8.5 20h7"></path>'),
+  "entertainment": (2, '<path d="M3.5 7.5h17v3a1.8 1.8 0 0 0 0 3.6v3h-17v-3a1.8 1.8 0 0 0 0-3.6z"></path><path d="M14.5 8.5v1.5M14.5 11.25v1.5M14.5 14v1.5"></path>'),
   "sights":     (2,   '<path d="M12 2.5l3.2 5.5H8.8z"></path><path d="M6.5 8h11l2 6h-15z"></path><path d="M3.5 21h17"></path><path d="M9.5 21v-4.5h5V21"></path>'),
-  "museum":     (2,   '<path d="M3.5 9.5L12 4.5l8.5 5z"></path><path d="M6.5 10v7M10 10v7M14 10v7M17.5 10v7"></path><path d="M3.5 20.5h17"></path>'),
   "shopping":   (2,   '<path d="M5.5 8h13l-1.2 12.5H6.7z"></path><path d="M9 8V5.8a3 3 0 0 1 6 0V8"></path>'),
   "outdoors":   (2,   '<circle cx="17.5" cy="6" r="2.6"></circle><path d="M2 20l6.5-9.5 4.2 5.6 2.8-3.7 6.5 7.6z"></path>'),
   "activity":   (2,   '<path d="M12 2.5l2.4 6.1 6.1 2.4-6.1 2.4L12 19.5l-2.4-6.1L3.5 11l6.1-2.4z"></path>'),
@@ -379,9 +382,8 @@ def ticket(ic, mode, number, frm, dep, to, arr, ref_label, ref):
 LINK = '<div class="tp-link" aria-hidden="true"><i></i></div>'
 
 # ---------------------------------------------------------------- saved places
-CATEGORIES = [("food", "Food"), ("cafe", "Café"), ("bar", "Bar"), ("sights", "Sights"),
-              ("museum", "Museum"), ("shopping", "Shopping"), ("outdoors", "Outdoors"),
-              ("activity", "Activity")]
+CATEGORIES = [("food", "Food & drink"), ("sights", "Sights"), ("entertainment", "Entertainment"),
+              ("activity", "Activities"), ("outdoors", "Outdoors"), ("shopping", "Shopping")]
 CAT_LABEL = dict(CATEGORIES)
 
 def save_row(name, cat, note="", mapped=True, been=False, open_=False):
@@ -416,7 +418,7 @@ BKK_SAVES = [
   dict(name="Bangkok Kart Arena", cat="activity",
        note="Take the 15-lap plan, not the 10.\nAbout 800 baht each. Closed Mondays."),
   dict(name="Chatuchak Market", cat="shopping", note="Weekends only"),
-  dict(name="Jim Thompson House", cat="museum", note=""),
+  dict(name="Jim Thompson House", cat="sights", note=""),
   dict(name="A proper Thai massage", cat="", note="Anywhere — ask the hotel", mapped=False),
 ]
 BKK_BEEN = [dict(name="Wat Pho", cat="sights", note="The reclining Buddha", been=True),
@@ -433,6 +435,22 @@ def picker(chosen="food"):
         f'<button type="button" class="tp-pick" aria-pressed="{"true" if k == chosen else "false"}">'
         f'{icon(k,20)}{label}</button>' for k, label in CATEGORIES)
     return f'<div class="tp-picker">{tiles}</div>'
+
+def filters(chips, chosen=None):
+    """The chips over a place's list: All, then each category it has, with counts."""
+    total = sum(n for _, _, n in chips)
+    def chip(key, label, n):
+        name = "saved" if key == "other" else key   # a save with no category shows a bookmark
+        ico = icon(name, 16) if name in ICONS else ""
+        pressed = "true" if key == chosen else "false"
+        return (f'<button type="button" class="tp-filter" aria-pressed="{pressed}">'
+                f'{ico}{label} <b>{n}</b></button>')
+    return (f'<div class="tp-filters" role="group" aria-label="Show only">'
+            + chip("all", "All", total).replace('aria-pressed="false"', f'aria-pressed="{"true" if chosen is None else "false"}"', 1)
+            + "".join(chip(k, l, n) for k, l, n in chips) + '</div>')
+
+BKK_CHIPS = [("food", "Food & drink", 1), ("sights", "Sights", 4), ("activity", "Activities", 1),
+             ("shopping", "Shopping", 1), ("other", "Other", 1)]
 
 def field(label, control):
     return f'<div class="tp-field"><span class="tp-label">{label}</span>{control}</div>'
@@ -904,7 +922,7 @@ One thing you want to do in a place: a restaurant from a friend, a temple from a
 
 **Provide:** the name; a category, which is the icon; the note you wrote; and the map location, when there is one.
 
-- **The icon is the category.** Food, Cafe, Bar, Sights, Museum, Shopping, Outdoors, Activity — one icon each, so a list reads at a glance without a word of label. No category falls back to a bookmark.
+- **The icon is the category.** Food & drink, Sights, Entertainment, Activities, Outdoors, Shopping — one icon each, so a list reads at a glance without a word of label. No category falls back to a bookmark.
 - The category is never spelled out beside the name. The second line is **your note** — the dish, the plan to book, who told you. Only when there is no note does the category name take that line, so no row is ever bare.
 - The note is **one line on the row**. Tapping opens the row in place: the whole note, then *Been there* and *Edit*. No screen to go to and come back from.
 - **Map** when we know where it is, nothing when we don't — an idea with nowhere attached is the same row, and that is how an experience fits.
@@ -936,6 +954,7 @@ write("SavedScreen", '<!-- @dsCard group="Screens" height=1040 width=390 subtitl
   + '<span class="tp-meta">1&ndash;4 Oct &middot; 3 nights &middot; Riva Surya</span></span></div>'
   + band("Bangkok") + '</div>'
   + '<div class="tp-root tp-screen">'
+  + filters(BKK_CHIPS)
   + '<div class="tp-label-row"><span class="tp-label">To go</span><span class="tp-count">6</span></div>'
   + saves(*[save_row(**x) for x in BKK_SAVES])
   + prompt("add", "Add a place", "Search Maps, or just type a name")
@@ -950,6 +969,7 @@ Everything saved for one place, on a screen of its own — reached from the day 
 **Provide:** the place, the dates you're there and tonight's hotel; the list, split into **To go** and **Been there**.
 
 - A strip of the place's own scene sits under the header — the same scene as that place's poster, drawn **without the name**, since the header already said where you are. It is a window onto the poster, so it must be positioned to miss the words and catch the light.
+- **Filter chips** sit above the list once it holds more than one kind of thing: **All**, then each category the place actually has, in the fixed order, each with its count — then **Other** for saves with no category, so nothing is out of reach. Words and an icon, never an icon alone. One chosen at a time; tapping it again, or All, shows everything. The chip filters To go and Been there alike, and counts both.
 - To go first, in the order they were saved. Been there last, stepped back, with a count.
 - The add prompt sits between the two groups, so it's reachable without scrolling past everything you've done.
 - Don't rank, score or recommend. Tripper holds what you saved and why; it doesn't have opinions.

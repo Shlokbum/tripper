@@ -11,6 +11,7 @@
 import { getSupabase, isSupabaseConfigured } from "./supabase";
 import type { LegFills } from "./chain";
 import { docCache } from "./docCache";
+import { normalizeSave } from "./saves";
 import type { DocKind, Hop, SavedPlace, Stay, Trip, TripDoc } from "./types";
 
 export interface TripState {
@@ -160,7 +161,7 @@ class LocalStore implements Store {
     try {
       const raw = window.localStorage.getItem(LOCAL_SAVES_KEY);
       const parsed = raw ? JSON.parse(raw) : [];
-      return Array.isArray(parsed) ? parsed : [];
+      return Array.isArray(parsed) ? parsed.map(normalizeSave) : [];
     } catch {
       return [];
     }
@@ -334,7 +335,7 @@ interface SaveRow {
 }
 
 function toSave(r: SaveRow): SavedPlace {
-  return {
+  return normalizeSave({
     id: r.id, tripId: r.trip_id, area: r.area, name: r.name,
     category: (r.category ?? undefined) as SavedPlace["category"],
     note: r.note ?? undefined,
@@ -343,7 +344,15 @@ function toSave(r: SaveRow): SavedPlace {
     lat: r.lat ?? undefined, lng: r.lng ?? undefined,
     visitedAt: r.visited_at ?? undefined,
     createdAt: r.created_at,
-  };
+  });
+}
+
+/**
+ * A database without migration 0011 still has the eight old categories, and
+ * refuses a save filed under one of the new ones.
+ */
+export function needs0011(message: string): boolean {
+  return /saved_places_category_check/i.test(message);
 }
 
 function fromSave(s: SavedPlace, userId: string) {
@@ -468,6 +477,10 @@ class SupabaseStore implements Store {
         this.pendingMigration = "0008_saved_places.sql";
         throw new Error("Saved places aren't set up yet — run migration 0008 in Supabase");
       }
+      if (needs0011(error.message)) {
+        this.pendingMigration = "0011_save_categories.sql";
+        throw new Error("The new categories aren't set up yet — run migration 0011 in Supabase");
+      }
       throw new Error(error.message);
     }
     return toSave(data as SaveRow);
@@ -481,7 +494,13 @@ class SupabaseStore implements Store {
     const userId = auth.user?.id;
     if (!userId) throw new Error(authErr?.message || "Not signed in");
     const { error } = await sb.from("saved_places").upsert(saves.map((s) => fromSave(s, userId)));
-    if (error) throw new Error(error.message);
+    if (error) {
+      if (needs0011(error.message)) {
+        this.pendingMigration = "0011_save_categories.sql";
+        throw new Error("The new categories aren't set up yet — run migration 0011 in Supabase");
+      }
+      throw new Error(error.message);
+    }
   }
 
   async removeSave(save: SavedPlace): Promise<void> {

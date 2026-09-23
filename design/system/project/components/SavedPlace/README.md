@@ -4,7 +4,7 @@ One thing you want to do in a place: a restaurant from a friend, a temple from a
 
 **Provide:** the name; a category, which is the icon; the note you wrote; and the map location, when there is one.
 
-- **The icon is the category.** Food, Cafe, Bar, Sights, Museum, Shopping, Outdoors, Activity — one icon each, so a list reads at a glance without a word of label. No category falls back to a bookmark.
+- **The icon is the category.** Food & drink, Sights, Entertainment, Activities, Outdoors, Shopping — one icon each, so a list reads at a glance without a word of label. No category falls back to a bookmark.
 - The category is never spelled out beside the name. The second line is **your note** — the dish, the plan to book, who told you. Only when there is no note does the category name take that line, so no row is ever bare.
 - The note is **one line on the row**. Tapping opens the row in place: the whole note, then *Been there* and *Edit*. No screen to go to and come back from.
 - **Map** when we know where it is, nothing when we don't — an idea with nowhere attached is the same row, and that is how an experience fits.

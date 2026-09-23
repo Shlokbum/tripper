@@ -15,7 +15,8 @@ Tickets and a screen per hop with e-tickets and boarding passes are built and
 deployed, following the design system. Files live in a private Supabase
 Storage bucket and are kept on the phone once seen. Saved places — what you
 want to do somewhere, held against the place and never a date — are built
-too, and a Map button opens Maps, Grab or Bolt. The pager caption opens a
+too, filed under six categories with filter chips over each place's list,
+and a Map button opens Maps, Grab or Bolt. The pager caption opens a
 day list, so the far end of a trip isn't nine swipes away. A Documents screen
 holds the passports, arrival card, insurance and every booking and ticket,
 with the immigration desk first. Offline works: the app's code is kept by a
