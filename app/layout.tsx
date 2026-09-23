@@ -6,6 +6,7 @@ export const metadata: Metadata = {
   title: "Tripper",
   description: "Everything about your trip, in one place",
   manifest: "/manifest.json",
+  icons: { icon: "/icon-192.png", apple: "/apple-touch-icon.png" },
   appleWebApp: { capable: true, title: "Tripper", statusBarStyle: "black-translucent" },
 };
 
@@ -25,6 +26,9 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <link
           rel="stylesheet"
           href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;800&family=Figtree:wght@400;500;600;700&display=swap"
+          // Fetched with CORS so the service worker can keep a readable copy
+          // for offline, rather than an opaque one it can't check.
+          crossOrigin="anonymous"
         />
       </head>
       <body>{children}</body>

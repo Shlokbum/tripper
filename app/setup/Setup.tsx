@@ -7,13 +7,18 @@ import {
   sortStays, type Leg, type LegFills,
 } from "@/lib/chain";
 import { getStore, newId, type TripState } from "@/lib/store";
+import {
+  asOf, hasUnsaved, isNetworkError, openTrip, readMirror, withTimeout, writeMirror,
+  type Loaded, type Opened,
+} from "@/lib/offline";
 import { useSession } from "@/lib/auth";
 import SignIn from "@/components/SignIn";
 import SetPassword from "@/components/SetPassword";
 import Now from "@/components/Now";
 import Tickets from "@/components/Tickets";
 import TicketScreen from "@/components/TicketScreen";
-import DocViewer from "@/components/DocViewer";
+import DocViewer, { warmViewer } from "@/components/DocViewer";
+import { startOffline } from "@/lib/sw";
 import SavedScreen from "@/components/Saved";
 import SaveForm from "@/components/SaveForm";
 import GoSheet from "@/components/GoSheet";
@@ -60,6 +65,11 @@ const emptyDraft = (arrive: string): Draft => ({
   hotelName: "", confirmationCode: "", phone: "", notes: "",
 });
 
+// A file has to reach the server to be kept, so an upload needs signal.
+// Say that, not "Failed to fetch".
+const needsSignal = (e: unknown) =>
+  isNetworkError(e) ? new Error("Needs signal — try again once you're online") : e;
+
 export default function Setup() {
   const [view, setView] = useState<View>("loading");
   const [trip, setTrip] = useState<Trip | null>(null);
@@ -92,76 +102,241 @@ export default function Setup() {
   const session = useSession();
   const canLoad = session.status === "signed-in" || session.status === "no-auth-needed";
 
+  /* ---------- the trip, with or without signal ----------
+   *
+   * With signal nothing changes: the trip loads from Supabase and every edit
+   * saves straight away. Alongside, a copy goes onto the phone (lib/offline).
+   *
+   * Without signal the app opens from that copy, says "Offline" and when it
+   * dates from, and keeps working. An edit made offline is kept on the phone,
+   * marked unsaved, and sent when signal comes back — the whole trip, the same
+   * upsert every save already is, so there's nothing to merge.
+   */
+  const keeps = store.backend === "supabase";
+  /** Not null while the screen shows the phone's copy: when it last matched the server. */
+  const [offline, setOffline] = useState<{ asOf: string | null } | null>(null);
+  /** Changes on the phone the server hasn't got. */
+  const [unsaved, setUnsaved] = useState(false);
+  /** No signal and nothing on the phone yet: there's no trip to show. */
+  const [unreachable, setUnreachable] = useState(false);
+  /** The state that came from the server or the phone — not an edit, so not saved back. */
+  const applied = useRef<TripState | null>(null);
+  /** Bumped by every edit, so a slow answer from the server can't land on top of one. */
+  const edits = useRef(0);
+  const live = useRef({ trip, stays, legFills, saves });
+  live.current = { trip, stays, legFills, saves };
+
+  const goneOffline = useCallback(() => {
+    setOffline((o) => o ?? { asOf: readMirror()?.syncedAt ?? null });
+  }, []);
+
+  const fetchAll = useCallback(async (): Promise<Loaded> => {
+    const state = await store.load();
+    if (!state.trip) return { state, docs: [], saves: [] };
+    const [docs, list] = await Promise.all([store.listDocs(state.trip.id), store.listSaves(state.trip.id)]);
+    return { state, docs, saves: list };
+  }, [store]);
+
+  const apply = useCallback((d: Loaded) => {
+    applied.current = d.state;
+    setTrip(d.state.trip);
+    setStays(d.state.stays);
+    setLegFills(d.state.legFills);
+    setDocs(d.docs);
+    setSaves(d.saves);
+    hydrated.current = true;
+  }, []);
+
+  const mounted = useRef(true);
+  useEffect(() => () => { mounted.current = false; }, []);
+
+  /** Every file onto the phone, in the background, so a boarding pass opens at the gate. */
+  const keepFiles = useCallback((list: TripDoc[]) => {
+    for (const d of list) store.docBlob(d).catch(() => { /* offline: next time */ });
+  }, [store]);
+
+  // Stays linked to a Google listing but missing its phone, address or
+  // location — saved before phones existed, or when a fetch failed — get
+  // the gaps filled. Only empty fields; the save effect persists them.
+  const enrich = useCallback((list: Stay[]) => {
+    for (const stay of list.filter(needsDetails)) {
+      fetch("/api/places/details", {
+        method: "POST", headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ placeId: stay.hotelPlaceId, localLanguage: "th" }),
+      })
+        .then((r) => r.json())
+        .then((data: { place?: PlaceResult }) => {
+          const place = data.place;
+          if (!mounted.current || !place) return;
+          setStays((prev) => {
+            let changed = false;
+            const next = prev.map((x) => {
+              if (x.id !== stay.id || x.hotelPlaceId !== place.placeId) return x;
+              const filled = fillFromPlace(x, place);
+              if (filled !== x) changed = true;
+              return filled;
+            });
+            return changed ? next : prev;
+          });
+        })
+        .catch(() => { /* offline or no key: try again next time the app opens */ });
+    }
+  }, []);
+
+  /** The server answered: show it, keep a copy, and nothing is waiting any more. */
+  const landed = useCallback((d: Loaded) => {
+    apply(d);
+    if (keeps) {
+      writeMirror({ ...d.state, docs: d.docs, saves: d.saves, syncedAt: new Date().toISOString(),
+                    tripUnsaved: false, savesUnsaved: false, dropped: [] });
+    }
+    setOffline(null); setUnsaved(false); setUnreachable(false);
+    keepFiles(d.docs);
+    enrich(d.state.stays);
+  }, [apply, keeps, keepFiles, enrich]);
+
+  // Open the trip. From the phone's copy at once when there is one, then the
+  // server's trip when it arrives; "Offline" only if it hasn't in 5 seconds.
+  // Always on Now, never where you left off: what is useful depends on the
+  // moment, not on what you were last doing.
+  const open = useCallback(async () => {
+    const mirror = keeps ? readMirror() : null;
+    let opened: Opened;
+    try {
+      opened = await openTrip(fetchAll, mirror);
+    } catch {
+      if (mounted.current) setUnreachable(true);
+      return;
+    }
+    if (!mounted.current) return;
+    setView(opened.data.state.trip ? "now" : "welcome");
+    if (opened.from === "server") { landed(opened.data); return; }
+
+    apply(opened.data);
+    setUnreachable(false);
+    setUnsaved(opened.unsaved);
+    keepFiles(opened.data.docs);
+    const asOfCopy = { asOf: opened.syncedAt };
+    if (!opened.late) { setOffline(asOfCopy); return; }   // unsaved: sync sends it
+
+    const at = edits.current;
+    const slow = window.setTimeout(() => { if (mounted.current) setOffline((o) => o ?? asOfCopy); }, 5000);
+    opened.late.then(
+      (d) => {
+        window.clearTimeout(slow);
+        // Not over an edit made meanwhile: that edit saved the phone's trip.
+        if (mounted.current && edits.current === at) landed(d);
+      },
+      () => {
+        window.clearTimeout(slow);
+        if (mounted.current) setOffline((o) => o ?? asOfCopy);
+      },
+    );
+  }, [keeps, fetchAll, apply, landed, keepFiles]);
+
   useEffect(() => {
     if (!canLoad) return;
-    let alive = true;
-    store.load().then((s: TripState) => {
-      if (!alive) return;
-      setTrip(s.trip);
-      setStays(s.stays);
-      setLegFills(s.legFills);
-      hydrated.current = true;
-      // Always open on Now, never where you left off: what is useful depends on
-      // the moment, not on what you were last doing.
-      setView(s.trip ? "now" : "welcome");
+    void open();
+  }, [canLoad, open]);
 
-      // Files for the trip, then every one of them onto the phone in the
-      // background, so a boarding pass opens at the gate with no signal.
-      if (s.trip) {
-        store.listDocs(s.trip.id).then((list) => {
-          if (!alive) return;
-          setDocs(list);
-          for (const d of list) store.docBlob(d).catch(() => { /* offline: next time */ });
-        });
-        store.listSaves(s.trip.id).then((list) => { if (alive) setSaves(list); });
-      }
+  // Keep the app itself on the phone: public/sw.js, switched on by lib/sw.ts.
+  useEffect(() => { startOffline(warmViewer); }, []);
 
-      // Stays linked to a Google listing but missing its phone, address or
-      // location — saved before phones existed, or when a fetch failed — get
-      // the gaps filled. Only empty fields; the save effect persists them.
-      for (const stay of s.stays.filter(needsDetails)) {
-        fetch("/api/places/details", {
-          method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ placeId: stay.hotelPlaceId, localLanguage: "th" }),
-        })
-          .then((r) => r.json())
-          .then((data: { place?: PlaceResult }) => {
-            const place = data.place;
-            if (!alive || !place) return;
-            setStays((prev) => {
-              let changed = false;
-              const next = prev.map((x) => {
-                if (x.id !== stay.id || x.hotelPlaceId !== place.placeId) return x;
-                const filled = fillFromPlace(x, place);
-                if (filled !== x) changed = true;
-                return filled;
-              });
-              return changed ? next : prev;
-            });
-          })
-          .catch(() => { /* offline or no key: try again next time the app opens */ });
-      }
-    });
-    return () => { alive = false; };
-  }, [store, canLoad]);
+  // Everything on screen goes onto the phone as it changes. Only the content:
+  // whether it's saved is the business of the code that saves it.
+  useEffect(() => {
+    if (!keeps || !hydrated.current) return;
+    writeMirror({ trip, stays, legFills, docs, saves });
+  }, [keeps, trip, stays, legFills, docs, saves]);
 
   // Persist on every change once the initial load has settled.
   //
   // A silent save failure on a trip app is the worst kind: you find out at a
-  // pier. So the outcome is always shown, and an error stays on screen.
+  // pier. So the outcome is always shown, and an error stays on screen. No
+  // signal isn't an error: the change is on the phone and goes when signal does.
   useEffect(() => {
     if (!hydrated.current) return;
+    const a = applied.current;
+    if (a && a.trip === trip && a.stays === stays && a.legFills === legFills) return;
+    edits.current++;
     let alive = true;
+    if (keeps) writeMirror({ trip, stays, legFills, tripUnsaved: true });
     setSaveState("saving");
     store.save({ trip, stays, legFills })
-      .then(() => { if (alive) { setSaveState("saved"); setSaveError(""); } })
+      .then(() => {
+        if (!alive) return;
+        if (keeps) writeMirror({ tripUnsaved: false, syncedAt: new Date().toISOString() });
+        setSaveState("saved"); setSaveError("");
+        const m = keeps ? readMirror() : null;
+        setUnsaved(hasUnsaved(m));
+        if (!hasUnsaved(m)) setOffline(null);
+      })
       .catch((e: unknown) => {
         if (!alive) return;
+        if (keeps && isNetworkError(e)) {
+          setSaveState("idle"); setUnsaved(true); goneOffline();
+          return;
+        }
         setSaveState("error");
         setSaveError(e instanceof Error ? e.message : "Could not save");
       });
     return () => { alive = false; };
-  }, [trip, stays, legFills, store]);
+  }, [trip, stays, legFills, store, keeps, goneOffline]);
+
+  // Signal's back, maybe: send what's waiting, then take the server's trip —
+  // it may have changed elsewhere, on the laptop. Quiet when it fails; the
+  // next nudge tries again.
+  const syncing = useRef(false);
+  const sync = useCallback(async () => {
+    if (!keeps || syncing.current) return;
+    syncing.current = true;
+    const at = edits.current;
+    try {
+      const m = readMirror();
+      if (m?.tripUnsaved && live.current.trip) {
+        const { trip: t, stays: s, legFills: l } = live.current;
+        await withTimeout(store.save({ trip: t, stays: s, legFills: l }), 15000);
+        if (edits.current === at) writeMirror({ tripUnsaved: false });
+      }
+      if (m && (m.savesUnsaved || m.dropped.length)) {
+        await withTimeout(store.putSaves(live.current.saves), 15000);
+        for (const d of m.dropped) await store.removeSave(d);
+        if (edits.current === at) writeMirror({ savesUnsaved: false, dropped: [] });
+      }
+      const d = await withTimeout(fetchAll(), 15000);
+      if (!mounted.current) return;
+      if (edits.current === at && !hasUnsaved(readMirror())) {
+        landed(d);
+      } else {
+        setUnsaved(hasUnsaved(readMirror()));
+      }
+      setSaveState("saved"); setSaveError("");
+    } catch (e) {
+      if (!mounted.current || isNetworkError(e)) return;
+      setSaveState("error");
+      setSaveError(e instanceof Error ? e.message : "Could not save");
+    } finally {
+      syncing.current = false;
+    }
+  }, [keeps, store, fetchAll, landed]);
+
+  // While offline or holding unsaved changes: try when the phone says it's
+  // back online, when the app comes back to the front, and every 20 seconds —
+  // "online" alone can't be trusted, it fires on Wi-Fi with no internet.
+  useEffect(() => {
+    if (!keeps || !(offline || unsaved || unreachable)) return;
+    const kick = () => { void (unreachable ? open() : sync()); };
+    const onFront = () => { if (document.visibilityState === "visible") kick(); };
+    window.addEventListener("online", kick);
+    document.addEventListener("visibilitychange", onFront);
+    const every = window.setInterval(kick, 20_000);
+    if (unsaved) kick();
+    return () => {
+      window.removeEventListener("online", kick);
+      document.removeEventListener("visibilitychange", onFront);
+      window.clearInterval(every);
+    };
+  }, [keeps, offline, unsaved, unreachable, open, sync]);
 
   // A new screen starts at its top, not wherever the last one was scrolled to.
   useEffect(() => { window.scrollTo(0, 0); }, [view]);
@@ -313,21 +488,36 @@ export default function Setup() {
   }, [enterSub]);
 
   // Writes go straight out: a saved place is small, and losing one to a
-  // half-finished trip save would be worse than a moment's wait.
+  // half-finished trip save would be worse than a moment's wait. Without
+  // signal it waits on the phone, and every save goes when signal does.
+  const savesWait = useCallback(() => {
+    writeMirror({ savesUnsaved: true }); setUnsaved(true); goneOffline();
+  }, [goneOffline]);
+
   const putSave = useCallback(async (rec: SavedPlace) => {
+    edits.current++;
     setSaves((prev) => {
       const i = prev.findIndex((x) => x.id === rec.id);
       if (i < 0) return [...prev, rec];
       const next = [...prev]; next[i] = rec; return next;
     });
     try { await store.putSave(rec); }
-    catch (e) { setSaveError(e instanceof Error ? e.message : "Couldn't save that"); setSaveState("error"); }
-  }, [store]);
+    catch (e) {
+      if (keeps && isNetworkError(e)) { savesWait(); return; }
+      setSaveError(e instanceof Error ? e.message : "Couldn't save that"); setSaveState("error");
+    }
+  }, [store, keeps, savesWait]);
 
   const dropSave = useCallback(async (rec: SavedPlace) => {
+    edits.current++;
     setSaves((prev) => prev.filter((x) => x.id !== rec.id));
-    try { await store.removeSave(rec); } catch { /* it's gone from the screen */ }
-  }, [store]);
+    try { await store.removeSave(rec); }
+    catch (e) {
+      if (!keeps || !isNetworkError(e)) return; // it's gone from the screen
+      writeMirror({ dropped: [...(readMirror()?.dropped ?? []), rec] });
+      setUnsaved(true); goneOffline();
+    }
+  }, [store, keeps, goneOffline]);
 
   const toggleVisited = useCallback((rec: SavedPlace) => {
     putSave({ ...rec, visitedAt: rec.visitedAt ? undefined : new Date().toISOString() });
@@ -372,9 +562,12 @@ export default function Setup() {
     if (trip && was && was !== rec.placeName) {
       setSaves((prev) => prev.map((sv) =>
         sv.area.trim().toLowerCase() === was.trim().toLowerCase() ? { ...sv, area: rec.placeName } : sv));
-      store.renameArea(trip.id, was, rec.placeName).catch(() => { /* retried on next edit */ });
+      store.renameArea(trip.id, was, rec.placeName).catch((e) => {
+        // Offline, the renamed saves go with the rest when signal's back.
+        if (keeps && isNetworkError(e)) savesWait();
+      });
     }
-  }, [draft, editingId, stays, trip, store]);
+  }, [draft, editingId, stays, trip, store, keeps, savesWait]);
 
   const closeStay = useCallback(() => { setDraft(null); setEditingId(null); }, []);
 
@@ -388,7 +581,7 @@ export default function Setup() {
 
   const uploadDoc = useCallback(async (hopId: string, kind: DocKind, traveller: string | undefined, file: File) => {
     if (!trip) throw new Error("No trip");
-    const doc = await store.addDoc({ tripId: trip.id, hopId, kind, traveller, file });
+    const doc = await store.addDoc({ tripId: trip.id, hopId, kind, traveller, file }).catch((e) => { throw needsSignal(e); });
     setDocs((prev) => [...prev, doc]);
   }, [store, trip]);
 
@@ -398,7 +591,7 @@ export default function Setup() {
     const doc = await store.addDoc({
       tripId: trip.id, kind: t.kind, hopId: t.hopId, stayId: t.stayId,
       traveller: t.traveller, label: t.label, file,
-    });
+    }).catch((e) => { throw needsSignal(e); });
     setDocs((prev) => [...prev, doc]);
   }, [store, trip]);
 
@@ -411,6 +604,11 @@ export default function Setup() {
   }, [store, leaveSub]);
 
 
+  const status: SaveStatus = {
+    state: saveState, error: saveError,
+    offline: Boolean(offline), asOf: asOf(offline?.asOf ?? null), unsaved,
+  };
+
   if (session.status === "loading") {
     return <Shell step="">{<div className="pane"><p className="hint">Loading…</p></div>}</Shell>;
   }
@@ -418,7 +616,17 @@ export default function Setup() {
   if (session.status === "signed-out") return <SignIn />;
 
   if (view === "loading") {
-    return <Shell step="">{<div className="pane"><p className="hint">Loading…</p></div>}</Shell>;
+    return (
+      <Shell step="">
+        <div className="pane">
+          <p className="hint">
+            {unreachable
+              ? "No signal, and your trip isn’t on this phone yet. It opens as soon as there’s signal."
+              : "Loading…"}
+          </p>
+        </div>
+      </Shell>
+    );
   }
 
   if (view === "welcome") {
@@ -452,7 +660,7 @@ export default function Setup() {
     const todayIndex = inTrip ? openingIndex(days, today) : null;
     const index = Math.min(dayIdx ?? openingIndex(days, today), Math.max(0, days.length - 1));
     return (
-      <Shell step="NOW" bare save={{ state: saveState, error: saveError }} tab="now" onTab={onTab}>
+      <Shell step="NOW" bare save={status} tab="now" onTab={onTab}>
         <Now
           days={days} index={index} todayIndex={todayIndex} today={today}
           saves={saves}
@@ -485,7 +693,7 @@ export default function Setup() {
 
   if (view === "tickets") {
     return (
-      <Shell step="TICKETS" save={{ state: saveState, error: saveError }} tab="tickets" onTab={onTab}>
+      <Shell step="TICKETS" save={status} tab="tickets" onTab={onTab}>
         <Tickets legs={legs} onOpenHop={openHop} />
       </Shell>
     );
@@ -542,7 +750,7 @@ export default function Setup() {
     if (!ref) {
       // The hop was deleted while its screen was open.
       return (
-        <Shell step="" save={{ state: saveState, error: saveError }}>
+        <Shell step="" save={status}>
           <div className="pane">
             <h1 className="ask">This leg was removed</h1>
             <div className="btnrow stack"><button className="fill" onClick={() => leaveSub()}>Back</button></div>
@@ -551,7 +759,7 @@ export default function Setup() {
       );
     }
     return (
-      <Shell step="" bare save={{ state: saveState, error: saveError }} migration={store.pendingMigration}>
+      <Shell step="" bare save={status} migration={store.pendingMigration}>
         <TicketScreen
           hopRef={ref}
           travellers={trip?.travellers ?? []}
@@ -573,7 +781,7 @@ export default function Setup() {
 
   if (view === "documents") {
     return (
-      <Shell step="" bare save={{ state: saveState, error: saveError }} migration={store.pendingMigration}>
+      <Shell step="" bare save={status} migration={store.pendingMigration}>
         <Documents
           trip={trip} stays={stays} legs={legs} docs={docs}
           onBack={() => leaveSub()}
@@ -594,7 +802,7 @@ export default function Setup() {
       stay?.hotelName,
     ].filter(Boolean).join(" · ");
     return (
-      <Shell step="" bare save={{ state: saveState, error: saveError }} migration={store.pendingMigration}>
+      <Shell step="" bare save={status} migration={store.pendingMigration}>
         <SavedScreen
           place={savedArea}
           meta={meta || undefined}
@@ -613,7 +821,7 @@ export default function Setup() {
   if (view === "save" && savedArea && trip) {
     const here = SUGGESTED_PLACES.find((p) => p.name === savedArea);
     return (
-      <Shell step="" bare save={{ state: saveState, error: saveError }} migration={store.pendingMigration}>
+      <Shell step="" bare save={status} migration={store.pendingMigration}>
         <SaveForm
           place={savedArea}
           placeLat={here?.lat ?? stays.find((x) => x.placeName === savedArea)?.lat}
@@ -630,7 +838,7 @@ export default function Setup() {
 
   if (view === "done") {
     return (
-      <Shell step="READY" save={{ state: saveState, error: saveError }}>
+      <Shell step="READY" save={status}>
         <div className="pane">
           <h1 className="ask">{trip?.name || "Your trip"} is ready</h1>
           <p className="hint">
@@ -651,7 +859,7 @@ export default function Setup() {
 
   // chain — the hub
   return (
-    <Shell step="TRIP" save={{ state: saveState, error: saveError }} tab="trip" onTab={onTab}>
+    <Shell step="TRIP" save={status} tab="trip" onTab={onTab}>
       <div className="pane">
         <button className="title-edit" onClick={() => enterSub("basics")}>
           <h1 className="ask">{trip?.name || "Your trip"}</h1>
@@ -709,14 +917,33 @@ export default function Setup() {
 
 /* ---------- shell ---------- */
 
+/** What the top bar says about saving. */
+interface SaveStatus {
+  state: "idle" | "saving" | "saved" | "error";
+  error: string;
+  /** Showing the copy on the phone: the server can't be reached. */
+  offline?: boolean;
+  /** When that copy last matched the server — "2:14 pm". */
+  asOf?: string;
+  /** Changes on the phone that go when signal does. */
+  unsaved?: boolean;
+}
+
+/** "Offline · as of 2:14 pm", or "Offline · will sync" with changes waiting. Calm: no signal isn't broken. */
+function offlineLine(save?: SaveStatus): string | null {
+  if (!save || !(save.offline || save.unsaved)) return null;
+  if (save.unsaved) return "Offline · will sync";
+  return save.asOf ? `Offline · as of ${save.asOf}` : "Offline";
+}
+
 function Shell({ step, save, tab, onTab, bare, migration, children }: {
   step: string;
   /** A migration the database is missing: saving works, the newest fields don't. */
   migration?: string | null;
-  save?: { state: "idle" | "saving" | "saved" | "error"; error: string };
+  save?: SaveStatus;
   tab?: Tab;
   onTab?: (t: Tab) => void;
-  /** No top bar: the Now poster runs to the top edge. A failed save still shows. */
+  /** No top bar: the Now poster runs to the top edge. A failed save still shows, and so does offline. */
   bare?: boolean;
   children: React.ReactNode;
 }) {
@@ -724,10 +951,11 @@ function Shell({ step, save, tab, onTab, bare, migration, children }: {
   useEffect(() => { setBackend(getStore().backend); }, []);
 
   const failed = save?.state === "error";
+  const away = offlineLine(save);
   const label = failed
     ? "Not saved"
-    : save?.state === "saving" ? "Saving…"
-    : backend === "local" ? "On this device" : "Synced";
+    : away ?? (save?.state === "saving" ? "Saving…"
+    : backend === "local" ? "On this device" : "Synced");
 
   return (
     <main className="shell">
@@ -739,6 +967,7 @@ function Shell({ step, save, tab, onTab, bare, migration, children }: {
           </span>
         </div>
       )}
+      {bare && away && !failed && <div className="offlinenote" role="status">{away}</div>}
       {failed && (
         <div className="savefail" role="alert">
           Your last change wasn&rsquo;t saved — {save?.error}. Check your connection; it retries

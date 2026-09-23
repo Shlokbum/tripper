@@ -18,8 +18,9 @@ want to do somewhere, held against the place and never a date — are built
 too, and a Map button opens Maps, Grab or Bolt. The pager caption opens a
 day list, so the far end of a trip isn't nine swipes away. A Documents screen
 holds the passports, arrival card, insurance and every booking and ticket,
-with the immigration desk first. Offline is next, if there's time before the
-trip.
+with the immigration desk first. Offline works: the app's code is kept by a
+service worker, the trip by a copy on the phone that it opens from at once,
+and an edit made without signal is sent when signal comes back.
 
 ## Design system
 
@@ -58,6 +59,8 @@ spine) and 0003 (offline, auth, places, documents) before changing the model.
   `saves.ts` (saved places, keyed to a place), `rides.ts` (Maps and the ride
   apps behind a Map button), `docs.ts` (which document belongs where, and the
   immigration desk), `docCache.ts` (files kept on the phone),
+  `offline.ts` (the trip kept on the phone, and opening from it), `sw.ts`
+  (switching on `public/sw.js`, which keeps the app's code),
   `dates.ts`, `store.ts`, `auth.ts`.
 - `tests/` — vitest unit suites plus `live.mjs` for real infrastructure.
 - `supabase/migrations/` — run these by hand in the Supabase SQL editor.
@@ -127,6 +130,21 @@ Each of these cost us something. Don't relearn them.
   none — `tests/docs.test.ts` checks it never lands on a flight. The
   immigration desk assembles documents from elsewhere and must never store a
   copy of its own.
+- **A failed read throws; it never comes back empty.** An empty answer means
+  "you have no trip", and the app acts on it. `load()` once ignored an error
+  fetching stays, so a line that dropped between the trip and its stays
+  loaded a trip with none — and the next save would have pruned every stay on
+  the server. Found while building offline; `tests/store-network.test.ts`
+  holds it. The same goes for a query without a session: row security answers
+  it with nothing, so `load()` checks the session first.
+- **Nothing waits on the network before showing the trip.** Supabase's session
+  renewal retries for 30 seconds without signal and every request waits
+  behind it. Open from the phone's copy (`lib/offline.ts`), replace it when
+  the server answers, and never replace a copy holding unsaved changes.
+- **The service worker only runs in production.** Test offline with
+  `next build && next start` and a dead `NEXT_PUBLIC_SUPABASE_URL`, then stop
+  the server — `npm run dev` never registers it. Bump `VERSION` in
+  `public/sw.js` only when its logic changes; hashed assets need no bump.
 - **Extraction proposes, the user confirms.** Anything a model isn't sure of stays
   blank and labelled, never guessed.
 

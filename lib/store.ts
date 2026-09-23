@@ -1,8 +1,12 @@
 // Storage behind one interface, with two implementations.
 //
 // Supabase is the real one. The local implementation exists so the app is fully
-// usable before any keys are configured, and it is also the shape the offline
-// mirror will take when the Now screen needs it.
+// usable before any keys are configured. The copy kept on the phone for when
+// there's no signal is lib/offline.ts.
+//
+// A read that fails throws; it never comes back empty. An empty answer means
+// "you have no trip", and the app acts on that — it shows the welcome screen,
+// and a trip saved on top of an empty load prunes every stay.
 
 import { getSupabase, isSupabaseConfigured } from "./supabase";
 import type { LegFills } from "./chain";
@@ -44,6 +48,8 @@ export interface Store {
   listSaves(tripId: string): Promise<SavedPlace[]>;
   /** Insert or update — the add form and the edit form are the same screen. */
   putSave(save: SavedPlace): Promise<SavedPlace>;
+  /** Every one at once: what the phone holds, sent when signal comes back. */
+  putSaves(saves: SavedPlace[]): Promise<void>;
   removeSave(save: SavedPlace): Promise<void>;
   /** A stay's place was renamed; its saves follow it. Returns how many moved. */
   renameArea(tripId: string, from: string, to: string): Promise<number>;
@@ -180,6 +186,10 @@ class LocalStore implements Store {
     if (i >= 0) all[i] = save; else all.push(save);
     this.writeSaves(all);
     return save;
+  }
+
+  async putSaves(saves: SavedPlace[]): Promise<void> {
+    for (const s of saves) await this.putSave(s);
   }
 
   async removeSave(save: SavedPlace): Promise<void> {
@@ -358,7 +368,10 @@ class SupabaseStore implements Store {
     if (!sb) return [];
     const { data, error } = await sb.from("documents").select("*").eq("trip_id", tripId)
       .order("created_at", { ascending: true });
-    if (error) return []; // before migration 0007 the table doesn't exist
+    if (error) {
+      if (isMissingTable(error.message)) return []; // before migration 0007
+      throw new Error(error.message);
+    }
     return (data as DocRow[]).map(toDoc);
   }
 
@@ -366,9 +379,9 @@ class SupabaseStore implements Store {
     checkFile(d.file);
     const sb = getSupabase();
     if (!sb) throw new Error("Not connected");
-    const { data: auth } = await sb.auth.getUser();
+    const { data: auth, error: authErr } = await sb.auth.getUser();
     const userId = auth.user?.id;
-    if (!userId) throw new Error("Not signed in");
+    if (!userId) throw new Error(authErr?.message || "Not signed in");
 
     const id = newId();
     // The folder is the user's id: the storage policy only lets you touch your own.
@@ -431,16 +444,19 @@ class SupabaseStore implements Store {
     if (!sb) return [];
     const { data, error } = await sb.from("saved_places").select("*").eq("trip_id", tripId)
       .order("created_at", { ascending: true });
-    if (error) return []; // before migration 0008 the table doesn't exist
+    if (error) {
+      if (isMissingTable(error.message)) return []; // before migration 0008
+      throw new Error(error.message);
+    }
     return (data as SaveRow[]).map(toSave);
   }
 
   async putSave(save: SavedPlace): Promise<SavedPlace> {
     const sb = getSupabase();
     if (!sb) throw new Error("Not connected");
-    const { data: auth } = await sb.auth.getUser();
+    const { data: auth, error: authErr } = await sb.auth.getUser();
     const userId = auth.user?.id;
-    if (!userId) throw new Error("Not signed in");
+    if (!userId) throw new Error(authErr?.message || "Not signed in");
 
     const { data, error } = await sb.from("saved_places")
       .upsert(fromSave(save, userId)).select().single();
@@ -452,6 +468,17 @@ class SupabaseStore implements Store {
       throw new Error(error.message);
     }
     return toSave(data as SaveRow);
+  }
+
+  async putSaves(saves: SavedPlace[]): Promise<void> {
+    if (!saves.length) return;
+    const sb = getSupabase();
+    if (!sb) throw new Error("Not connected");
+    const { data: auth, error: authErr } = await sb.auth.getUser();
+    const userId = auth.user?.id;
+    if (!userId) throw new Error(authErr?.message || "Not signed in");
+    const { error } = await sb.from("saved_places").upsert(saves.map((s) => fromSave(s, userId)));
+    if (error) throw new Error(error.message);
   }
 
   async removeSave(save: SavedPlace): Promise<void> {
@@ -466,7 +493,10 @@ class SupabaseStore implements Store {
     if (!sb) return 0;
     const { data, error } = await sb.from("saved_places").update({ area: to })
       .eq("trip_id", tripId).ilike("area", from.trim()).select("id");
-    if (error) return 0;
+    if (error) {
+      if (isMissingTable(error.message)) return 0;
+      throw new Error(error.message);
+    }
     return (data as { id: string }[]).length;
   }
 
@@ -474,12 +504,20 @@ class SupabaseStore implements Store {
     const sb = getSupabase();
     if (!sb) return EMPTY;
 
+    // Without a session a query goes out as anonymous, and row security answers
+    // it with no trips — which reads as "you have no trip". On a flaky line a
+    // failed sign-in renewal can be followed by a query that gets through, so
+    // check first, and fail the way the network failed.
+    const { data: auth, error: authErr } = await sb.auth.getSession();
+    if (!auth.session) throw new Error(authErr?.message || "Not signed in");
+
     const { data: trips, error } = await sb
       .from("trips")
       .select("*")
       .order("created_at", { ascending: false })
       .limit(1);
-    if (error || !trips?.length) return EMPTY;
+    if (error) throw new Error(error.message);
+    if (!trips?.length) return EMPTY;
 
     const t = trips[0];
     const trip: Trip = {
@@ -493,11 +531,14 @@ class SupabaseStore implements Store {
       travellers: Array.isArray(t.travellers) ? t.travellers : undefined,
     };
 
-    const { data: rows } = await sb
+    // A trip whose stays didn't arrive is not a trip with no stays. Loaded as
+    // one, the next save would prune every stay and hop on the server.
+    const { data: rows, error: rowsErr } = await sb
       .from("segments")
       .select("*")
       .eq("trip_id", trip.id)
       .order("sort_order", { ascending: true });
+    if (rowsErr) throw new Error(rowsErr.message);
 
     const stays: Stay[] = [];
     const legFills: LegFills = {};
@@ -554,9 +595,10 @@ class SupabaseStore implements Store {
     const sb = getSupabase();
     if (!sb || !state.trip) return;
 
-    const { data: auth } = await sb.auth.getUser();
+    // Without signal this fails too; say that, not "Not signed in".
+    const { data: auth, error: authErr } = await sb.auth.getUser();
     const userId = auth.user?.id;
-    if (!userId) throw new Error("Not signed in");
+    if (!userId) throw new Error(authErr?.message || "Not signed in");
 
     const tripId = state.trip.id;
 

@@ -2,12 +2,33 @@
 
 import { useEffect, useState } from "react";
 import { getSupabase, isSupabaseConfigured } from "./supabase";
+import { clearMirror, isNetworkError } from "./offline";
 
 export type SessionState =
   | { status: "loading" }
   | { status: "no-auth-needed" }   // running on local storage
   | { status: "signed-out" }
   | { status: "signed-in"; email: string };
+
+// Who was last signed in on this phone. A session lasts an hour and renews
+// itself online; with no signal the renewal fails and Supabase reports no
+// session. That isn't a sign-out — the trip is still on the phone — so the
+// last person signed in stays signed in until signal says otherwise.
+const LAST = "tripper.lastuser";
+
+function remember(email: string) {
+  try { window.localStorage.setItem(LAST, email); } catch { /* ignore */ }
+}
+
+function lastUser(): string | null {
+  try { return window.localStorage.getItem(LAST); } catch { return null; }
+}
+
+/** Signed out for real: forget who it was, and the trip kept for them. */
+function forget() {
+  try { window.localStorage.removeItem(LAST); } catch { /* ignore */ }
+  clearMirror();
+}
 
 export function useSession(): SessionState {
   const [state, setState] = useState<SessionState>({ status: "loading" });
@@ -18,15 +39,27 @@ export function useSession(): SessionState {
     if (!sb) { setState({ status: "no-auth-needed" }); return; }
 
     let alive = true;
-    sb.auth.getSession().then(({ data }) => {
+    // Whoever was signed in here still is, until Supabase says otherwise. Its
+    // renewal retries for up to 30 seconds without signal; the trip on the
+    // phone shouldn't wait for that.
+    const last = lastUser();
+    if (last) setState({ status: "signed-in", email: last });
+
+    sb.auth.getSession().then(({ data, error }) => {
       if (!alive) return;
       const email = data.session?.user?.email;
-      setState(email ? { status: "signed-in", email } : { status: "signed-out" });
+      if (email) { remember(email); setState({ status: "signed-in", email }); return; }
+      if (error && isNetworkError(error) && last) return;   // no signal: stay signed in
+      if (last) forget();
+      setState({ status: "signed-out" });
     });
 
-    const { data: sub } = sb.auth.onAuthStateChange((_event, session) => {
+    const { data: sub } = sb.auth.onAuthStateChange((event, session) => {
       const email = session?.user?.email;
-      setState(email ? { status: "signed-in", email } : { status: "signed-out" });
+      if (email) { remember(email); setState({ status: "signed-in", email }); return; }
+      if (event === "SIGNED_OUT") { forget(); setState({ status: "signed-out" }); }
+      // No session without a sign-out is a renewal that couldn't reach the
+      // server. getSession above has already decided what that means.
     });
 
     return () => { alive = false; sub.subscription.unsubscribe(); };

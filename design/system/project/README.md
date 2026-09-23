@@ -101,6 +101,16 @@ A **Map** button never goes straight out any more. It opens the **GoSheet**: Goo
 
 See **GoSheet**.
 
+## No signal
+
+The README's first line is a pier with patchy signal. The app is built for it.
+
+- **The trip opens at once, always.** It comes from the copy on the phone, and the server's version replaces it when it arrives. No spinner stands between you and a booking reference.
+- **Offline is calm, not a warning.** Nothing is broken and the trip is all there. The top bar says **Offline · as of 2:14 pm**; on screens without one — Now — a slim `calm` strip says the same. Never `signal`.
+- **Say when, not what's missing.** "as of 2:14 pm" tells you how old the facts are. Count nothing, apologise for nothing.
+- **Edits keep working.** A change made offline stays on the phone, and the line reads **Offline · will sync** until it's sent. It is not "Not saved": that is for a save the server refused.
+- **Only what needs the network says so.** An upload without signal says "Needs signal — try again once you're online" in its own row. Searching for a place falls back to typing its name.
+
 ## How the three explored directions are used
 
 The design was chosen from three directions. They no longer compete; each has one job.

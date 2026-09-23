@@ -97,12 +97,24 @@ export default function DocViewer({ doc, store, title, onClose, onRemove }: {
  * Drawn off-screen and handed back, so a viewer closed mid-render shows nothing
  * half-done and two renders never interleave in one container.
  */
-async function renderPdf(blob: Blob, width: number): Promise<HTMLCanvasElement[]> {
+async function loadPdfjs() {
   const pdfjs = await import("pdfjs-dist");
   // Loading the worker module on the main thread registers it as pdf.js's
   // "fake worker": no separate worker file to fetch, so it works offline.
   // @ts-expect-error — the worker bundle ships without type declarations
   await import("pdfjs-dist/build/pdf.worker.min.mjs");
+  return pdfjs;
+}
+
+/**
+ * Fetch the PDF viewer while there's signal. It's loaded only when a PDF is
+ * first opened, and the service worker can only keep what's been fetched — so
+ * without this, a PDF first opened offline wouldn't open.
+ */
+export const warmViewer = () => loadPdfjs();
+
+async function renderPdf(blob: Blob, width: number): Promise<HTMLCanvasElement[]> {
+  const pdfjs = await loadPdfjs();
 
   const pdf = await pdfjs.getDocument({ data: new Uint8Array(await blob.arrayBuffer()) }).promise;
   const out: HTMLCanvasElement[] = [];

@@ -13,6 +13,9 @@ need settling now rather than discovered mid-build.
 
 ### 1. Offline: read-only offline, writes require signal
 
+> Superseded by [0004](0004-offline-edits.md): edits made offline are kept and
+> sent later, and the app opens from the phone before the server answers.
+
 Everything readable with no connection — stays, addresses, confirmations,
 documents, places. Writes (adding a place, ticking visited) need signal.
 
