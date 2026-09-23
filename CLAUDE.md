@@ -145,8 +145,38 @@ Each of these cost us something. Don't relearn them.
   `next build && next start` and a dead `NEXT_PUBLIC_SUPABASE_URL`, then stop
   the server — `npm run dev` never registers it. Bump `VERSION` in
   `public/sw.js` only when its logic changes; hashed assets need no bump.
+- **The database keeps its own history; don't route around it.** Migration
+  0010 puts a trigger on trips, segments, documents and saved_places that
+  records every insert, and every change or delete with the whole old row, in
+  `history`. It has no foreign key, so it outlives a deleted trip, and the app's
+  key can't read or write it (`tests/history.test.ts` runs every migration in
+  PGlite and checks all of it). A new table that holds trip data gets the same
+  two triggers.
+- **Removing a document keeps its file.** The row goes; the file stays in
+  storage, so restoring the row from history opens again. The files no row
+  points at are not litter — don't clean them up without asking.
 - **Extraction proposes, the user confirms.** Anything a model isn't sure of stays
   blank and labelled, never guessed.
+
+## Recovering data
+
+Everything deleted or changed on a trip is in `history` (migration 0010).
+Work in the Supabase SQL editor, and show the user what will change before
+running a restore.
+
+```sql
+-- What changed, most recent first
+select id, at, table_name, op,
+       coalesce(old->>'place_name', old->>'name', old->>'label',
+                old->>'carrier', old->>'mode', old->>'kind') as what
+from history order by id desc limit 50;
+
+select restore_row(1234);                                  -- one row, as before entry 1234
+select * from rewind_trip('<trip id>', '2026-09-28 15:00+07');  -- the whole trip at that moment
+```
+
+A restore is recorded like any other change, so it can be undone the same
+way. A restored document opens because its file was never deleted.
 
 ## Working agreements
 

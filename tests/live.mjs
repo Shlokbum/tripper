@@ -131,6 +131,36 @@ await check("supabase", "the documents bucket is not public", async () => {
   return `public URL refused (HTTP ${r.status})`;
 });
 
+// The history (migration 0010) is the backup. The app's key must not be able
+// to read it, add to it, or run a restore — a broken app mustn't reach it.
+const hidden = (r, body) =>
+  r.status === 401 || r.status === 403 || /permission denied/i.test(body);
+
+await check("supabase", "the history is sealed from the app's key", async () => {
+  skipIf(!SUPA_URL, "no Supabase config");
+  const r = await fetch(`${SUPA_URL}/rest/v1/history?select=*&limit=1`, { headers: sbHeaders });
+  const body = await r.text();
+  assert(!r.ok, `anonymous read of history succeeded (HTTP ${r.status})`);
+  assert(r.status !== 404, "no history table — run migration 0010");
+  assert(hidden(r, body), `unexpected HTTP ${r.status}: ${body.slice(0, 120)}`);
+  const w = await fetch(`${SUPA_URL}/rest/v1/history`, {
+    method: "POST", headers: { ...sbHeaders, "Content-Type": "application/json" },
+    body: JSON.stringify({ table_name: "trips", op: "delete", row_id: "probe" }),
+  });
+  assert(!w.ok, `anonymous write to history succeeded (HTTP ${w.status})`);
+  return `read ${r.status}, write ${w.status}`;
+});
+
+await check("supabase", "the app's key can't run a restore", async () => {
+  skipIf(!SUPA_URL, "no Supabase config");
+  const r = await fetch(`${SUPA_URL}/rest/v1/rpc/restore_row`, {
+    method: "POST", headers: { ...sbHeaders, "Content-Type": "application/json" },
+    body: JSON.stringify({ history_id: 1 }),
+  });
+  assert(!r.ok, `anonymous restore ran (HTTP ${r.status})`);
+  return `refused with HTTP ${r.status}`;
+});
+
 // ---------- Places, on both environments ----------
 async function up(base) {
   try { const r = await fetch(base, { signal: AbortSignal.timeout(5000) }); return r.ok; }

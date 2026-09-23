@@ -424,7 +424,10 @@ class SupabaseStore implements Store {
     if (!sb) return;
     const { error } = await sb.from("documents").delete().eq("id", doc.id);
     if (error) throw new Error(error.message);
-    await sb.storage.from("documents").remove([doc.path]);
+    // The file stays in storage. The row goes, and the database's history
+    // (migration 0010) keeps it, so a document removed by mistake comes back
+    // whole: restoring the row finds its file still there. Deleting the file
+    // here would make that restore a row pointing at nothing.
     await docCache.del(doc.id);
   }
 

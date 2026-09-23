@@ -10,17 +10,22 @@ const answers: Record<string, Result> = {};
 function query(table: string) {
   const q = {
     select: () => q, order: () => q, limit: () => q, eq: () => q, ilike: () => q,
-    update: () => q, upsert: () => q,
+    update: () => q, upsert: () => q, delete: () => q,
     then: (ok: (r: Result) => unknown, bad?: (e: unknown) => unknown) =>
       Promise.resolve(answers[table] ?? { data: [], error: null }).then(ok, bad),
   };
   return q;
 }
 
+const removed: string[][] = [];
+
+vi.mock("../lib/docCache", () => ({ docCache: { get: async () => undefined, put: async () => 1, del: async () => undefined } }));
+
 vi.mock("../lib/supabase", () => ({
   isSupabaseConfigured: true,
   getSupabase: () => ({
     from: query,
+    storage: { from: () => ({ remove: async (paths: string[]) => { removed.push(paths); return { error: null }; } }) },
     auth: {
       getUser: async () => answers.user ?? { data: { user: { id: "u1" } }, error: null },
       getSession: async () => answers.session ?? { data: { session: { user: { id: "u1" } } }, error: null },
@@ -91,5 +96,16 @@ describe("reads that fail, on the real store", () => {
       endDate: "2026-10-04", timezone: "Asia/Bangkok" }, stays: [], legFills: {} }))
       .rejects.toThrow(/failed to fetch/i);
     delete answers.user;
+  });
+});
+
+describe("removing a document", () => {
+  // The database's history (migration 0010) can bring the row back; it can
+  // only open if the file is still there.
+  it("removes the row and leaves the file, so a mistaken removal can be undone", async () => {
+    answers.documents = { data: null, error: null };
+    await getStore().removeDoc({ id: "d1", tripId: "t1", kind: "passport", path: "u1/d1",
+                                 fileName: "p.pdf", mime: "application/pdf", size: 1, createdAt: "" });
+    expect(removed).toEqual([]);
   });
 });
