@@ -49,7 +49,8 @@ const COLUMNS = {
              "leg_key","hop_order","carrier","reference","from_point","to_point",
              "depart_time","arrive_time","phone","booking_ref",
              "from_terminal","to_terminal","gate","seat","baggage","manage_url","operator_phone"],
-  documents: ["id","user_id","trip_id","hop_id","kind","traveller","path","file_name","mime","size","created_at"],
+  documents: ["id","user_id","trip_id","hop_id","kind","traveller","path","file_name","mime","size","created_at",
+              "stay_id","label"],
   saved_places: ["id","user_id","trip_id","area","name","category","note","place_id",
                  "address_latin","lat","lng","visited_at","created_at"],
 };

@@ -151,6 +151,15 @@ textarea.tp-input{min-height:92px;padding:var(--space-12) var(--space-14);resize
 .tp-go-apps{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:var(--space-8);}
 .tp-go .tp-copy.wide{align-self:center;}
 
+/* ---- documents: by when you'll need them ---- */
+.tp-docs{display:flex;flex-direction:column;gap:var(--space-8);}
+/* The immigration desk: the one group you'll open with an officer waiting. */
+.tp-desk{display:flex;flex-direction:column;gap:var(--space-8);padding:var(--space-14);border-radius:var(--radius-md);background:var(--calm);}
+.tp-desk .tp-stub{background:var(--surface);}
+.tp-desk .tp-stub .tp-well{background:var(--calm);}
+.tp-desk .tp-prompt{background:var(--surface);}
+.tp-add-doc{display:flex;flex-direction:column;gap:var(--space-8);}
+
 /* ---- day picker: jumping to a day instead of swiping to it ---- */
 .tp-jump{display:inline-flex;align-items:center;gap:3px;border:0;padding:0;background:transparent;color:inherit;font:inherit;cursor:pointer;}
 .tp-days{width:100%;max-height:100%;background:var(--surface);border-radius:var(--radius-sheet) var(--radius-sheet) 0 0;display:flex;flex-direction:column;}
@@ -247,6 +256,10 @@ ICONS = {  # name: (stroke width, inner markup)
   "outdoors":   (2,   '<circle cx="17.5" cy="6" r="2.6"></circle><path d="M2 20l6.5-9.5 4.2 5.6 2.8-3.7 6.5 7.6z"></path>'),
   "activity":   (2,   '<path d="M12 2.5l2.4 6.1 6.1 2.4-6.1 2.4L12 19.5l-2.4-6.1L3.5 11l6.1-2.4z"></path>'),
   "search":     (2,   '<circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4.5 4.5"></path>'),
+  "passport":   (2,   '<rect x="5" y="2.5" width="14" height="19" rx="2"></rect><circle cx="12" cy="10" r="3.2"></circle><path d="M8.5 16.5h7"></path>'),
+  "arrival":    (2,   '<rect x="3.5" y="4.5" width="17" height="15" rx="2"></rect><path d="M7 8.5h3.5V12H7z"></path><path d="M14 8.5h3"></path><path d="M14 11.5h3"></path><path d="M7 15.5h10"></path>'),
+  "insurance":  (2,   '<path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"></path><path d="M9 12l2 2 4-4"></path>'),
+  "licence":    (2,   '<rect x="3" y="5" width="18" height="14" rx="2"></rect><circle cx="8.5" cy="10.5" r="2"></circle><path d="M5.8 15.5c.6-1.3 1.6-2 2.7-2s2.1.7 2.7 2"></path><path d="M14 10h4"></path><path d="M14 13.5h3"></path>'),
   "status":     (2,   '<path d="M3 12h4l3-8 4 16 3-8h4"></path>'),
   "link":       (2,   '<path d="M14 4h6v6"></path><path d="M20 4l-9 9"></path><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"></path>'),
   "add":        (2,   '<path d="M12 5v14"></path><path d="M5 12h14"></path>'),
@@ -431,6 +444,22 @@ def saved_empty(place="Bangkok"):
     return (f'<span class="tp-label">Saved in {place}</span>'
             + prompt("add", f"Somewhere you want to go in {place}?",
                      "Add a place and it shows on every day you’re here"))
+
+# ---------------------------------------------------------------- documents
+def doc_row(ic, item, meta, filled=True):
+    """A document. Filled opens it; empty picks a file. The icon is the kind
+    either way, so a column of empty slots still says what each one is."""
+    if filled:
+        return (f'<button type="button" class="tp-stub"><span class="tp-well">{icon(ic)}</span>'
+                f'<span class="tp-lines"><span class="tp-item">{item}</span><span class="tp-meta">{meta}</span></span>'
+                f'<span class="tp-chip brand">View</span></button>')
+    return (f'<button type="button" class="tp-prompt"><span class="tp-well">{icon(ic)}</span>'
+            f'<span class="tp-lines"><span class="tp-item">{item}</span><span class="tp-meta">{meta}</span></span></button>')
+
+def group(label, count, body):
+    return (f'<div class="tp-label-row"><span class="tp-label">{label}</span>'
+            + (f'<span class="tp-count">{count}</span>' if count else "")
+            + f'</div><div class="tp-docs">{body}</div>')
 
 # ---------------------------------------------------------------- the day picker
 def swatch(place):
@@ -968,7 +997,62 @@ Adding a place. Capture is the step every personal travel tool dies on: if this 
 - Editing a saved place is this same form, with Remove at the bottom.
 """, pad=False)
 
-write("DayPicker", '<!-- @dsCard group="Screens" height=780 width=390 subtitle="Ten days, and where each one puts you" -->',
+write("Documents", '<!-- @dsCard group="Screens" height=1500 width=390 subtitle="Every document, by when you will need it" -->',
+  '<div style="width:390px;display:flex;flex-direction:column;">'
+  + '<div class="tp-root"><div class="tp-head">'
+  + f'<button type="button" class="tp-back" aria-label="Back">{icon("prev",20)}</button>'
+  + '<span class="tp-lines"><span class="tp-head-title">Documents</span>'
+  + '<span class="tp-meta">Thailand &middot; 25 Sep &ndash; 4 Oct</span></span></div></div>'
+  + '<div class="tp-root tp-screen">'
+  + '<div class="tp-desk">'
+  + '<div class="tp-label-row"><span class="tp-label">At immigration</span>'
+    '<span class="tp-count">Phuket &middot; Fri 25 Sep</span></div>'
+  + doc_row("passport", "Passport &middot; Shlok", "passport-photo-page.jpg")
+  + doc_row("passport", "Passport &middot; Aditi", "The photo page, as a photo or a PDF", filled=False)
+  + doc_row("arrival", "Arrival card (TDAC) &middot; Shlok", "tdac-confirmation.pdf")
+  + doc_row("arrival", "Arrival card (TDAC) &middot; Aditi",
+            "Filed online within 3 days of landing, at tdac.immigration.go.th", filled=False)
+  + doc_row("flight", "Onward ticket", "IndiGo &middot; Bangkok &rarr; Bangalore")
+  + doc_row("bed", "First night", "Blu Monkey Hub")
+  + '</div>'
+  + group("For the road", "",
+      doc_row("licence", "Driving licence &middot; Shlok",
+              "Your licence and International Driving Permit, if you&rsquo;ll drive or ride", filled=False)
+      + doc_row("insurance", "Travel insurance", "policy-2026.pdf")
+      + doc_row("file", "Scooter rental agreement", "IMG_2031.jpg")
+      + prompt("add", "Something else", "Name it, then choose the file"))
+  + group("Stays", "6",
+      doc_row("bed", "Surat Thani", "Blu Monkey Hub")
+      + doc_row("bed", "Koh Phangan", "The booking confirmation for Villa Archie", filled=False)
+      + doc_row("bed", "Phuket", "The booking confirmation", filled=False))
+  + group("Travel", "",
+      '<p class="tp-meta" style="margin:0">Added on each hop&rsquo;s own screen.</p>'
+      + stub("flight", "IndiGo &middot; Bangalore &rarr; Phuket", "E-ticket, 2 boarding passes", chip=None)
+      + stub("ferry", "Lomprayah &middot; Surat Thani &rarr; Koh Phangan", "E-ticket", chip=None)
+      + stub("van", "Van &middot; Koh Phangan &rarr; Phuket", "Nothing attached yet", chip=None))
+  + '</div>'
+  + '<div class="tp-root" style="padding:20px;border-top:1px solid var(--line);">'
+  + '<span class="tp-label" style="display:block;margin-bottom:8px">The door on day one</span>'
+  + stub("passport", "At immigration", "Passport, arrival card, onward ticket and first night", chip=None)
+  + '</div></div>',
+  """# Documents
+
+Every document on the trip, in one place, organised by **when you'll need it** rather than by what kind of file it is.
+
+**Provide:** the trip, its stays and legs, its travellers, and every uploaded document.
+
+- **At immigration comes first**, in a calm panel: a passport and an arrival card for each traveller, the onward ticket, the first night's booking. It's the order an officer asks in, and the one screen you'll open with someone waiting.
+- That group **stores nothing**. The onward ticket is the flight home's e-ticket; the first night is the first stay's booking. They live where they belong and show here as well, so nothing is uploaded twice. Adding one from here puts it where it belongs.
+- **Empty is a prompt that says where to get it**, never a warning: "Filed online within 3 days of landing". The icon is the kind even when empty, so a column of empty slots still says what each one is — never a generic upload arrow.
+- A passport, an arrival card and a licence are **each traveller's**. A solo trip reads "Passport", never "Passport · you".
+- A **visa** appears once uploaded. An empty visa slot would suggest you need one, and for most trips you don't.
+- **Something else** takes a name first, so it reads "Scooter rental agreement", not IMG_2031.
+- **Travel** is view only. A hop's documents are added on its own screen, where the boarding-pass slots are; this list is the index.
+- **Two doors**: a row on the Trip tab, always there; and on the first day, an *At immigration* row under the journey — you land, the app opens on today, and the desk is one tap away.
+- Every document is kept on the phone once seen. Immigration is where you won't have signal.
+""", pad=False)
+
+write("DayPicker",'<!-- @dsCard group="Screens" height=780 width=390 subtitle="Ten days, and where each one puts you" -->',
   '<div style="position:relative;height:740px;overflow:hidden;border-radius:14px;border:1px solid var(--line);">'
   + day_picker(current=4, today=0).replace('class="tp-scrim"', 'class="tp-scrim" style="position:absolute;"')
   + '</div>',

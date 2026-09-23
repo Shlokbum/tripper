@@ -30,6 +30,10 @@ Wrap each in `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 | `outdoors` | 2 | `<circle cx="17.5" cy="6" r="2.6"></circle><path d="M2 20l6.5-9.5 4.2 5.6 2.8-3.7 6.5 7.6z"></path>` |
 | `activity` | 2 | `<path d="M12 2.5l2.4 6.1 6.1 2.4-6.1 2.4L12 19.5l-2.4-6.1L3.5 11l6.1-2.4z"></path>` |
 | `search` | 2 | `<circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4.5 4.5"></path>` |
+| `passport` | 2 | `<rect x="5" y="2.5" width="14" height="19" rx="2"></rect><circle cx="12" cy="10" r="3.2"></circle><path d="M8.5 16.5h7"></path>` |
+| `arrival` | 2 | `<rect x="3.5" y="4.5" width="17" height="15" rx="2"></rect><path d="M7 8.5h3.5V12H7z"></path><path d="M14 8.5h3"></path><path d="M14 11.5h3"></path><path d="M7 15.5h10"></path>` |
+| `insurance` | 2 | `<path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"></path><path d="M9 12l2 2 4-4"></path>` |
+| `licence` | 2 | `<rect x="3" y="5" width="18" height="14" rx="2"></rect><circle cx="8.5" cy="10.5" r="2"></circle><path d="M5.8 15.5c.6-1.3 1.6-2 2.7-2s2.1.7 2.7 2"></path><path d="M14 10h4"></path><path d="M14 13.5h3"></path>` |
 | `status` | 2 | `<path d="M3 12h4l3-8 4 16 3-8h4"></path>` |
 | `link` | 2 | `<path d="M14 4h6v6"></path><path d="M20 4l-9 9"></path><path d="M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"></path>` |
 | `add` | 2 | `<path d="M12 5v14"></path><path d="M5 12h14"></path>` |

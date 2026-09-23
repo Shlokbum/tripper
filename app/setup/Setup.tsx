@@ -18,6 +18,9 @@ import SavedScreen from "@/components/Saved";
 import SaveForm from "@/components/SaveForm";
 import GoSheet from "@/components/GoSheet";
 import DayPicker from "@/components/DayPicker";
+import Documents from "@/components/Documents";
+import { Icon } from "@/components/Icons";
+import { immigration, immigrationLine, type Target } from "@/lib/docs";
 import type { Destination } from "@/lib/rides";
 import { findHop, nextStep, parseTravellers } from "@/lib/hop";
 import { localToday } from "@/lib/now";
@@ -30,7 +33,7 @@ import {
   type DocKind, type Hop, type PlaceResult, type SavedPlace, type Stay, type TransitMode, type Trip, type TripDoc,
 } from "@/lib/types";
 
-type View = "loading" | "welcome" | "basics" | "now" | "chain" | "tickets" | "stay" | "leg" | "hop" | "doc" | "saved" | "save" | "done";
+type View = "loading" | "welcome" | "basics" | "now" | "chain" | "tickets" | "stay" | "leg" | "hop" | "doc" | "saved" | "save" | "documents" | "done";
 type Tab = "now" | "trip" | "tickets";
 
 interface Draft {
@@ -389,6 +392,18 @@ export default function Setup() {
     setDocs((prev) => [...prev, doc]);
   }, [store, trip]);
 
+  /** A document for the trip, a stay or a hop — the Documents screen's uploads. */
+  const addTripDoc = useCallback(async (t: Target, file: File) => {
+    if (!trip) throw new Error("No trip");
+    const doc = await store.addDoc({
+      tripId: trip.id, kind: t.kind, hopId: t.hopId, stayId: t.stayId,
+      traveller: t.traveller, label: t.label, file,
+    });
+    setDocs((prev) => [...prev, doc]);
+  }, [store, trip]);
+
+  const openDocuments = useCallback(() => enterSub("documents"), [enterSub]);
+
   const removeDoc = useCallback(async (doc: TripDoc) => {
     await store.removeDoc(doc);
     setDocs((prev) => prev.filter((d) => d.id !== doc.id));
@@ -450,6 +465,10 @@ export default function Setup() {
           onOpenTrip={() => onTab("trip")}
           onGo={openGo}
           onOpenDays={openDays}
+          immigration={{
+            line: immigrationLine(immigration(trip, stays, legs, docs)),
+            onOpen: openDocuments,
+          }}
         />
         {pickingDay && (
           <DayPicker
@@ -552,6 +571,21 @@ export default function Setup() {
     );
   }
 
+  if (view === "documents") {
+    return (
+      <Shell step="" bare save={{ state: saveState, error: saveError }} migration={store.pendingMigration}>
+        <Documents
+          trip={trip} stays={stays} legs={legs} docs={docs}
+          onBack={() => leaveSub()}
+          onAdd={addTripDoc}
+          onView={(doc, title) => { setViewing({ doc, title }); enterSub("doc"); }}
+          onOpenHop={openHop}
+          onOpenLeg={(key) => openLeg(key)}
+        />
+      </Shell>
+    );
+  }
+
   if (view === "saved" && savedArea) {
     const stay = stays.find((x) => x.placeName === savedArea);
     const meta = [
@@ -638,6 +672,22 @@ export default function Setup() {
                   <span key={n} className={i.kind === "overlap" || i.kind === "past-end" ? "flag warn" : "flag"}>{i.message}</span>
                 ))
               : <span className="flag ok">Every night placed</span>}
+          </div>
+        )}
+
+        {trip && (
+          <div className="tp-root trip-docs">
+            <button type="button" className="tp-stub" onClick={openDocuments}>
+              <span className="tp-well"><Icon name="passport" /></span>
+              <span className="tp-lines">
+                <span className="tp-item">Documents</span>
+                <span className="tp-meta">
+                  {docs.length
+                    ? `${docs.length} on this trip · passports, tickets, bookings`
+                    : "Passports, the arrival card, tickets and bookings, in one place"}
+                </span>
+              </span>
+            </button>
           </div>
         )}
 

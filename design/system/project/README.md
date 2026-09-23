@@ -65,6 +65,17 @@ An **experience is not a separate thing.** A saved place is a name, an optional 
 
 See **SavedPlace**, **SavedSection**, **SavedScreen** and **AddSaved**.
 
+## Documents
+
+Every document on the trip lives on one screen, organised by **when you'll need it** rather than what kind of file it is. A document belongs to exactly one thing — a hop (an e-ticket, a boarding pass), a stay (its booking confirmation) or the trip itself (a passport, the arrival card, insurance) — and is stored once.
+
+- **At immigration comes first**, set apart in a calm panel: a passport and an arrival card per traveller, the onward ticket, the first night's booking. It **stores nothing** — it points at documents that belong elsewhere, so the e-ticket on the flight home shows here without being uploaded twice.
+- **Empty says where to get it**, never that you're missing it. The icon is the document's kind even when empty.
+- Per-person documents are per **traveller**; a solo trip never says "you".
+- Two doors: a row on the Trip tab, and *At immigration* on the day you land.
+
+See **Documents**.
+
 ## Going to a day
 
 Paging is for neighbours: tomorrow, yesterday. Ten days is nine swipes to the far end of a trip, and the far end is usually the long stay you most want to look at. The pager caption is the door out of that — tap **Day 5 of 10** and go straight there.

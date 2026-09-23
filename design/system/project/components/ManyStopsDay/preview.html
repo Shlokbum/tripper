@@ -156,6 +156,15 @@ textarea.tp-input{min-height:92px;padding:var(--space-12) var(--space-14);resize
 .tp-go-apps{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:var(--space-8);}
 .tp-go .tp-copy.wide{align-self:center;}
 
+/* ---- documents: by when you'll need them ---- */
+.tp-docs{display:flex;flex-direction:column;gap:var(--space-8);}
+/* The immigration desk: the one group you'll open with an officer waiting. */
+.tp-desk{display:flex;flex-direction:column;gap:var(--space-8);padding:var(--space-14);border-radius:var(--radius-md);background:var(--calm);}
+.tp-desk .tp-stub{background:var(--surface);}
+.tp-desk .tp-stub .tp-well{background:var(--calm);}
+.tp-desk .tp-prompt{background:var(--surface);}
+.tp-add-doc{display:flex;flex-direction:column;gap:var(--space-8);}
+
 /* ---- day picker: jumping to a day instead of swiping to it ---- */
 .tp-jump{display:inline-flex;align-items:center;gap:3px;border:0;padding:0;background:transparent;color:inherit;font:inherit;cursor:pointer;}
 .tp-days{width:100%;max-height:100%;background:var(--surface);border-radius:var(--radius-sheet) var(--radius-sheet) 0 0;display:flex;flex-direction:column;}

@@ -1,5 +1,5 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import { getStore, newId } from "../lib/store";
+import { getStore, needs0009, newId } from "../lib/store";
 import type { SavedPlace, Stay } from "../lib/types";
 
 // No Supabase env in the test runner, so getStore() gives the local
@@ -152,6 +152,49 @@ describe("ticket details and documents, on this device", () => {
     await expect(getStore().addDoc({ tripId: "t1", hopId: "h1", kind: "eticket", file: file("image/png") }))
       .rejects.toThrow(/won't store files/);
     expect(await getStore().listDocs("t1")).toEqual([]);
+  });
+});
+
+describe("trip documents", () => {
+  beforeEach(() => { vi.unstubAllGlobals(); });
+
+  // Written by an older version: every document had a hop, and nothing else.
+  it("loads a hop's document stored before trip documents existed", async () => {
+    const storage = fakeStorage();
+    storage.setItem("tripper.docs.v1", JSON.stringify([
+      { id: "old", tripId: "t1", hopId: "h1", kind: "eticket", path: "local/old",
+        fileName: "e.pdf", mime: "application/pdf", size: 1, createdAt: "" },
+    ]));
+    install(storage);
+    const [d] = await getStore().listDocs("t1");
+    expect(d.hopId).toBe("h1");
+    expect(d.stayId).toBeUndefined();
+  });
+
+  it("loads a passport and a stay's booking alongside it", async () => {
+    const storage = fakeStorage();
+    storage.setItem("tripper.docs.v1", JSON.stringify([
+      { id: "p", tripId: "t1", kind: "passport", traveller: "Shlok", path: "local/p",
+        fileName: "p.jpg", mime: "image/jpeg", size: 1, createdAt: "" },
+      { id: "b", tripId: "t1", stayId: "s1", kind: "booking", label: "Agoda", path: "local/b",
+        fileName: "b.pdf", mime: "application/pdf", size: 1, createdAt: "" },
+    ]));
+    install(storage);
+    const docs = await getStore().listDocs("t1");
+    expect(docs.map((d) => [d.kind, d.hopId, d.stayId])).toEqual([
+      ["passport", undefined, undefined], ["booking", undefined, "s1"],
+    ]);
+  });
+
+  // A database that hasn't run 0009 refuses a passport in one of three ways.
+  // Each has to become "run migration 0009", never a raw Postgres error.
+  it("recognises every way an old database refuses a trip document", () => {
+    expect(needs0009('new row for relation "documents" violates check constraint "documents_kind_check"')).toBe(true);
+    expect(needs0009('null value in column "hop_id" of relation "documents" violates not-null constraint')).toBe(true);
+    expect(needs0009("Could not find the 'stay_id' column of 'documents' in the schema cache")).toBe(true);
+    expect(needs0009('column "label" of relation "documents" does not exist')).toBe(true);
+    expect(needs0009("JWT expired")).toBe(false);
+    expect(needs0009("duplicate key value violates unique constraint")).toBe(false);
   });
 });
 

@@ -17,9 +17,13 @@ export interface TripState {
 
 export interface NewDoc {
   tripId: string;
-  hopId: string;
+  /** Set for a hop's document; set neither for the trip's own. */
+  hopId?: string;
+  /** Set for a stay's booking confirmation. */
+  stayId?: string;
   kind: DocKind;
   traveller?: string;
+  label?: string;
   file: File;
 }
 
@@ -123,7 +127,8 @@ class LocalStore implements Store {
     checkFile(d.file);
     const id = newId();
     const doc: TripDoc = {
-      id, tripId: d.tripId, hopId: d.hopId, kind: d.kind, traveller: d.traveller,
+      id, tripId: d.tripId, hopId: d.hopId, stayId: d.stayId, label: d.label,
+      kind: d.kind, traveller: d.traveller,
       path: `local/${id}`, fileName: d.file.name, mime: d.file.type, size: d.file.size,
       createdAt: new Date().toISOString(),
     };
@@ -273,7 +278,10 @@ interface SegmentRow {
 interface DocRow {
   id: string;
   trip_id: string;
-  hop_id: string;
+  hop_id: string | null;
+  /** Migration 0009 — absent on a database that hasn't run it. */
+  stay_id?: string | null;
+  label?: string | null;
   kind: DocKind;
   traveller: string | null;
   path: string;
@@ -284,13 +292,24 @@ interface DocRow {
 }
 
 const toDoc = (r: DocRow): TripDoc => ({
-  id: r.id, tripId: r.trip_id, hopId: r.hop_id, kind: r.kind,
+  id: r.id, tripId: r.trip_id, hopId: r.hop_id ?? undefined,
+  stayId: r.stay_id ?? undefined, label: r.label ?? undefined, kind: r.kind,
   traveller: r.traveller ?? undefined, path: r.path, fileName: r.file_name,
   mime: r.mime, size: r.size, createdAt: r.created_at,
 });
 
 /** Columns added by migration 0007. Left out of a save when the database doesn't have them yet. */
 const COLUMNS_0007 = ["from_terminal", "to_terminal", "gate", "seat", "baggage", "manage_url", "operator_phone"];
+
+/**
+ * The three ways a database without migration 0009 refuses a trip document:
+ * the old kind check, the old not-null on hop_id, or a column it doesn't have.
+ */
+export function needs0009(message: string): boolean {
+  return /documents_kind_check|violates check constraint/i.test(message)
+    || /null value in column "hop_id"/i.test(message)
+    || /(stay_id|label).*(does not exist|could not find)|could not find the '(stay_id|label)' column/i.test(message);
+}
 
 /** Postgres and PostgREST name a missing column in two different ways. */
 export function isMissingTable(message: string): boolean {
@@ -365,14 +384,22 @@ class SupabaseStore implements Store {
       throw new Error(upErr.message);
     }
 
-    const row = {
-      id, user_id: userId, trip_id: d.tripId, hop_id: d.hopId, kind: d.kind,
+    const row: Record<string, unknown> = {
+      id, user_id: userId, trip_id: d.tripId, hop_id: d.hopId ?? null, kind: d.kind,
       traveller: d.traveller ?? null, path, file_name: d.file.name, mime: d.file.type, size: d.file.size,
     };
+    // Only send the 0009 columns when they carry something, so a hop's
+    // e-ticket still saves on a database that hasn't run 0009.
+    if (d.stayId) row.stay_id = d.stayId;
+    if (d.label) row.label = d.label;
     const { data, error } = await sb.from("documents").insert(row).select().single();
     if (error) {
       // Don't leave an orphaned file behind a row that never landed.
       await sb.storage.from("documents").remove([path]);
+      if (needs0009(error.message)) {
+        this.pendingMigration = "0009_trip_documents.sql";
+        throw new Error("Trip documents aren't set up yet — run migration 0009 in Supabase");
+      }
       throw new Error(error.message);
     }
     await docCache.put(id, d.file);

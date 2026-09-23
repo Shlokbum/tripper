@@ -75,14 +75,26 @@ export interface Hop {
 }
 
 /** What a file attached to a hop is. */
-export type DocKind = "eticket" | "boarding" | "ticket";
+/** What a hop's documents can be. */
+export type HopDocKind = "eticket" | "boarding" | "ticket";
+/** What the trip's own documents can be — a stay's booking included. */
+export type TripDocKind = "passport" | "visa" | "arrival" | "insurance" | "licence" | "booking" | "other";
+export type DocKind = HopDocKind | TripDocKind;
 
-/** An uploaded file — an e-ticket, a boarding pass, a ferry ticket photo. */
+/**
+ * An uploaded file. It belongs to exactly one of: a hop (an e-ticket, a
+ * boarding pass), a stay (its booking confirmation) or the trip (a passport,
+ * the arrival card) — the last when neither id is set.
+ */
 export interface TripDoc {
   id: string;
   tripId: string;
-  /** The transit hop it belongs to. */
-  hopId: string;
+  /** The transit hop it belongs to, for a ticket or a pass. */
+  hopId?: string;
+  /** The stay it belongs to, for a booking confirmation. */
+  stayId?: string;
+  /** What the file is, when the kind alone doesn't say: "Scooter rental agreement". */
+  label?: string;
   kind: DocKind;
   /** Whose it is, for a boarding pass. */
   traveller?: string;
