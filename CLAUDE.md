@@ -15,7 +15,8 @@ Tickets and a screen per hop with e-tickets and boarding passes are built and
 deployed, following the design system. Files live in a private Supabase
 Storage bucket and are kept on the phone once seen. Saved places — what you
 want to do somewhere, held against the place and never a date — are built
-too. Offline is next, if there's time before the trip.
+too, and a Map button opens Maps, Grab or Bolt. Offline is next, if there's
+time before the trip.
 
 ## Design system
 
@@ -49,8 +50,9 @@ spine) and 0003 (offline, auth, places, documents) before changing the model.
   place's list), `Tickets.tsx`, `Icons.tsx` (generated).
 - `lib/` — framework-free logic: `chain.ts`, `days.ts` (the trip as days),
   `scenes.ts` (reads `scenes.json`), `hop.ts` (the ticket screen's logic),
-  `saves.ts` (saved places, keyed to a place), `docCache.ts` (files kept on the
-  phone), `dates.ts`, `store.ts`, `auth.ts`.
+  `saves.ts` (saved places, keyed to a place), `rides.ts` (Maps and the ride
+  apps behind a Map button), `docCache.ts` (files kept on the phone),
+  `dates.ts`, `store.ts`, `auth.ts`.
 - `tests/` — vitest unit suites plus `live.mjs` for real infrastructure.
 - `supabase/migrations/` — run these by hand in the Supabase SQL editor.
 - `design/system/` — the design system: brand book, tokens, components.
@@ -95,6 +97,11 @@ Each of these cost us something. Don't relearn them.
 - **A saved place hangs off a place name, not an id.** Renaming a stay's place
   has to carry its saves with it (`store.renameArea`), or the list is stranded
   somewhere no screen has a door to.
+- **A deep link we can't verify needs a fallback.** Neither Grab nor Bolt
+  documents its format, so every ride link is an Android `intent://` URL with
+  `S.browser_fallback_url`: a missing app lands on the store, never a blank
+  page. Both formats are guesses until they're tried on a real phone in
+  Thailand — `lib/rides.ts` keeps each to one line for that reason.
 - **Extraction proposes, the user confirms.** Anything a model isn't sure of stays
   blank and labelled, never guessed.
 

@@ -8,12 +8,12 @@
 
 import { useState, type CSSProperties } from "react";
 import { groupSaves, hasLocation, saveMeta } from "@/lib/saves";
-import { mapsUrl } from "@/lib/maps";
+import type { Destination } from "@/lib/rides";
 import { sceneFor, type Shape } from "@/lib/scenes";
 import { SAVE_CATEGORY_LABEL, type SavedPlace } from "@/lib/types";
 import { Icon, type IconName } from "./Icons";
 
-export default function SavedScreen({ place, meta, saves, onBack, onAdd, onEdit, onToggle }: {
+export default function SavedScreen({ place, meta, saves, onBack, onAdd, onEdit, onToggle, onGo }: {
   place: string;
   /** "1–4 Oct · 3 nights · Riva Surya" — where this place sits in the trip. */
   meta?: string;
@@ -22,6 +22,8 @@ export default function SavedScreen({ place, meta, saves, onBack, onAdd, onEdit,
   onAdd: () => void;
   onEdit: (s: SavedPlace) => void;
   onToggle: (s: SavedPlace) => void;
+  /** Opens the Go sheet: Maps, or the country's ride apps. */
+  onGo: (d: Destination) => void;
 }) {
   const { toGo, been } = groupSaves(saves, place);
   const [open, setOpen] = useState<string | null>(null);
@@ -51,7 +53,8 @@ export default function SavedScreen({ place, meta, saves, onBack, onAdd, onEdit,
             <div className="tp-saves">
               {toGo.map((s) => (
                 <SaveRow key={s.id} save={s} open={open === s.id}
-                         onOpen={() => toggleOpen(s.id)} onEdit={() => onEdit(s)} onToggle={() => onToggle(s)} />
+                         onOpen={() => toggleOpen(s.id)} onEdit={() => onEdit(s)}
+                         onToggle={() => onToggle(s)} onGo={onGo} />
               ))}
             </div>
           </>
@@ -75,7 +78,8 @@ export default function SavedScreen({ place, meta, saves, onBack, onAdd, onEdit,
             <div className="tp-saves">
               {been.map((s) => (
                 <SaveRow key={s.id} save={s} open={open === s.id}
-                         onOpen={() => toggleOpen(s.id)} onEdit={() => onEdit(s)} onToggle={() => onToggle(s)} />
+                         onOpen={() => toggleOpen(s.id)} onEdit={() => onEdit(s)}
+                         onToggle={() => onToggle(s)} onGo={onGo} />
               ))}
             </div>
           </>
@@ -121,8 +125,9 @@ function SceneBand({ place }: { place: string }) {
 
 /* ---------- one saved place ---------- */
 
-export function SaveRow({ save, open, onOpen, onEdit, onToggle }: {
-  save: SavedPlace; open: boolean; onOpen: () => void; onEdit: () => void; onToggle: () => void;
+export function SaveRow({ save, open, onOpen, onEdit, onToggle, onGo }: {
+  save: SavedPlace; open: boolean; onOpen: () => void; onEdit: () => void;
+  onToggle: () => void; onGo: (d: Destination) => void;
 }) {
   const been = Boolean(save.visitedAt);
   const icon: IconName = been ? "tick" : ((save.category ?? "saved") as IconName);
@@ -140,10 +145,14 @@ export function SaveRow({ save, open, onOpen, onEdit, onToggle }: {
           {meta && <span className="tp-meta">{meta}</span>}
         </span>
         {mapped && (
-          <a className="tp-act" aria-label={`Open ${save.name} in Maps`} target="_blank" rel="noreferrer"
-             href={mapsUrl({ hotelName: save.name, hotelPlaceId: save.placeId, lat: save.lat, lng: save.lng })}>
+          <button type="button" className="tp-act" aria-label={`Getting to ${save.name}`}
+                  onClick={(e) => {
+                    e.stopPropagation();
+                    onGo({ name: save.name, lat: save.lat, lng: save.lng,
+                           placeId: save.placeId, address: save.addressLatin });
+                  }}>
             <Icon name="map" size={18} />
-          </a>
+          </button>
         )}
       </div>
       {open && (

@@ -16,6 +16,8 @@ import TicketScreen from "@/components/TicketScreen";
 import DocViewer from "@/components/DocViewer";
 import SavedScreen from "@/components/Saved";
 import SaveForm from "@/components/SaveForm";
+import GoSheet from "@/components/GoSheet";
+import type { Destination } from "@/lib/rides";
 import { findHop, nextStep, parseTravellers } from "@/lib/hop";
 import { localToday } from "@/lib/now";
 import { buildDays, openingIndex } from "@/lib/days";
@@ -71,6 +73,8 @@ export default function Setup() {
   /** The place whose saved list is open, and the save being added or edited. */
   const [savedArea, setSavedArea] = useState<string | null>(null);
   const [editingSave, setEditingSave] = useState<SavedPlace | null>(null);
+  /** Where the Map button was tapped. An overlay, so it sits over any screen. */
+  const [going, setGoing] = useState<Destination | null>(null);
   const [viewing, setViewing] = useState<{ doc: TripDoc; title: string } | null>(null);
   /** The day Now is showing. Null until the trip loads, then it opens on today. */
   const [dayIdx, setDayIdx] = useState<number | null>(null);
@@ -180,10 +184,15 @@ export default function Setup() {
   const onBackGesture = useRef<(from: View) => void>(() => {});
   const viewRef = useRef(view);
   viewRef.current = view;
+  const goingRef = useRef<Destination | null>(going);
+  goingRef.current = going;
 
   // What a back swipe does on each screen. Rebuilt every render so it sees the
   // current draft. A stay that would save does: a swipe shouldn't lose it.
   onBackGesture.current = (from) => {
+    // The Go sheet sits over a screen rather than replacing it, so back closes
+    // it and leaves you where you were. `from` is that same screen.
+    if (goingRef.current) { setGoing(null); setView(from); return; }
     if (view === "stay") {
       const ok = draft && draft.placeName && draft.arriveDate && draft.departDate > draft.arriveDate;
       if (ok) saveStay();
@@ -262,6 +271,17 @@ export default function Setup() {
   const openHop = useCallback((hopId: string) => {
     setActiveHop(hopId); enterSub("hop");
   }, [enterSub]);
+
+  /**
+   * Open the Go sheet over whatever screen you're on. It takes a history entry
+   * like any screen — entering the view it's already in leaves the screen put.
+   */
+  const openGo = useCallback((dest: Destination) => {
+    setGoing(dest);
+    enterSub(viewRef.current);
+  }, [enterSub]);
+
+  const closeGo = useCallback(() => leaveSub(() => setGoing(null)), [leaveSub]);
 
   const openSaved = useCallback((place: string) => {
     setSavedArea(place); enterSub("saved");
@@ -389,6 +409,12 @@ export default function Setup() {
     );
   }
 
+  // Rendered over the screens with a Map button on them. Fixed, so it covers
+  // whatever it's dropped into.
+  const goSheet = going
+    ? <GoSheet dest={going} countryCode={trip?.countryCode} onClose={closeGo} />
+    : null;
+
   if (view === "now") {
     const inTrip = days.length > 0 && today >= days[0].date && today <= days[days.length - 1].date;
     const todayIndex = inTrip ? openingIndex(days, today) : null;
@@ -405,7 +431,9 @@ export default function Setup() {
           onOpenHop={openHop}
           onOpenSaved={openSaved}
           onOpenTrip={() => onTab("trip")}
+          onGo={openGo}
         />
+        {goSheet}
       </Shell>
     );
   }
@@ -515,7 +543,9 @@ export default function Setup() {
           onAdd={() => openSaveForm()}
           onEdit={(rec) => openSaveForm(rec)}
           onToggle={toggleVisited}
+          onGo={openGo}
         />
+        {goSheet}
       </Shell>
     );
   }

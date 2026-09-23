@@ -8,13 +8,14 @@ import { dayName, daysBetween, formatLong, formatShort } from "@/lib/dates";
 import type { Leg } from "@/lib/chain";
 import { gapAfter, hasDetails, hopEnds, ordinal, stackEnds, type DayPlan } from "@/lib/days";
 import { placeSize, sceneFor, type Shape } from "@/lib/scenes";
-import { mapsUrl, telUrl, whatsappUrl } from "@/lib/maps";
+import { telUrl, whatsappUrl } from "@/lib/maps";
+import type { Destination } from "@/lib/rides";
 import { HOP_LABELS, type Hop, type SavedPlace, type Stay } from "@/lib/types";
 import { groupSaves, saveSummary, toGoLine } from "@/lib/saves";
 import { CopyIcon } from "./Copy";
 import { Icon, MODE_ICON } from "./Icons";
 
-export default function Now({ days, index, todayIndex, today, saves, onIndex, onOpenStay, onAddStay, onOpenLeg, onOpenHop, onOpenSaved, onOpenTrip }: {
+export default function Now({ days, index, todayIndex, today, saves, onIndex, onOpenStay, onAddStay, onOpenLeg, onOpenHop, onOpenSaved, onOpenTrip, onGo }: {
   days: DayPlan[];
   index: number;
   /** The day that is actually today, when today falls inside the trip. */
@@ -32,6 +33,8 @@ export default function Now({ days, index, todayIndex, today, saves, onIndex, on
   /** The place's saved list — the same list on every day you're here. */
   onOpenSaved: (place: string) => void;
   onOpenTrip: () => void;
+  /** Maps, or the country's ride apps, for tonight's stay. */
+  onGo: (d: Destination) => void;
 }) {
   const day = days[index];
   if (!day) {
@@ -63,7 +66,7 @@ export default function Now({ days, index, todayIndex, today, saves, onIndex, on
         )}
 
         <DaySheet day={day} saves={saves} onOpenStay={onOpenStay} onAddStay={onAddStay} onOpenLeg={onOpenLeg}
-                  onOpenHop={onOpenHop} onOpenSaved={onOpenSaved} onOpenTrip={onOpenTrip} />
+                  onOpenHop={onOpenHop} onOpenSaved={onOpenSaved} onOpenTrip={onOpenTrip} onGo={onGo} />
       </div>
     </div>
   );
@@ -152,7 +155,7 @@ function Poster({ day, onPrev, onNext }: { day: DayPlan; onPrev: () => void; onN
 
 /* ---------- sheet ---------- */
 
-function DaySheet({ day, saves, onOpenStay, onAddStay, onOpenLeg, onOpenHop, onOpenSaved, onOpenTrip }: {
+function DaySheet({ day, saves, onOpenStay, onAddStay, onOpenLeg, onOpenHop, onOpenSaved, onOpenTrip, onGo }: {
   day: DayPlan;
   saves: SavedPlace[];
   onOpenStay: (s: Stay) => void;
@@ -161,13 +164,14 @@ function DaySheet({ day, saves, onOpenStay, onAddStay, onOpenLeg, onOpenHop, onO
   onOpenHop: (hopId: string) => void;
   onOpenSaved: (place: string) => void;
   onOpenTrip: () => void;
+  onGo: (d: Destination) => void;
 }) {
   // The last day's poster is home, and you aren't going anywhere there.
   const savedBlock = day.kind === "last" ? null
     : <SavedSection place={day.place} saves={saves} onOpen={() => onOpenSaved(day.place)} />;
 
   const stayBlock = day.stay
-    ? <StayCard stay={day.stay} night={day.night} onEdit={() => onOpenStay(day.stay!)} />
+    ? <StayCard stay={day.stay} night={day.night} onEdit={() => onOpenStay(day.stay!)} onGo={onGo} />
     : day.missingStay
       ? <AddPrompt icon="bed" item="Where are you staying?" meta={`No stay added for ${day.place} yet`} onClick={onAddStay} />
       : null;
@@ -400,8 +404,9 @@ function AddPrompt({ icon, item, meta, onClick }: {
 
 /* ---------- stay ---------- */
 
-function StayCard({ stay, night, onEdit }: {
+function StayCard({ stay, night, onEdit, onGo }: {
   stay: Stay; night?: { n: number; of: number }; onEdit: () => void;
+  onGo: (d: Destination) => void;
 }) {
   const hasHotel = Boolean(stay.hotelName || stay.hotelPlaceId || (stay.lat != null && stay.lng != null));
   if (!hasHotel) {
@@ -427,9 +432,11 @@ function StayCard({ stay, night, onEdit }: {
       {/* Map is the one primary action: directions are a tap away on the Maps
           place page. A bare directions link hung on Android instead of routing. */}
       <div className={`tp-actions${actionCount === 1 ? " one" : actionCount === 2 ? " two" : ""}`}>
-        <a className="tp-act primary" href={mapsUrl(target)} target="_blank" rel="noreferrer">
+        <button type="button" className="tp-act primary"
+                onClick={() => onGo({ name: target.hotelName, lat: stay.lat, lng: stay.lng,
+                                      placeId: stay.hotelPlaceId, address: stay.addressLatin })}>
           <Icon name="map" size={17} />Map
-        </a>
+        </button>
         {stay.phone && <a className="tp-act" href={telUrl(stay.phone)}><Icon name="call" size={17} />Call</a>}
         {wa && (
           <a className="tp-act" href={wa} target="_blank" rel="noreferrer" aria-label="WhatsApp">

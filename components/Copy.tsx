@@ -35,6 +35,16 @@ export function CopyIcon({ value, what, onDone }: { value: string; what: string;
   );
 }
 
+/** A pill, for a fact you'd read out or hand to a driver. */
+export function CopyLine({ value, what }: { value: string; what: string }) {
+  const { copied, copy } = useCopy(value);
+  return (
+    <button type="button" className="tp-copy wide" onClick={copy} aria-live="polite">
+      <Icon name={copied ? "tick" : "copy"} size={16} />{copied ? "Copied" : `Copy ${what}`}
+    </button>
+  );
+}
+
 /** Labelled, for the reference on a hop's own screen. */
 export function CopyCode({ label, value }: { label: string; value: string }) {
   const { copied, copy } = useCopy(value);

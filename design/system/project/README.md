@@ -63,7 +63,20 @@ An **experience is not a separate thing.** A saved place is a name, an optional 
 - Adding is three ways and under five seconds: search Maps, paste a link, or just type a name. A list nobody fills is worse than no list.
 - Tripper never ranks, scores or recommends. It holds what you saved and why.
 
-See **SavedPlace**, **SavedSection** and **SavedScreen**.
+See **SavedPlace**, **SavedSection**, **SavedScreen** and **AddSaved**.
+
+## Getting there
+
+A **Map** button never goes straight out any more. It opens the **GoSheet**: Google Maps, the country's ride apps, and Copy address.
+
+- **Maps is the certainty.** It is first, it is always there, and it is what the button meant before the sheet existed. Everything else is an addition, never a replacement.
+- Ride apps are **the country's**. Grab and Bolt in Thailand; nothing at all somewhere we don't know what operates. An app with no cars in it is worse than no app.
+- Ride apps need **coordinates**. A place saved as a name gets Maps alone — a car cannot drive to a search term.
+- Every ride link **falls back to the store** if the app isn't installed. A button that lands on a blank page at a pier is worse than no button.
+- **Copy address is the floor.** Whatever the apps do, the address can always be handed to a driver — which is the fact the whole sheet exists to deliver.
+- One button per row. The choice lives behind it, never as a second button.
+
+See **GoSheet**.
 
 ## How the three explored directions are used
 
