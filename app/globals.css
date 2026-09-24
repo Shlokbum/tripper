@@ -296,3 +296,10 @@ button.tp-ticket { width:100%; padding:0; text-align:left; font:inherit; color:v
 .tp-input:focus-visible { outline: 2px solid var(--brand); outline-offset: 2px; }
 .tp-primary[disabled] { opacity: .45; cursor: default; }
 .save-form .tp-screen, .saved-screen .tp-screen { padding-bottom: 40px; }
+
+/* The saved screen's map view fills the phone: header, chips, then the map. */
+.saved-screen.on-map { height: 100dvh; display: flex; flex-direction: column; }
+@media (min-width: 560px) { .saved-screen.on-map { height: min(844px, calc(100dvh - 56px)); } }
+.saved-screen.on-map .tp-screen { flex-shrink: 0; padding: 12px 20px; }
+.saved-screen.on-map .tp-screen:empty { display: none; }
+.saved-screen .tp-head .tp-meta { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }

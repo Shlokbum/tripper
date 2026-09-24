@@ -20,6 +20,7 @@ import TicketScreen from "@/components/TicketScreen";
 import DocViewer, { warmViewer } from "@/components/DocViewer";
 import { startOffline } from "@/lib/sw";
 import SavedScreen from "@/components/Saved";
+import { hasPoint } from "@/lib/map";
 import SaveForm from "@/components/SaveForm";
 import GoSheet from "@/components/GoSheet";
 import DayPicker from "@/components/DayPicker";
@@ -806,6 +807,8 @@ export default function Setup() {
         <SavedScreen
           place={savedArea}
           meta={meta || undefined}
+          hotel={stay?.hotelName && hasPoint(stay) ? { name: stay.hotelName, lat: stay.lat, lng: stay.lng } : null}
+          center={SUGGESTED_PLACES.find((p) => p.name === savedArea) ?? (stay && hasPoint(stay) ? stay : undefined)}
           saves={saves}
           onBack={() => leaveSub()}
           onAdd={() => openSaveForm()}

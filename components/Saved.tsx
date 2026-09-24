@@ -5,20 +5,29 @@
 // A save belongs to a place, so this screen is the same whichever day you
 // reached it from. Rows open in place rather than pushing another screen:
 // a note and two buttons don't deserve a journey.
+//
+// List | Map switches the view, not the screen: back leaves the place either
+// way, and the chips filter both.
 
 import { useState, type CSSProperties } from "react";
 import {
   applyFilter, filterChips, groupSaves, hasLocation, saveMeta, type SaveFilter,
 } from "@/lib/saves";
+import { hasPoint, type Point } from "@/lib/map";
 import type { Destination } from "@/lib/rides";
 import { sceneFor, type Shape } from "@/lib/scenes";
 import { SAVE_CATEGORY_LABEL, type SavedPlace } from "@/lib/types";
 import { Icon, type IconName } from "./Icons";
+import SavedMap, { type Hotel } from "./SavedMap";
 
-export default function SavedScreen({ place, meta, saves, onBack, onAdd, onEdit, onToggle, onGo }: {
+export default function SavedScreen({ place, meta, hotel, center, saves, onBack, onAdd, onEdit, onToggle, onGo }: {
   place: string;
   /** "1–4 Oct · 3 nights · Riva Surya" — where this place sits in the trip. */
   meta?: string;
+  /** Where you sleep here, when it has a location: a pin, and "1.1 km from" on the card. */
+  hotel?: Hotel | null;
+  /** The place itself, for a map with nothing on it yet. */
+  center?: Point;
   saves: SavedPlace[];
   onBack: () => void;
   onAdd: () => void;
@@ -37,9 +46,16 @@ export default function SavedScreen({ place, meta, saves, onBack, onAdd, onEdit,
   const pick = (k: SaveFilter | null) => setChosen((cur) => (k === null || cur === k ? null : k));
   const [open, setOpen] = useState<string | null>(null);
   const toggleOpen = (id: string) => setOpen((cur) => (cur === id ? null : id));
+  const [view, setView] = useState<"list" | "map">("list");
+  const everything = [...groups.toGo, ...groups.been];
+  // No key, no map: the switch only appears once the deploy has one.
+  const mappable = Boolean(process.env.NEXT_PUBLIC_GOOGLE_MAPS_KEY) && Boolean(center)
+    && (Boolean(hotel) || everything.some(hasPoint));
+  const onMap = mappable && view === "map";
+  const shown = [...toGo, ...been];
 
   return (
-    <div className="tp-root saved-screen">
+    <div className={`tp-root saved-screen${onMap ? " on-map" : ""}`}>
       <div className="tp-head">
         <button type="button" className="tp-back" aria-label="Back" onClick={onBack}>
           <Icon name="prev" size={20} />
@@ -48,9 +64,19 @@ export default function SavedScreen({ place, meta, saves, onBack, onAdd, onEdit,
           <span className="tp-head-title">{place}</span>
           {meta && <span className="tp-meta">{meta}</span>}
         </span>
+        {mappable && (
+          <div className="tp-seg" role="group" aria-label="View">
+            <button type="button" aria-pressed={!onMap} onClick={() => setView("list")}>
+              <Icon name="list" size={16} />List
+            </button>
+            <button type="button" aria-pressed={onMap} onClick={() => setView("map")}>
+              <Icon name="map" size={16} />Map
+            </button>
+          </div>
+        )}
       </div>
 
-      <SceneBand place={place} />
+      {!onMap && <SceneBand place={place} />}
 
       <div className="tp-screen">
         {chips.length > 0 && (
@@ -68,7 +94,7 @@ export default function SavedScreen({ place, meta, saves, onBack, onAdd, onEdit,
           </div>
         )}
 
-        {toGo.length > 0 && (
+        {!onMap && toGo.length > 0 && (
           <>
             <div className="tp-label-row">
               <span className="tp-label">To go</span>
@@ -84,15 +110,15 @@ export default function SavedScreen({ place, meta, saves, onBack, onAdd, onEdit,
           </>
         )}
 
-        <button type="button" className="tp-prompt" onClick={onAdd}>
+        {!onMap && <button type="button" className="tp-prompt" onClick={onAdd}>
           <span className="tp-well"><Icon name="add" /></span>
           <span className="tp-lines">
             <span className="tp-item">{saves.length ? "Add a place" : `Somewhere you want to go in ${place}?`}</span>
             <span className="tp-meta">Search Maps, or just type a name</span>
           </span>
-        </button>
+        </button>}
 
-        {been.length > 0 && (
+        {!onMap && been.length > 0 && (
           <>
             <div className="tp-rule" aria-hidden="true" />
             <div className="tp-label-row">
@@ -109,6 +135,12 @@ export default function SavedScreen({ place, meta, saves, onBack, onAdd, onEdit,
           </>
         )}
       </div>
+
+      {onMap && center && (
+        <SavedMap saves={shown} hotel={hotel ?? null} center={center}
+                  unmapped={shown.filter((s) => !hasPoint(s)).length}
+                  onGo={onGo} onToggle={onToggle} />
+      )}
     </div>
   );
 }

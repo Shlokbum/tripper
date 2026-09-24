@@ -128,6 +128,51 @@ CSS = r"""
 .tp-band{position:relative;height:140px;overflow:hidden;overflow:clip;}
 .tp-band .tp-poster{position:absolute;left:0;right:0;top:-150px;}
 
+/* ---- the map of a place's saves ---- */
+/* List | Map, in the header. A view of the same screen, not a new one. */
+.tp-seg{flex-shrink:0;display:flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:var(--radius-pill);background:var(--surface);}
+.tp-seg button{min-height:0;display:flex;align-items:center;justify-content:center;gap:5px;height:34px;padding:0 var(--space-12);border:0;border-radius:var(--radius-pill);background:transparent;color:var(--ink-muted);font:700 13px/16px var(--font-text);cursor:pointer;}
+.tp-seg button[aria-pressed="true"]{background:var(--brand-soft);color:var(--brand);}
+.tp-mapview{position:relative;flex:1;min-height:0;overflow:hidden;border-top:1px solid var(--line);background:#F3F4F1;}
+.tp-map{position:absolute;inset:0;}
+.tp-map-quiet{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--space-12);padding:var(--space-24);text-align:center;}
+/* A pin is the save's category, on brand. Been there steps back, as in the list. */
+.tp-pin{position:absolute;transform:translate(-50%,-50%);}
+/* min-height:0 undoes the app's 44px floor on buttons, which stretched pins into ovals. */
+.tp-pin>button{position:relative;width:34px;height:34px;min-height:0;padding:0;border-radius:var(--radius-circle);border:2.5px solid #FFFFFF;background:var(--brand);color:var(--on-brand);display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 1px 3px rgba(16,37,41,.3);}
+.tp-pin.been>button{background:var(--surface);color:var(--ink-muted);border:2px solid var(--ink-muted);}
+.tp-pin.on{z-index:3;}
+.tp-pin.on>button{width:44px;height:44px;box-shadow:0 0 0 5px var(--brand-soft),0 1px 3px rgba(16,37,41,.3);}
+.tp-pin.hotel{z-index:2;}
+.tp-pin.hotel>button{border-radius:9px;background:var(--ink);cursor:default;}
+.tp-pin-label{position:absolute;left:calc(100% + 4px);top:50%;transform:translateY(-50%);white-space:nowrap;font:700 11.5px/14px var(--font-text);color:var(--ink);pointer-events:none;text-shadow:0 0 2px #FFF,0 0 2px #FFF,0 0 3px #FFF,0 0 4px #FFF;}
+.tp-pin.been .tp-pin-label{color:var(--ink-muted);}
+.tp-pin.on .tp-pin-label{font-size:13px;}
+.tp-you{position:absolute;transform:translate(-50%,-50%);width:44px;height:44px;border-radius:var(--radius-circle);background:rgba(15,89,97,.16);display:flex;align-items:center;justify-content:center;pointer-events:none;}
+.tp-you::after{content:"";width:16px;height:16px;border-radius:var(--radius-circle);background:var(--brand);border:3px solid #FFFFFF;}
+/* What's over the map: a calm note on top, the nearby row and locate at the foot. */
+.tp-map-note{position:absolute;left:var(--space-14);right:var(--space-14);top:var(--space-12);display:flex;justify-content:flex-start;pointer-events:none;}
+.tp-map-note span{max-width:100%;padding:7px var(--space-12);border-radius:var(--radius-pill);background:var(--calm);border:1px solid var(--line);font:600 12px/16px var(--font-text);color:var(--ink);}
+.tp-map-foot{position:absolute;left:0;right:0;bottom:30px;display:flex;align-items:flex-end;gap:var(--space-8);padding:0 var(--space-14);pointer-events:none;}
+.tp-map-foot>*{pointer-events:auto;}
+.tp-nearby{flex:1;min-width:0;display:flex;align-items:center;gap:var(--space-6);overflow-x:auto;scrollbar-width:none;}
+.tp-nearby::-webkit-scrollbar{display:none;}
+.tp-nearby a{flex-shrink:0;display:inline-flex;align-items:center;gap:5px;min-height:36px;padding:0 var(--space-12);border-radius:var(--radius-pill);border:1px solid var(--line);background:var(--surface);color:var(--ink);font:700 13px/16px var(--font-text);text-decoration:none;white-space:nowrap;box-shadow:0 1px 2px rgba(16,37,41,.12);}
+.tp-nearby a svg{color:var(--ink-muted);}
+.tp-locate{flex-shrink:0;width:var(--size-touch);height:var(--size-touch);border-radius:var(--radius-circle);border:1px solid var(--line);background:var(--surface);color:var(--brand);display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;box-shadow:0 1px 2px rgba(16,37,41,.12);}
+.tp-locate[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:var(--on-brand);}
+/* A tapped pin's card: the row's facts, plus how far and which station. */
+.tp-mapcard{position:absolute;left:0;right:0;bottom:0;z-index:4;background:var(--surface);border-radius:var(--radius-sheet) var(--radius-sheet) 0 0;border-top:1px solid var(--line);padding:var(--space-8) var(--space-20) var(--space-20);display:flex;flex-direction:column;gap:var(--space-12);box-shadow:0 -2px 12px rgba(16,37,41,.08);}
+.tp-mapcard .tp-grab{margin:var(--space-4) 0 0;}
+.tp-mapcard-top{display:flex;align-items:center;gap:var(--space-12);}
+.tp-mapcard-top .tp-well{background:var(--surface-sunk);color:var(--ink-muted);}
+.tp-mapcard-name{font-family:var(--font-display);font-size:19px;line-height:1.2;font-weight:700;}
+.tp-station{display:flex;align-items:center;gap:var(--space-8);font-size:13px;line-height:18px;color:var(--ink-muted);}
+.tp-station b{display:inline-flex;align-items:center;gap:var(--space-6);padding:5px 10px;border-radius:var(--radius-pill);background:var(--surface-sunk);color:var(--ink);font-weight:700;}
+.tp-mapcard .tp-save-note{color:var(--ink);}
+.tp-mapcard-acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-8);}
+.tp-mapcard-acts .tp-act{border:0;cursor:pointer;font-size:15px;}
+
 /* ---- forms ---- */
 .tp-form{display:flex;flex-direction:column;gap:var(--space-20);}
 .tp-field{display:flex;flex-direction:column;gap:var(--space-8);}
@@ -261,6 +306,8 @@ ICONS = {  # name: (stroke width, inner markup)
   "outdoors":   (2,   '<circle cx="17.5" cy="6" r="2.6"></circle><path d="M2 20l6.5-9.5 4.2 5.6 2.8-3.7 6.5 7.6z"></path>'),
   "activity":   (2,   '<path d="M12 2.5l2.4 6.1 6.1 2.4-6.1 2.4L12 19.5l-2.4-6.1L3.5 11l6.1-2.4z"></path>'),
   "search":     (2,   '<circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4.5 4.5"></path>'),
+  "list":       (2,   '<path d="M8 6.5h12"></path><path d="M8 12h12"></path><path d="M8 17.5h12"></path><path d="M4 6.5h.01M4 12h.01M4 17.5h.01"></path>'),
+  "locate":     (2,   '<circle cx="12" cy="12" r="4"></circle><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"></path>'),
   "passport":   (2,   '<rect x="5" y="2.5" width="14" height="19" rx="2"></rect><circle cx="12" cy="10" r="3.2"></circle><path d="M8.5 16.5h7"></path>'),
   "arrival":    (2,   '<rect x="3.5" y="4.5" width="17" height="15" rx="2"></rect><path d="M7 8.5h3.5V12H7z"></path><path d="M14 8.5h3"></path><path d="M14 11.5h3"></path><path d="M7 15.5h10"></path>'),
   "insurance":  (2,   '<path d="M12 3l7 3v5c0 4.5-3 8.3-7 10-4-1.7-7-5.5-7-10V6z"></path><path d="M9 12l2 2 4-4"></path>'),

@@ -6,7 +6,7 @@ Tripper is a phone-first trip workspace built for **use-time**, not plan-time: t
 2. **A day belongs to where you sleep that night.** The poster names tonight's place. That one rule settles every multi-city day: 30 Sep passes through Koh Phi Phi, Phuket and Bangkok, and the poster simply says **Pattaya**, with "from Koh Phi Phi, via Phuket and Bangkok" beneath it. The last day's poster is home — Bangalore, "Tonight · Home" — above the flight that gets you there.
 3. **The poster is the place; the sheet is the facts.** The top of every day is a flat, screen-printed scene that says *where*. The white sheet that rises over it says *what to do*: addresses, tickets, buttons. Emotion above, utility below — never mixed.
 4. **Missing is not wrong.** Ferries and taxis get sorted on the day; that is the normal case, not a problem. Absent information is shown calmly, never in warning colours. `signal` exists only for things that are actually broken.
-5. **Link out; don't rebuild.** Maps, calls and messages open Google Maps, the phone dialler and WhatsApp. Tripper holds the facts Maps doesn't know — the booking, the host's directions, the PNR — and hands off the rest.
+5. **Link out; don't rebuild.** Maps, calls and messages open Google Maps, the phone dialler and WhatsApp. Tripper holds the facts Maps doesn't know — the booking, the host's directions, the PNR — and hands off the rest. The one map Tripper draws is of **your** saves (see **The map**): it shows what only Tripper knows, and every search, route and ride still goes out to Maps.
 
 ## Anatomy of a day screen
 
@@ -64,6 +64,22 @@ An **experience is not a separate thing.** A saved place is a name, an optional 
 - Tripper never ranks, scores or recommends. It holds what you saved and why.
 
 See **SavedPlace**, **SavedSection**, **SavedScreen** and **AddSaved**.
+
+## The map
+
+A place's saves can be seen as a list or a map — **List | Map** in its header. It's a view of the same screen, not a new one: back leaves the place either way, and the chips filter both.
+
+The map answers four questions: what's near what (to group an outing), what's near me, how far from the hotel, and can I get there by metro.
+
+- **Only your places are marked.** Google's map is quietened: shops, restaurants and hotels are off, landmarks keep their names but not their icons, colours are Tripper's. Pins are the category icon on `brand`; been there steps back to `surface`, exactly as in the list.
+- **Transit is Google's, in the operator's colours.** BTS green, MRT blue — real-world identity, like a scene's palette. Stations and boat piers show; buses don't.
+- **Your hotel is the one other pin** — `ink`, square, named.
+- **Where you are only when you ask.** No dot until you tap locate.
+- **A tapped pin opens a card:** the category and how far it is from the hotel, the nearest station and how far to it, your why, then **Map** and **Been there**. Distances are straight-line; no station within 2 km means no station line, never a warning.
+- **Search is Google's.** A row of shortcuts — 7-Eleven, ATM, Pharmacy — opens Google Maps searching near you. Tripper never searches the world.
+- **A save with no location stays in the list**, and the map says how many: "1 more has no location — it's in the list".
+- **No signal, no map.** It says the list has everything. The map is a view; the list is the record.
+- **One map per session, fifty a day.** Google bills per map made past its free allowance; the app makes one, keeps it, and caps itself.
 
 ## Documents
 

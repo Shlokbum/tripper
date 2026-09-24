@@ -284,6 +284,17 @@ for (const [label, base, isUp] of [["local", LOCAL, localUp], ["deployed", PROD,
     assert(!d.place, "returned a place for a bogus id");
   });
 
+  await check(label, "the station lookup refuses anyone not signed in", async () => {
+    skipIf(!isUp, "app not reachable");
+    const r = await fetch(`${base}/api/places/station`, {
+      method: "POST", headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ lat: 13.7527, lng: 100.5048 }),
+    });
+    const d = await r.json();
+    skipIf(d.configured === false, "no Places key on this environment");
+    assert(r.status === 401, `expected 401, got ${r.status}`);
+  });
+
   await check(label, "details rejects a missing place id", async () => {
     skipIf(!isUp, "app not reachable");
     const r = await fetch(`${base}/api/places/details`, {
