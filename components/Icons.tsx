@@ -18,6 +18,7 @@ const ICONS = {
   file: [2, <><path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"/><path d="M14 3v5h5"/><path d="M9 13h6"/><path d="M9 17h4"/></>],
   upload: [2, <><path d="M12 16V4"/><path d="M7 9l5-5 5 5"/><path d="M5 20h14"/></>],
   copy: [2, <><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15V6a2 2 0 0 1 2-2h9"/></>],
+  share: [2, <><circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="M8.2 10.7l7.6-4.4M8.2 13.3l7.6 4.4"/></>],
   tick: [2.2, <><path d="M5 12.5l4.5 4.5L19 7"/></>],
   saved: [2, <><path d="M6 3.5h12v17l-6-4.2-6 4.2z"/></>],
   food: [2, <><path d="M5 3v5a2.5 2.5 0 0 0 5 0V3"/><path d="M7.5 8.5V21"/><path d="M17 3c-1.6 1.5-2.4 3.4-2.4 5.6 0 1.8.9 2.9 2.4 3.1V21"/></>],

@@ -19,6 +19,7 @@ Wrap each in `<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-
 | `file` | 2 | `<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5"></path><path d="M9 13h6"></path><path d="M9 17h4"></path>` |
 | `upload` | 2 | `<path d="M12 16V4"></path><path d="M7 9l5-5 5 5"></path><path d="M5 20h14"></path>` |
 | `copy` | 2 | `<rect x="9" y="9" width="11" height="11" rx="2"></rect><path d="M5 15V6a2 2 0 0 1 2-2h9"></path>` |
+| `share` | 2 | `<circle cx="18" cy="5" r="2.5"></circle><circle cx="6" cy="12" r="2.5"></circle><circle cx="18" cy="19" r="2.5"></circle><path d="M8.2 10.7l7.6-4.4M8.2 13.3l7.6 4.4"></path>` |
 | `tick` | 2.2 | `<path d="M5 12.5l4.5 4.5L19 7"></path>` |
 | `saved` | 2 | `<path d="M6 3.5h12v17l-6-4.2-6 4.2z"></path>` |
 | `food` | 2 | `<path d="M5 3v5a2.5 2.5 0 0 0 5 0V3"></path><path d="M7.5 8.5V21"></path><path d="M17 3c-1.6 1.5-2.4 3.4-2.4 5.6 0 1.8.9 2.9 2.4 3.1V21"></path>` |

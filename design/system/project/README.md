@@ -62,6 +62,7 @@ An **experience is not a separate thing.** A saved place is a name, an optional 
 - Each day gains one section under the stay, naming the first few so you're reminded without opening it. Empty is an AddPrompt, never a warning.
 - Adding is three ways and under five seconds: search Maps, paste a link, or just type a name. A list nobody fills is worse than no list.
 - Tripper never ranks, scores or recommends. It holds what you saved and why.
+- A place's list can be **shared** as one message — the place you're looking at, the chip you've chosen, notes and Maps links included, been-there too. One place can be shared on its own. Sharing never sends another place's list.
 
 See **SavedPlace**, **SavedSection**, **SavedScreen** and **AddSaved**.
 

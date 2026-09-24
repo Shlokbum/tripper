@@ -807,6 +807,7 @@ export default function Setup() {
         <SavedScreen
           place={savedArea}
           meta={meta || undefined}
+          when={stay ? formatRange(stay.arriveDate, stay.departDate) : undefined}
           hotel={stay?.hotelName && hasPoint(stay) ? { name: stay.hotelName, lat: stay.lat, lng: stay.lng } : null}
           center={SUGGESTED_PLACES.find((p) => p.name === savedArea) ?? (stay && hasPoint(stay) ? stay : undefined)}
           saves={saves}

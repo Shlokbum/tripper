@@ -6,7 +6,8 @@ One thing you want to do in a place: a restaurant from a friend, a temple from a
 
 - **The icon is the category.** Food & drink, Sights, Entertainment, Activities, Outdoors, Shopping — one icon each, so a list reads at a glance without a word of label. No category falls back to a bookmark.
 - The category is never spelled out beside the name. The second line is **your note** — the dish, the plan to book, who told you. Only when there is no note does the category name take that line, so no row is ever bare.
-- The note is **one line on the row**. Tapping opens the row in place: the whole note, then *Been there* and *Edit*. No screen to go to and come back from.
+- The note is **one line on the row**. Tapping opens the row in place: the whole note, then *Been there*, *Share* and *Edit*. No screen to go to and come back from.
+- *Share* sends that one place — name, category, the place it's in, your note and a Maps link — for when a friend asks about one thing, not the list.
 - **Map** when we know where it is, nothing when we don't — an idea with nowhere attached is the same row, and that is how an experience fits.
 - Been there: the same row, stepped back — muted name, a tick for its icon, no fill. Never struck through, never hidden.
 - Don't put an address on the row. Maps has the address; the row has the reason.

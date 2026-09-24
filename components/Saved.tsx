@@ -7,23 +7,27 @@
 // a note and two buttons don't deserve a journey.
 //
 // List | Map switches the view, not the screen: back leaves the place either
-// way, and the chips filter both.
+// way, and the chips filter both. Share sends what the chips leave on screen.
 
 import { useState, type CSSProperties } from "react";
 import {
   applyFilter, filterChips, groupSaves, hasLocation, saveMeta, type SaveFilter,
 } from "@/lib/saves";
 import { hasPoint, type Point } from "@/lib/map";
+import { listShareText, saveShareText } from "@/lib/share";
 import type { Destination } from "@/lib/rides";
 import { sceneFor, type Shape } from "@/lib/scenes";
 import { SAVE_CATEGORY_LABEL, type SavedPlace } from "@/lib/types";
 import { Icon, type IconName } from "./Icons";
 import SavedMap, { type Hotel } from "./SavedMap";
+import { ShareButton } from "./Share";
 
-export default function SavedScreen({ place, meta, hotel, center, saves, onBack, onAdd, onEdit, onToggle, onGo }: {
+export default function SavedScreen({ place, meta, when, hotel, center, saves, onBack, onAdd, onEdit, onToggle, onGo }: {
   place: string;
   /** "1–4 Oct · 3 nights · Riva Surya" — where this place sits in the trip. */
   meta?: string;
+  /** Just the dates, for a shared list: "1 Oct–3 Oct". */
+  when?: string;
   /** Where you sleep here, when it has a location: a pin, and "1.1 km from" on the card. */
   hotel?: Hotel | null;
   /** The place itself, for a map with nothing on it yet. */
@@ -53,6 +57,9 @@ export default function SavedScreen({ place, meta, hotel, center, saves, onBack,
     && (Boolean(hotel) || everything.some(hasPoint));
   const onMap = mappable && view === "map";
   const shown = [...toGo, ...been];
+  const shareList = () => listShareText({
+    place, when, saves: shown, filter: chips.find((c) => c.key === filter)?.label,
+  });
 
   return (
     <div className={`tp-root saved-screen${onMap ? " on-map" : ""}`}>
@@ -85,18 +92,23 @@ export default function SavedScreen({ place, meta, hotel, center, saves, onBack,
       {!onMap && <SceneBand place={place} />}
 
       <div className="tp-screen">
-        {chips.length > 0 && (
-          <div className="tp-filters" role="group" aria-label="Show only">
-            <button type="button" className="tp-filter" aria-pressed={filter === null} onClick={() => pick(null)}>
-              All <b>{groups.toGo.length + groups.been.length}</b>
-            </button>
-            {chips.map((c) => (
-              <button key={c.key} type="button" className="tp-filter" aria-pressed={filter === c.key}
-                      onClick={() => pick(c.key)}>
-                <Icon name={c.key === "other" ? "saved" : c.key} size={16} />
-                {c.label} <b>{c.count}</b>
-              </button>
-            ))}
+        {everything.length > 0 && (
+          <div className="tp-listbar">
+            <ShareButton className="tp-share" text={shareList} label="Share this list" />
+            {chips.length > 0 && (
+              <div className="tp-filters" role="group" aria-label="Show only">
+                <button type="button" className="tp-filter" aria-pressed={filter === null} onClick={() => pick(null)}>
+                  All <b>{groups.toGo.length + groups.been.length}</b>
+                </button>
+                {chips.map((c) => (
+                  <button key={c.key} type="button" className="tp-filter" aria-pressed={filter === c.key}
+                          onClick={() => pick(c.key)}>
+                    <Icon name={c.key === "other" ? "saved" : c.key} size={16} />
+                    {c.label} <b>{c.count}</b>
+                  </button>
+                ))}
+              </div>
+            )}
           </div>
         )}
 
@@ -224,6 +236,8 @@ export function SaveRow({ save, open, onOpen, onEdit, onToggle, onGo }: {
             <button type="button" className="tp-act" onClick={onToggle}>
               <Icon name="tick" size={17} />{been ? "Not yet" : "Been there"}
             </button>
+            <ShareButton className="tp-act" text={() => saveShareText(save)}
+                         label={`Share ${save.name}`} size={17} />
             <button type="button" className="tp-act" onClick={onEdit}>Edit</button>
           </div>
         </div>

@@ -102,6 +102,9 @@ CSS = r"""
 .tp-filter{flex-shrink:0;display:inline-flex;align-items:center;gap:var(--space-6);min-height:36px;padding:0 var(--space-12);border-radius:var(--radius-pill);border:1px solid var(--line);background:var(--surface);color:var(--ink-muted);font:700 13px/16px var(--font-text);white-space:nowrap;cursor:pointer;}
 .tp-filter b{font-weight:600;opacity:.7;}
 .tp-filter[aria-pressed="true"]{border-color:var(--brand);background:var(--brand-soft);color:var(--brand);}
+.tp-listbar{display:flex;align-items:center;gap:var(--space-8);}
+.tp-listbar .tp-filters{flex:1;min-width:0;margin-left:0;padding-left:var(--space-8);border-left:1px solid var(--line);}
+.tp-share{flex-shrink:0;display:inline-flex;align-items:center;gap:var(--space-6);min-height:36px;padding:0 var(--space-14) 0 var(--space-12);border:0;border-radius:var(--radius-pill);background:var(--brand-soft);color:var(--brand);font:700 13px/16px var(--font-text);cursor:pointer;}
 .tp-save{position:relative;display:flex;flex-direction:column;border-radius:var(--radius-md);background:var(--surface-sunk);border:1px solid var(--line);}
 .tp-save-top{display:flex;align-items:center;gap:var(--space-12);padding:var(--space-12) var(--space-14);}
 .tp-save-hit{position:absolute;inset:0;z-index:0;border:0;padding:0;background:transparent;border-radius:inherit;cursor:pointer;}
@@ -297,6 +300,7 @@ ICONS = {  # name: (stroke width, inner markup)
   "file":       (2,   '<path d="M14 3H7a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h10a2 2 0 0 0 2-2V8z"></path><path d="M14 3v5h5"></path><path d="M9 13h6"></path><path d="M9 17h4"></path>'),
   "upload":     (2,   '<path d="M12 16V4"></path><path d="M7 9l5-5 5 5"></path><path d="M5 20h14"></path>'),
   "copy":       (2,   '<rect x="9" y="9" width="11" height="11" rx="2"></rect><path d="M5 15V6a2 2 0 0 1 2-2h9"></path>'),
+  "share":      (2,   '<circle cx="18" cy="5" r="2.5"></circle><circle cx="6" cy="12" r="2.5"></circle><circle cx="18" cy="19" r="2.5"></circle><path d="M8.2 10.7l7.6-4.4M8.2 13.3l7.6 4.4"></path>'),
   "tick":       (2.2, '<path d="M5 12.5l4.5 4.5L19 7"></path>'),
   "saved":      (2,   '<path d="M6 3.5h12v17l-6-4.2-6 4.2z"></path>'),
   "food":       (2,   '<path d="M5 3v5a2.5 2.5 0 0 0 5 0V3"></path><path d="M7.5 8.5V21"></path><path d="M17 3c-1.6 1.5-2.4 3.4-2.4 5.6 0 1.8.9 2.9 2.4 3.1V21"></path>'),
@@ -451,6 +455,7 @@ def save_row(name, cat, note="", mapped=True, been=False, open_=False):
                 f'<div class="tp-save-acts">'
                 f'<button type="button" class="tp-act">{icon("tick",17)}'
                 f'{"Not yet" if been else "Been there"}</button>'
+                f'<button type="button" class="tp-act">{icon("share",17)}Share</button>'
                 f'<button type="button" class="tp-act">Edit</button></div></div>')
     cls = "tp-save" + (" been" if been else "") + (" open" if open_ else "")
     return (f'<div class="{cls}">'
@@ -495,6 +500,11 @@ def filters(chips, chosen=None):
     return (f'<div class="tp-filters" role="group" aria-label="Show only">'
             + chip("all", "All", total).replace('aria-pressed="false"', f'aria-pressed="{"true" if chosen is None else "false"}"', 1)
             + "".join(chip(k, l, n) for k, l, n in chips) + '</div>')
+
+def listbar(chips, chosen=None):
+    """Share, then the chips. Share sends what the chips leave on screen."""
+    share = f'<button type="button" class="tp-share" aria-label="Share this list">{icon("share",16)}Share</button>'
+    return f'<div class="tp-listbar">{share}{filters(chips, chosen) if chips else ""}</div>'
 
 BKK_CHIPS = [("food", "Food & drink", 1), ("sights", "Sights", 4), ("activity", "Activities", 1),
              ("shopping", "Shopping", 1), ("other", "Other", 1)]
@@ -969,7 +979,8 @@ One thing you want to do in a place: a restaurant from a friend, a temple from a
 
 - **The icon is the category.** Food & drink, Sights, Entertainment, Activities, Outdoors, Shopping — one icon each, so a list reads at a glance without a word of label. No category falls back to a bookmark.
 - The category is never spelled out beside the name. The second line is **your note** — the dish, the plan to book, who told you. Only when there is no note does the category name take that line, so no row is ever bare.
-- The note is **one line on the row**. Tapping opens the row in place: the whole note, then *Been there* and *Edit*. No screen to go to and come back from.
+- The note is **one line on the row**. Tapping opens the row in place: the whole note, then *Been there*, *Share* and *Edit*. No screen to go to and come back from.
+- *Share* sends that one place — name, category, the place it's in, your note and a Maps link — for when a friend asks about one thing, not the list.
 - **Map** when we know where it is, nothing when we don't — an idea with nowhere attached is the same row, and that is how an experience fits.
 - Been there: the same row, stepped back — muted name, a tick for its icon, no fill. Never struck through, never hidden.
 - Don't put an address on the row. Maps has the address; the row has the reason.
@@ -1000,7 +1011,7 @@ write("SavedScreen", '<!-- @dsCard group="Screens" height=1040 width=390 subtitl
   + f'<button type="button" class="tp-head-add" aria-label="Add a place">{icon("add",20)}</button></div>'
   + band("Bangkok") + '</div>'
   + '<div class="tp-root tp-screen">'
-  + filters(BKK_CHIPS)
+  + listbar(BKK_CHIPS)
   + '<div class="tp-label-row"><span class="tp-label">To go</span><span class="tp-count">6</span></div>'
   + saves(*[save_row(**x) for x in BKK_SAVES])
   + '<div class="tp-rule" aria-hidden="true"></div>'
@@ -1015,6 +1026,7 @@ Everything saved for one place, on a screen of its own — reached from the day 
 
 - A strip of the place's own scene sits under the header — the same scene as that place's poster, drawn **without the name**, since the header already said where you are. It is a window onto the poster, so it must be positioned to miss the words and catch the light.
 - **Filter chips** sit above the list once it holds more than one kind of thing: **All**, then each category the place actually has, in the fixed order, each with its count — then **Other** for saves with no category, so nothing is out of reach. Words and an icon, never an icon alone. One chosen at a time; tapping it again, or All, shows everything. The chip filters To go and Been there alike, and counts both.
+- **Share** leads the chip row and never scrolls away. It sends **what the screen shows** as one message through the phone's share sheet: this place only, only the chosen chip, been-there places included — each as its name, your note and a Maps link. No headings and no categories in the message; it's the list, not the filing. Other places never come along — you share Bangkok from Bangkok.
 - To go first, in the order they were saved. Been there last, stepped back, with a count.
 - **Adding is the + in the header**, last in the row, so it's one tap from anywhere in a long list. An empty list has no list to scroll, so it gets the AddPrompt instead: "Somewhere you want to go in Bangkok?"
 - Don't rank, score or recommend. Tripper holds what you saved and why; it doesn't have opinions.
