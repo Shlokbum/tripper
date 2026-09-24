@@ -1137,7 +1137,7 @@ function SavedLink({ place, saves, onOpen }: {
   return (
     <button className={`saved-link${total ? " has" : ""}`} onClick={onOpen}>
       {total === 0 ? "+ Save a place" : toGoLine(toGo.length, been.length)}
-      {total > 0 && <span className="sub">{saveSummary(toGo.length ? toGo : been, 2)}</span>}
+      {total > 0 && <span className="sub">{saveSummary(toGo.length ? toGo : been)}</span>}
     </button>
   );
 }

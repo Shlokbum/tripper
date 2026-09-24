@@ -74,6 +74,12 @@ export default function SavedScreen({ place, meta, hotel, center, saves, onBack,
             </button>
           </div>
         )}
+        {/* Adding lives up here, so a long list never stands between you and it. */}
+        {saves.length > 0 && (
+          <button type="button" className="tp-head-add" aria-label="Add a place" onClick={onAdd}>
+            <Icon name="add" size={20} />
+          </button>
+        )}
       </div>
 
       {!onMap && <SceneBand place={place} />}
@@ -110,10 +116,10 @@ export default function SavedScreen({ place, meta, hotel, center, saves, onBack,
           </>
         )}
 
-        {!onMap && <button type="button" className="tp-prompt" onClick={onAdd}>
+        {!onMap && saves.length === 0 && <button type="button" className="tp-prompt" onClick={onAdd}>
           <span className="tp-well"><Icon name="add" /></span>
           <span className="tp-lines">
-            <span className="tp-item">{saves.length ? "Add a place" : `Somewhere you want to go in ${place}?`}</span>
+            <span className="tp-item">{`Somewhere you want to go in ${place}?`}</span>
             <span className="tp-meta">Search Maps, or just type a name</span>
           </span>
         </button>}

@@ -11,7 +11,6 @@
 
 import { useEffect } from "react";
 import { canRide, mapsHref, ridesFor, type Destination } from "@/lib/rides";
-import { CopyLine } from "./Copy";
 import { Icon } from "./Icons";
 
 export default function GoSheet({ dest, countryCode, onClose }: {
@@ -53,9 +52,6 @@ export default function GoSheet({ dest, countryCode, onClose }: {
             ))}
           </div>
         )}
-
-        {/* The floor: whatever the apps do, the address can always be handed over. */}
-        {address && <CopyLine value={address} what="address" />}
       </div>
     </div>
   );

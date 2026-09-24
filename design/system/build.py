@@ -115,7 +115,7 @@ CSS = r"""
 /* Two lines on the row; a longer note waits in the open state. */
 .tp-save .tp-meta{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
 /* On the row, Map is icon only, so the note keeps the width. */
-.tp-save-top>.tp-act{width:38px;height:38px;flex-shrink:0;padding:0;border-radius:var(--radius-circle);}
+.tp-save-top>.tp-act{min-height:0;width:38px;height:38px;flex-shrink:0;padding:0;border-radius:var(--radius-circle);}
 .tp-save-acts .tp-act{width:auto;padding:0 var(--space-14);min-height:38px;font-size:13px;}
 .tp-save-more{display:flex;flex-direction:column;gap:var(--space-12);padding:0 var(--space-14) var(--space-14);}
 .tp-save-note{margin:0;font-size:14px;line-height:1.45;white-space:pre-line;}
@@ -201,7 +201,6 @@ textarea.tp-input{min-height:92px;padding:var(--space-12) var(--space-14);resize
 .tp-go-name{font-family:var(--font-display);font-size:19px;line-height:1.2;font-weight:700;}
 /* Two apps side by side; one fills the row rather than sitting half-width. */
 .tp-go-apps{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:var(--space-8);}
-.tp-go .tp-copy.wide{align-self:center;}
 
 /* ---- documents: by when you'll need them ---- */
 .tp-docs{display:flex;flex-direction:column;gap:var(--space-8);}
@@ -255,6 +254,7 @@ textarea.tp-input{min-height:92px;padding:var(--space-12) var(--space-14);resize
 /* ---- ticket screen ---- */
 .tp-head{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:var(--space-12);padding:10px 14px;background:var(--surface);border-bottom:1px solid var(--line);}
 .tp-back{flex-shrink:0;width:var(--size-touch);height:var(--size-touch);border-radius:var(--radius-circle);border:0;padding:0;background:var(--surface-sunk);color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer;}
+.tp-head-add{flex-shrink:0;min-height:0;width:var(--size-touch);height:var(--size-touch);border-radius:var(--radius-circle);border:0;padding:0;background:var(--brand-soft);color:var(--brand);display:flex;align-items:center;justify-content:center;cursor:pointer;}
 .tp-head-title{font-size:15px;line-height:20px;font-weight:700;}
 .tp-screen{padding:var(--space-16) var(--space-20) var(--space-24);display:flex;flex-direction:column;gap:var(--space-14);}
 .tp-ticket.hero .tp-ticket-top{padding:var(--space-16) var(--space-16) 18px;gap:var(--space-14);}
@@ -502,7 +502,7 @@ BKK_CHIPS = [("food", "Food & drink", 1), ("sights", "Sights", 4), ("activity", 
 def field(label, control):
     return f'<div class="tp-field"><span class="tp-label">{label}</span>{control}</div>'
 
-def saved_section(place="Bangkok", left=5, names="Jay Fai, Wat Arun, Chatuchak and 2 more"):
+def saved_section(place="Bangkok", left=5, names="Jay Fai and 4 more"):
     """The one section a day screen gains: the place's list, one row deep."""
     return (f'<span class="tp-label">Saved in {place}</span>'
             + stub("saved", f"{left} still to go", names, chip=None))
@@ -563,9 +563,7 @@ def go_sheet(name, addr, apps=("Grab", "Bolt")):
             f'<span class="tp-meta">{addr}</span></div>'
             f'<a class="tp-act primary" href="#">{icon("map",17)}Google Maps</a>'
             + (f'<div class="tp-go-apps">{rides}</div>' if rides else "")
-            + f'<button type="button" class="tp-copy wide">'
-            f'{icon("copy",16)}Copy address</button>'
-            f'</div></div>')
+            + f'</div></div>')
 
 def doc_empty(item, meta):
     return (f'<button type="button" class="tp-prompt"><span class="tp-well">{icon("upload")}</span>'
@@ -987,7 +985,7 @@ What a day screen gains: one row, under tonight's stay, for the place's whole li
 
 **Provide:** the place, how many are still to go, and the first few names.
 
-- The names are the point. "5 still to go" alone tells you nothing; "Jay Fai, Wat Arun, Chatuchak and 2 more" reminds you what's in there without opening it.
+- The names are the point. "5 still to go" alone tells you nothing; "Jay Fai and 4 more" reminds you what's in there without opening it. **One name**, then the count: place names run long, and three of them made the row taller than the stay above it.
 - It shows on **every day of that place** — the same list, seen from whichever day you're on. Nothing is saved to a date and nothing is duplicated.
 - Empty is an AddPrompt, never a warning: "Somewhere you want to go in Phuket?"
 - It sits after the stay. The stay is tonight's certainty; this is optional.
@@ -998,13 +996,13 @@ write("SavedScreen", '<!-- @dsCard group="Screens" height=1040 width=390 subtitl
   + '<div class="tp-root"><div class="tp-head">'
   + f'<button type="button" class="tp-back" aria-label="Back">{icon("prev",20)}</button>'
   + '<span class="tp-lines"><span class="tp-head-title">Bangkok</span>'
-  + '<span class="tp-meta">1&ndash;4 Oct &middot; 3 nights &middot; Riva Surya</span></span></div>'
+  + '<span class="tp-meta">1&ndash;4 Oct &middot; 3 nights &middot; Riva Surya</span></span>'
+  + f'<button type="button" class="tp-head-add" aria-label="Add a place">{icon("add",20)}</button></div>'
   + band("Bangkok") + '</div>'
   + '<div class="tp-root tp-screen">'
   + filters(BKK_CHIPS)
   + '<div class="tp-label-row"><span class="tp-label">To go</span><span class="tp-count">6</span></div>'
   + saves(*[save_row(**x) for x in BKK_SAVES])
-  + prompt("add", "Add a place", "Search Maps, or just type a name")
   + '<div class="tp-rule" aria-hidden="true"></div>'
   + '<div class="tp-label-row"><span class="tp-label">Been there</span><span class="tp-count">2</span></div>'
   + saves(*[save_row(**x) for x in BKK_BEEN])
@@ -1018,7 +1016,7 @@ Everything saved for one place, on a screen of its own — reached from the day 
 - A strip of the place's own scene sits under the header — the same scene as that place's poster, drawn **without the name**, since the header already said where you are. It is a window onto the poster, so it must be positioned to miss the words and catch the light.
 - **Filter chips** sit above the list once it holds more than one kind of thing: **All**, then each category the place actually has, in the fixed order, each with its count — then **Other** for saves with no category, so nothing is out of reach. Words and an icon, never an icon alone. One chosen at a time; tapping it again, or All, shows everything. The chip filters To go and Been there alike, and counts both.
 - To go first, in the order they were saved. Been there last, stepped back, with a count.
-- The add prompt sits between the two groups, so it's reachable without scrolling past everything you've done.
+- **Adding is the + in the header**, last in the row, so it's one tap from anywhere in a long list. An empty list has no list to scroll, so it gets the AddPrompt instead: "Somewhere you want to go in Bangkok?"
 - Don't rank, score or recommend. Tripper holds what you saved and why; it doesn't have opinions.
 """, pad=False)
 
@@ -1160,7 +1158,7 @@ What the Map button opens. One button, two taps, and the second tap is the choic
 - **Google Maps is first and always there.** It is the one link we can be certain of, and it is what the button meant before this sheet existed.
 - The ride apps are **the country's**, not a fixed list. Grab and Bolt in Thailand; Uber left South-East Asia in 2018 and Rapido is India only, so neither is offered there. Somewhere we don't know, the sheet is Maps alone — an app that isn't in the country is worse than no app.
 - Ride apps need **coordinates**. A place saved as a name shows Maps alone: a car can't drive to a search term.
-- **Copy address** is the floor. Whatever an app does or doesn't do, you can always hand the address to a driver, and that is the fact this whole screen exists to deliver.
+- The address sits under the name, to read out to a driver. No copy button: Maps and the ride apps carry the place themselves, and the sheet stays short.
 - The sheet closes on the back gesture like any screen, and on a tap outside.
 - Don't add a second button to a row for rides. The row has one Map button; the choice lives behind it.
 """)

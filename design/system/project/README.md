@@ -106,13 +106,13 @@ See **DayPicker**.
 
 ## Getting there
 
-A **Map** button never goes straight out any more. It opens the **GoSheet**: Google Maps, the country's ride apps, and Copy address.
+A **Map** button never goes straight out any more. It opens the **GoSheet**: Google Maps, then the country's ride apps.
 
 - **Maps is the certainty.** It is first, it is always there, and it is what the button meant before the sheet existed. Everything else is an addition, never a replacement.
 - Ride apps are **the country's**. Grab and Bolt in Thailand; nothing at all somewhere we don't know what operates. An app with no cars in it is worse than no app.
 - Ride apps need **coordinates**. A place saved as a name gets Maps alone — a car cannot drive to a search term.
 - Every ride link **falls back to the store** if the app isn't installed. A button that lands on a blank page at a pier is worse than no button.
-- **Copy address is the floor.** Whatever the apps do, the address can always be handed to a driver — which is the fact the whole sheet exists to deliver.
+- The address shows under the name, to read out. There's no copy button: the apps carry the place themselves, and the sheet stays short.
 - One button per row. The choice lives behind it, never as a second button.
 
 See **GoSheet**.

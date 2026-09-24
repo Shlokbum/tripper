@@ -29,10 +29,11 @@ export function groupSaves(saves: SavedPlace[], area: string): SaveGroups {
 }
 
 /**
- * "Jay Fai, Wat Arun, Chatuchak and 2 more" — what the row on a day says. The
- * names are the point: a count alone tells you nothing you'd act on.
+ * "Jay Fai and 4 more" — what the row on a day says. A name is the point: a
+ * count alone tells you nothing you'd act on. Only one, because place names run
+ * long and three of them made the row taller than the stay above it.
  */
-export function saveSummary(saves: SavedPlace[], show = 3): string {
+export function saveSummary(saves: SavedPlace[], show = 1): string {
   const names = saves.map((s) => s.name.trim()).filter(Boolean);
   if (names.length === 0) return "";
   if (names.length <= show) {

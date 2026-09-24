@@ -35,18 +35,18 @@ describe("a save belongs to a place, not a day", () => {
 });
 
 describe("what the day screen says", () => {
-  it("names the first few, then counts the rest", () => {
+  it("names the first, then counts the rest", () => {
     const { toGo } = groupSaves(saves, "Bangkok");
-    expect(saveSummary(toGo)).toBe("Jay Fai, Wat Arun, Chatuchak and 1 more");
+    expect(saveSummary(toGo)).toBe("Jay Fai and 3 more");
   });
 
-  it("reads naturally for one, two or three", () => {
+  it("names one place, however many there are", () => {
     const one = [save({ name: "Jay Fai", area: "B" })];
     const two = [...one, save({ name: "Wat Arun", area: "B" })];
     const three = [...two, save({ name: "Chatuchak", area: "B" })];
     expect(saveSummary(one)).toBe("Jay Fai");
-    expect(saveSummary(two)).toBe("Jay Fai and Wat Arun");
-    expect(saveSummary(three)).toBe("Jay Fai, Wat Arun and Chatuchak");
+    expect(saveSummary(two)).toBe("Jay Fai and 1 more");
+    expect(saveSummary(three)).toBe("Jay Fai and 2 more");
     expect(saveSummary([])).toBe("");
   });
 
