@@ -322,13 +322,24 @@ await check("deployed", "serves over HTTPS", async () => {
 
 await check("security", "the Places key is not exposed to the browser", async () => {
   skipIf(!prodUp, "deployed app not reachable");
+  // The Maps key is public by design (ADR 0005) and is allowed through. Any
+  // other Google key in the bundle fails, whether or not we hold the Places
+  // key locally to compare. Keys are never printed.
+  const mapsKey = env.NEXT_PUBLIC_GOOGLE_MAPS_KEY || process.env.NEXT_PUBLIC_GOOGLE_MAPS_KEY;
+  const placesKey = env.GOOGLE_PLACES_API_KEY || process.env.GOOGLE_PLACES_API_KEY;
   const html = await (await fetch(PROD)).text();
   const chunks = [...new Set(html.match(/\/_next\/static\/chunks\/[^"]*\.js/g) ?? [])].slice(0, 25);
+  let maps = false;
   for (const c of [null, ...chunks]) {
     const body = c ? await (await fetch(PROD + c)).text() : html;
-    assert(!/AIza[0-9A-Za-z_\-]{30,}/.test(body), `a Google API key appears in ${c ?? "the page HTML"}`);
+    const where = c ?? "the page HTML";
+    assert(!placesKey || !body.includes(placesKey), `the Places key appears in ${where}`);
+    for (const k of body.match(/AIza[0-9A-Za-z_\-]{30,}/g) ?? []) {
+      assert(mapsKey && k === mapsKey, `a Google key other than the Maps key appears in ${where}`);
+      maps = true;
+    }
   }
-  return `scanned ${chunks.length + 1} files`;
+  return `scanned ${chunks.length + 1} files${maps ? "; only the Maps key, which is public" : ""}`;
 });
 
 // ---------- report ----------
