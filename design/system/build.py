@@ -139,11 +139,13 @@ CSS = r"""
 .tp-mapview{position:relative;flex:1;min-height:0;overflow:hidden;border-top:1px solid var(--line);background:#F3F4F1;}
 .tp-map{position:absolute;inset:0;}
 .tp-map-quiet{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--space-12);padding:var(--space-24);text-align:center;}
-/* A pin is the save's category, on brand. Been there steps back, as in the list. */
-.tp-pin{position:absolute;transform:translate(-50%,-50%);}
+/* A pin is the save's category, on brand. Been there shrinks to a small tick
+   under the rest, so the map empties as the trip goes. */
+.tp-pin{position:absolute;transform:translate(-50%,-50%);z-index:1;}
 /* min-height:0 undoes the app's 44px floor on buttons, which stretched pins into ovals. */
 .tp-pin>button{position:relative;width:34px;height:34px;min-height:0;padding:0;border-radius:var(--radius-circle);border:2.5px solid #FFFFFF;background:var(--brand);color:var(--on-brand);display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 1px 3px rgba(16,37,41,.3);}
-.tp-pin.been>button{background:var(--surface);color:var(--ink-muted);border:2px solid var(--ink-muted);}
+.tp-pin.been{z-index:0;}
+.tp-pin.been>button{width:20px;height:20px;background:var(--surface);color:var(--ink-muted);border:1.5px solid var(--ink-muted);box-shadow:none;}
 .tp-pin.on{z-index:3;}
 .tp-pin.on>button{width:44px;height:44px;box-shadow:0 0 0 5px var(--brand-soft),0 1px 3px rgba(16,37,41,.3);}
 .tp-pin.hotel{z-index:2;}
@@ -172,6 +174,22 @@ CSS = r"""
 .tp-mapcard-name{font-family:var(--font-display);font-size:19px;line-height:1.2;font-weight:700;}
 .tp-station{display:flex;align-items:center;gap:var(--space-8);font-size:13px;line-height:18px;color:var(--ink-muted);}
 .tp-station b{display:inline-flex;align-items:center;gap:var(--space-6);padding:5px 10px;border-radius:var(--radius-pill);background:var(--surface-sunk);color:var(--ink);font-weight:700;}
+/* Opening hours: today's line, on the place's own clock. Open is brand; closed
+   is muted — never a warning colour. */
+.tp-hours{display:inline-flex;align-items:center;gap:5px;font:700 12.5px/16px var(--font-text);color:var(--ink-muted);white-space:nowrap;}
+.tp-hours.open{color:var(--brand);}
+.tp-hours svg{flex-shrink:0;}
+.tp-hoursrow{display:flex;align-items:center;justify-content:space-between;gap:var(--space-8);}
+.tp-weekbtn{min-height:0;display:inline-flex;align-items:center;gap:2px;border:0;padding:4px 0;background:transparent;color:var(--ink-muted);font:700 12.5px/16px var(--font-text);cursor:pointer;}
+.tp-weekbtn[aria-expanded="true"] svg{transform:rotate(180deg);}
+.tp-week{display:grid;grid-template-columns:auto 1fr;gap:2px var(--space-14);margin:0;padding:var(--space-8) var(--space-12);border-radius:var(--radius-md);background:var(--surface-sunk);font-size:13px;line-height:18px;color:var(--ink-muted);}
+.tp-week dt{font-weight:700;} .tp-week dd{margin:0;}
+.tp-week .today{color:var(--ink);font-weight:700;}
+/* The closest save still to go. A tap moves to its pin. */
+.tp-closest{min-height:0;display:flex;align-items:center;gap:var(--space-6);width:100%;text-align:left;padding:var(--space-8) var(--space-12);border:0;border-radius:var(--radius-md);background:var(--brand-soft);color:var(--brand);font:600 13px/18px var(--font-text);cursor:pointer;}
+.tp-closest b{font-weight:800;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.tp-closest span{flex-shrink:0;}
+.tp-closest .tp-closest-go{margin-left:auto;display:flex;}
 .tp-mapcard .tp-save-note{color:var(--ink);}
 .tp-mapcard-acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-8);}
 .tp-mapcard-acts .tp-act{border:0;cursor:pointer;font-size:15px;}
@@ -311,6 +329,7 @@ ICONS = {  # name: (stroke width, inner markup)
   "activity":   (2,   '<path d="M12 2.5l2.4 6.1 6.1 2.4-6.1 2.4L12 19.5l-2.4-6.1L3.5 11l6.1-2.4z"></path>'),
   "search":     (2,   '<circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4.5 4.5"></path>'),
   "list":       (2,   '<path d="M8 6.5h12"></path><path d="M8 12h12"></path><path d="M8 17.5h12"></path><path d="M4 6.5h.01M4 12h.01M4 17.5h.01"></path>'),
+  "clock":      (2,   '<circle cx="12" cy="12" r="8.5"></circle><path d="M12 7.5V12l3 2"></path>'),
   "locate":     (2,   '<circle cx="12" cy="12" r="4"></circle><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"></path>'),
   "passport":   (2,   '<rect x="5" y="2.5" width="14" height="19" rx="2"></rect><circle cx="12" cy="10" r="3.2"></circle><path d="M8.5 16.5h7"></path>'),
   "arrival":    (2,   '<rect x="3.5" y="4.5" width="17" height="15" rx="2"></rect><path d="M7 8.5h3.5V12H7z"></path><path d="M14 8.5h3"></path><path d="M14 11.5h3"></path><path d="M7 15.5h10"></path>'),
@@ -437,16 +456,24 @@ CATEGORIES = [("food", "Food & drink"), ("sights", "Sights"), ("entertainment", 
               ("activity", "Activities"), ("outdoors", "Outdoors"), ("shopping", "Shopping")]
 CAT_LABEL = dict(CATEGORIES)
 
-def save_row(name, cat, note="", mapped=True, been=False, open_=False):
+def hours_line(text):
+    """Today's opening hours, as the row and the map card show them."""
+    if not text: return ""
+    cls = "tp-hours open" if text.startswith("Open ·") or text == "Open 24 hours" else "tp-hours"
+    return f'<span class="{cls}">{icon("clock",13)}{text}</span>'
+
+def save_row(name, cat, note="", mapped=True, been=False, open_=False, hours=""):
     """One saved place. The well carries its category — that is what the icon is
-    for; with no category it falls back to a bookmark. The row shows the first
-    line of the note; the open state shows all of it."""
+    for; with no category it falls back to a bookmark. Today's hours sit under
+    the name when Google has them. The row shows the first line of the note;
+    the open state shows all of it."""
     ico = icon("tick") if been else (icon(cat) if cat else icon("saved"))
     meta = "" if open_ else (note or CAT_LABEL.get(cat, ""))
     act = (f'<a class="tp-act" href="#" aria-label="Open in Maps">{icon("map",18)}</a>'
            if mapped else "")
     top = (f'<div class="tp-save-top"><span class="tp-well">{ico}</span>'
            f'<span class="tp-lines"><span class="tp-item">{name}</span>'
+           + ("" if been else hours_line(hours))
            + (f'<span class="tp-meta">{meta}</span>' if meta else "")
            + f'</span>{act}</div>')
     more = ""
@@ -465,11 +492,14 @@ def saves(*rows):
     return f'<div class="tp-saves">{"".join(rows)}</div>'
 
 BKK_SAVES = [
-  dict(name="Jay Fai", cat="food", note="Crab omelette, not the tom yum. Cash only — Ankit"),
-  dict(name="Wat Arun", cat="sights", note="Go at sunset, look from the river side"),
+  dict(name="Jay Fai", cat="food", note="Crab omelette, not the tom yum. Cash only — Ankit",
+       hours="Opens tomorrow 09:00"),
+  dict(name="Wat Arun", cat="sights", note="Go at sunset, look from the river side",
+       hours="Open · closes 18:00"),
   dict(name="Bangkok Kart Arena", cat="activity",
-       note="Take the 15-lap plan, not the 10.\nAbout 800 baht each. Closed Mondays."),
-  dict(name="Chatuchak Market", cat="shopping", note="Weekends only"),
+       note="Take the 15-lap plan, not the 10.\nAbout 800 baht each. Closed Mondays.",
+       hours="Closed · opens 16:00"),
+  dict(name="Chatuchak Market", cat="shopping", note="Weekends only", hours="Opens Sat 09:00"),
   dict(name="Jim Thompson House", cat="sights", note=""),
   dict(name="A proper Thai massage", cat="", note="Anywhere — ask the hotel", mapped=False),
 ]
@@ -981,6 +1011,7 @@ One thing you want to do in a place: a restaurant from a friend, a temple from a
 - The category is never spelled out beside the name. The second line is **your note** — the dish, the plan to book, who told you. Only when there is no note does the category name take that line, so no row is ever bare.
 - The note is **one line on the row**. Tapping opens the row in place: the whole note, then *Been there*, *Share* and *Edit*. No screen to go to and come back from.
 - *Share* sends that one place — name, category, the place it's in, your note and a Maps link — for when a friend asks about one thing, not the list.
+- **Today's hours** sit under the name when Google has them, on the place's own clock: *Open · closes 18:00* in `brand`, *Closed · opens 16:00* or *Opens Sat 09:00* muted. The same line as the MapCard. No hours, no line; never on a place you've been.
 - **Map** when we know where it is, nothing when we don't — an idea with nowhere attached is the same row, and that is how an experience fits.
 - Been there: the same row, stepped back — muted name, a tick for its icon, no fill. Never struck through, never hidden.
 - Don't put an address on the row. Maps has the address; the row has the reason.
@@ -1030,6 +1061,60 @@ Everything saved for one place, on a screen of its own — reached from the day 
 - To go first, in the order they were saved. Been there last, stepped back, with a count.
 - **Adding is the + in the header**, last in the row, so it's one tap from anywhere in a long list. An empty list has no list to scroll, so it gets the AddPrompt instead: "Somewhere you want to go in Bangkok?"
 - Don't rank, score or recommend. Tripper holds what you saved and why; it doesn't have opinions.
+""", pad=False)
+
+def map_pin(left, top, ico, label="", cls=""):
+    lab = f'<span class="tp-pin-label">{label}</span>' if label else ""
+    size = 22 if "on" in cls.split() else 11 if "been" in cls.split() else 17
+    return (f'<div class="tp-pin {cls}" style="left:{left}px;top:{top}px">'
+            f'<button type="button" aria-label="{label or "Been there"}">{icon(ico, size)}{lab}</button></div>')
+
+TODAY = ' class="today"'
+GRAND_PALACE_WEEK = [("Mon", "08:30–15:30"), ("Tue", "08:30–15:30"), ("Wed", "08:30–15:30"),
+                     ("Thu", "08:30–15:30"), ("Fri", "08:30–15:30"), ("Sat", "08:30–15:30"),
+                     ("Sun", "08:30–15:30")]
+
+write("MapCard", '<!-- @dsCard group="Saved" height=760 width=390 subtitle="A tapped pin: when, how far, and what is next to it" -->',
+  '<div class="tp-root" style="position:relative;width:390px;height:760px;overflow:hidden;background:#F3F4F1;">'
+  + map_pin(60, 40, "bed", "Riva Surya", "hotel")
+  + map_pin(250, 34, "food", "Jay Fai")
+  + map_pin(300, 110, "tick", "", "been")
+  + map_pin(210, 150, "tick", "", "been")
+  + map_pin(70, 160, "sights", "Wat Arun")
+  + map_pin(175, 172, "sights", "Wat Pho")
+  + map_pin(160, 96, "sights", "Grand Palace", "on")
+  + '<div class="tp-you" style="left:110px;top:70px"></div>'
+  + '<div class="tp-mapcard"><div class="tp-grab" aria-hidden="true"></div>'
+  + f'<div class="tp-mapcard-top"><span class="tp-well">{icon("sights")}</span>'
+  + '<span class="tp-lines"><span class="tp-mapcard-name">Grand Palace</span>'
+  + '<span class="tp-meta">Sights &middot; 1.2 km from you &middot; about 20 min walk</span></span></div>'
+  + f'<div class="tp-hoursrow">{hours_line("Open · closes 15:30")}'
+  + f'<button type="button" class="tp-weekbtn" aria-expanded="true">The week{icon("down",14)}</button></div>'
+  + '<dl class="tp-week">' + "".join(
+      f'<dt{TODAY if d == "Thu" else ""}>{d}</dt><dd{TODAY if d == "Thu" else ""}>{h}</dd>'
+      for d, h in GRAND_PALACE_WEEK) + '</dl>'
+  + f'<button type="button" class="tp-closest">{icon("saved",15)}<span>Closest save</span><b>Wat Pho</b>'
+  + f'<span>&middot; 600 m</span><span class="tp-closest-go">{icon("next",15)}</span></button>'
+  + f'<div class="tp-station"><b>{icon("train",15)}Sanam Chai</b>nearest station &middot; 650 m</div>'
+  + '<p class="tp-save-note">Go early. Long trousers, no shorts.</p>'
+  + f'<div class="tp-mapcard-acts"><a class="tp-act primary" href="#">{icon("map",18)}Map</a>'
+  + f'<button type="button" class="tp-act">{icon("tick",18)}Been there</button></div></div>'
+  + '</div>',
+  """# MapCard
+
+What a tapped pin opens on a place's map: everything that decides whether you go now, and how you get there. The list is the record; this card is for choosing.
+
+**Provide:** the save; where you are, once you've asked; tonight's hotel; the place's other saves; the nearest station; the trip's timezone.
+
+- **How far, from where it matters.** From you once you've tapped locate (remembered until the app closes), otherwise from the hotel. Up to **2 km** — the owner's own walking limit — it adds *about N min walk*: the straight line plus a third for streets, at 80 m a minute, rounded to 5. Beyond 2 km, the distance alone: that's a ride, and **Map** has the ride apps.
+- **Today's hours, on the place's own clock** — the trip's timezone, never the phone's. *Open · closes 15:30*, *Closed · opens 18:00*, *Opens tomorrow 09:00*, *Opens Sat 09:00*, *Open 24 hours*. Open is `brand`; closed is muted. Never a warning colour, never "closing soon": closed isn't an error. No hours from Google, no line.
+- **The week** opens all seven days, Monday first, today in `ink`.
+- **The closest save still to go**, and how far. A tap moves the card and the map to it, so a cluster can be walked one save at a time. Places you've been are never next.
+- The **nearest station** within 2 km, as before. None, no line.
+- Your note, then **Map** and **Been there**.
+- Last entry and last slots aren't in Google's hours. They belong in the note.
+
+**Pins.** A save is its category icon on `brand`; the tapped one grows and names itself. A place you've been shrinks to a small tick with no label, beneath the rest, so the map empties as the trip goes — it still opens its card. Your hotel is the one square pin. You appear only when you ask.
 """, pad=False)
 
 write("AddSaved", '<!-- @dsCard group="Saved" height=1120 width=390 subtitle="Searching, then chosen" -->',

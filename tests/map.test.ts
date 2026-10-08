@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
-  MAP_STYLE, MAX_LOADS_A_DAY, formatDistance, hasPoint, metresBetween, nearbySearchUrl, takeMapLoad,
-  type KeyValue,
+  MAP_STYLE, MAX_LOADS_A_DAY, WALKABLE_M, closestOther, formatDistance, hasPoint, metresBetween,
+  nearbySearchUrl, takeMapLoad, walkMinutes, type KeyValue,
 } from "../lib/map";
 
 const JAY_FAI = { lat: 13.7527, lng: 100.5048 };
@@ -82,5 +82,53 @@ describe("the map's style", () => {
     // A colour on every geometry paints the lines the land colour. It happened.
     expect(MAP_STYLE.some((r) => !r.featureType && (r.elementType ?? "all").startsWith("geometry")
       && r.stylers?.some((x) => "color" in x))).toBe(false);
+  });
+});
+
+describe("is it a walk", () => {
+  it("adds a third for streets, at 80 m a minute, rounded to 5", () => {
+    expect(walkMinutes(1200)).toBe(20);   // 1,560 m on foot: 19.5 minutes
+    expect(walkMinutes(600)).toBe(10);
+    expect(walkMinutes(WALKABLE_M)).toBe(35);
+  });
+
+  it("never says under 5 minutes", () => {
+    expect(walkMinutes(0)).toBe(5);
+    expect(walkMinutes(120)).toBe(5);
+  });
+
+  it("stops at 2 km, the owner's own limit — past that it's a ride", () => {
+    expect(walkMinutes(2001)).toBeNull();
+    expect(walkMinutes(8000)).toBeNull();
+  });
+
+  it("says nothing for a distance that isn't one", () => {
+    expect(walkMinutes(Number.NaN)).toBeNull();
+    expect(walkMinutes(-5)).toBeNull();
+  });
+});
+
+describe("the closest save still to go", () => {
+  const GRAND_PALACE = { id: "gp", lat: 13.7500, lng: 100.4913 };
+  const WAT_PHO = { id: "wp", lat: 13.7465, lng: 100.4927 };
+  const WAT_ARUN = { id: "wa", lat: 13.7437, lng: 100.4888 };
+  const JAY_FAI_SAVE = { id: "jf", ...JAY_FAI };
+
+  it("is the nearest other one", () => {
+    const got = closestOther(GRAND_PALACE, [GRAND_PALACE, JAY_FAI_SAVE, WAT_ARUN, WAT_PHO]);
+    expect(got?.save.id).toBe("wp");
+    expect(got!.metres).toBeGreaterThan(300);
+    expect(got!.metres).toBeLessThan(500);
+  });
+
+  it("skips places you've been and places with nowhere to pin", () => {
+    const been = { ...WAT_PHO, visitedAt: "2026-10-02T09:00:00+07:00" };
+    const idea = { id: "massage" };
+    expect(closestOther(GRAND_PALACE, [been, idea, WAT_ARUN])?.save.id).toBe("wa");
+  });
+
+  it("is nothing when nothing else is left", () => {
+    expect(closestOther(GRAND_PALACE, [GRAND_PALACE])).toBeNull();
+    expect(closestOther(GRAND_PALACE, [])).toBeNull();
   });
 });

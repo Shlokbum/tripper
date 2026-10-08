@@ -72,11 +72,11 @@ A place's saves can be seen as a list or a map — **List | Map** in its header.
 
 The map answers four questions: what's near what (to group an outing), what's near me, how far from the hotel, and can I get there by metro.
 
-- **Only your places are marked.** Google's map is quietened: shops, restaurants and hotels are off, landmarks keep their names but not their icons, colours are Tripper's. Pins are the category icon on `brand`; been there steps back to `surface`, exactly as in the list.
+- **Only your places are marked.** Google's map is quietened: shops, restaurants and hotels are off, landmarks keep their names but not their icons, colours are Tripper's. Pins are the category icon on `brand`. A place you've been shrinks to a small tick with no label, beneath the rest, so the map empties as the trip goes.
 - **Transit is Google's, in the operator's colours.** BTS green, MRT blue — real-world identity, like a scene's palette. Stations and boat piers show; buses don't.
 - **Your hotel is the one other pin** — `ink`, square, named.
 - **Where you are only when you ask.** No dot until you tap locate.
-- **A tapped pin opens a card:** the category and how far it is from the hotel, the nearest station and how far to it, your why, then **Map** and **Been there**. Distances are straight-line; no station within 2 km means no station line, never a warning.
+- **A tapped pin opens a card** (see **MapCard**): how far — from you once you've tapped locate, else from the hotel — with *about N min walk* up to 2 km; today's opening hours on the place's own clock; the closest save still to go, a tap away; the nearest station; your why; then **Map** and **Been there**. Distances are straight-line and say so with "about". No hours, no station within 2 km: no line, never a warning.
 - **Search is Google's.** A row of shortcuts — 7-Eleven, ATM, Pharmacy — opens Google Maps searching near you. Tripper never searches the world.
 - **A save with no location stays in the list**, and the map says how many: "1 more has no location — it's in the list".
 - **No signal, no map.** It says the list has everything. The map is a view; the list is the record.

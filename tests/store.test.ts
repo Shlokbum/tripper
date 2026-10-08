@@ -216,6 +216,16 @@ describe("saved places, on this device", () => {
     expect(back).toEqual(base);
   });
 
+  it("keeps a save's opening hours, and drops hours it can't read", async () => {
+    install(fakeStorage());
+    const store = getStore();
+    const hours = { periods: [{ open: { day: 1, hour: 8, minute: 30 }, close: { day: 1, hour: 15, minute: 30 } }] };
+    await store.putSave({ ...base, hours });
+    expect((await store.listSaves("t1"))[0].hours).toEqual(hours);
+    await store.putSave({ ...base, hours: "daily" as never });
+    expect((await store.listSaves("t1"))[0]).not.toHaveProperty("hours");
+  });
+
   it("keeps a save with no category, note or location", async () => {
     install(fakeStorage());
     const store = getStore();

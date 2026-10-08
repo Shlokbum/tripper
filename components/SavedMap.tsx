@@ -3,10 +3,11 @@
 // A place's saves on a map — design/system SavedScreen, the Map view.
 //
 // Google's map, quietened: no shops or restaurants, the metro drawn in each
-// operator's colours by the TransitLayer, your hotel, and a pin per save. A
-// tapped pin opens a card with how far it is from the hotel and the nearest
-// station — the two facts that decide whether you walk, ride the metro or
-// call a car.
+// operator's colours by the TransitLayer, your hotel, and a pin per save —
+// small ticks for places you've been, so the map empties as the trip goes.
+// A tapped pin opens a card (design/system MapCard) with what decides whether
+// you go now and how: today's hours, how far from you or the hotel and
+// whether that's a walk, the closest save still to go, the nearest station.
 //
 // One map per app session. Google bills per map created, so the map and its
 // element are made once and moved between mounts (see lib/map.ts for the cap).
@@ -14,13 +15,14 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import {
-  MAP_STYLE, NEARBY, formatDistance, hasPoint, metresBetween, nearbySearchUrl, takeMapLoad,
-  type Point, type Station,
+  MAP_STYLE, NEARBY, closestOther, formatDistance, hasPoint, metresBetween, nearbySearchUrl,
+  takeMapLoad, walkMinutes, type Point, type Station,
 } from "@/lib/map";
 import { placesPost } from "@/lib/placesApi";
 import type { Destination } from "@/lib/rides";
 import { SAVE_CATEGORY_LABEL, type SavedPlace } from "@/lib/types";
 import { toIso } from "@/lib/dates";
+import { HoursLine, WeekHours, useMinute } from "./Hours";
 import { Icon, type IconName } from "./Icons";
 
 const KEY = process.env.NEXT_PUBLIC_GOOGLE_MAPS_KEY;
@@ -119,13 +121,19 @@ async function nearestStation(p: Point): Promise<Station | null> {
   return station;
 }
 
+/* ---------- where you are, for the session ---------- */
+
+// Once you've asked, you stay found until the app closes: switching to the
+// list and back shouldn't need another tap. Never asked for on its own.
+let lastYou: Point | null = null;
+
 /* ---------- the view ---------- */
 
 type Status = "loading" | "ready" | "resting" | "refused" | "failed" | "nokey";
 
 export interface Hotel { name: string; lat: number; lng: number }
 
-export default function SavedMap({ saves, hotel, center, unmapped, onGo, onToggle }: {
+export default function SavedMap({ saves, hotel, center, unmapped, timezone, onGo, onToggle }: {
   /** The saves the chips let through. Those without coordinates are counted, not pinned. */
   saves: SavedPlace[];
   hotel: Hotel | null;
@@ -133,6 +141,8 @@ export default function SavedMap({ saves, hotel, center, unmapped, onGo, onToggl
   center: Point;
   /** How many of the shown saves have no location. */
   unmapped: number;
+  /** The trip's, for opening hours: a place's times are its own clock's. */
+  timezone: string;
   onGo: (d: Destination) => void;
   onToggle: (s: SavedPlace) => void;
 }) {
@@ -142,7 +152,7 @@ export default function SavedMap({ saves, hotel, center, unmapped, onGo, onToggl
   const [map, setMap] = useState<google.maps.Map | null>(null);
   const [chosen, setChosen] = useState<string | null>(null);
   const [zoom, setZoom] = useState(13);
-  const [you, setYou] = useState<Point | null>(null);
+  const [you, setYou] = useState<Point | null>(lastYou);
   const [locating, setLocating] = useState(false);
 
   // Load Google and borrow the one map for as long as this view is up.
@@ -218,12 +228,13 @@ export default function SavedMap({ saves, hotel, center, unmapped, onGo, onToggl
   }, [map, you]);
 
   const locate = useCallback(() => {
-    if (you) { setYou(null); return; }
+    if (you) { lastYou = null; setYou(null); return; }
     if (!navigator.geolocation) return;
     setLocating(true);
     navigator.geolocation.getCurrentPosition(
       (pos) => {
         const p = { lat: pos.coords.latitude, lng: pos.coords.longitude };
+        lastYou = p;
         setYou(p);
         setLocating(false);
         map?.panTo(p);
@@ -255,11 +266,12 @@ export default function SavedMap({ saves, hotel, center, unmapped, onGo, onToggl
         const been = Boolean(s.visitedAt);
         const on = s.id === chosen;
         el.className = `tp-pin${been ? " been" : ""}${on ? " on" : ""}`;
+        // Been there is a small tick with no name, unless it's the one you tapped.
         return createPortal(
-          <button type="button" aria-label={s.name} aria-pressed={on}
+          <button type="button" aria-label={been ? `${s.name}, been there` : s.name} aria-pressed={on}
                   onClick={() => setChosen((c) => (c === s.id ? null : s.id))}>
-            <Icon name={been ? "tick" : ((s.category ?? "saved") as IconName)} size={on ? 22 : 17} />
-            {(labels || on) && <span className="tp-pin-label">{s.name}</span>}
+            <Icon name={been ? "tick" : ((s.category ?? "saved") as IconName)} size={on ? 22 : been ? 11 : 17} />
+            {(on || (labels && !been)) && <span className="tp-pin-label">{s.name}</span>}
           </button>, el, id);
       })}
 
@@ -286,7 +298,9 @@ export default function SavedMap({ saves, hotel, center, unmapped, onGo, onToggl
       )}
 
       {chosenSave && (
-        <MapCard save={chosenSave} hotel={hotel} onGo={onGo} onToggle={onToggle} />
+        <MapCard key={chosenSave.id} save={chosenSave} hotel={hotel} you={you} pinned={pinned}
+                 timezone={timezone} onGo={onGo} onToggle={onToggle}
+                 onPick={(next) => { setChosen(next.id); map?.panTo(next); }} />
       )}
     </div>
   );
@@ -306,11 +320,19 @@ function Quiet({ status }: { status: Status }) {
 
 /* ---------- a tapped pin ---------- */
 
-function MapCard({ save, hotel, onGo, onToggle }: {
+function MapCard({ save, hotel, you, pinned, timezone, onGo, onToggle, onPick }: {
   save: SavedPlace & Point; hotel: Hotel | null;
+  /** Where you are, once you've asked. Distance is from here when there is one. */
+  you: Point | null;
+  /** Every save on the map, for the closest one still to go. */
+  pinned: (SavedPlace & Point)[];
+  timezone: string;
   onGo: (d: Destination) => void; onToggle: (s: SavedPlace) => void;
+  onPick: (s: SavedPlace & Point) => void;
 }) {
   const been = Boolean(save.visitedAt);
+  const now = useMinute();
+  const [week, setWeek] = useState(false);
   const [station, setStation] = useState<Station | null | undefined>(undefined);
 
   useEffect(() => {
@@ -322,10 +344,18 @@ function MapCard({ save, hotel, onGo, onToggle }: {
     return () => { gone = true; };
   }, [save.lat, save.lng]); // eslint-disable-line react-hooks/exhaustive-deps
 
+  // From you once you've asked, and then whether it's a walk; from the hotel
+  // until then, as before.
+  const fromYou = you ? metresBetween(you, save) : null;
+  const walk = fromYou == null ? null : walkMinutes(fromYou);
   const what = [
     save.category && SAVE_CATEGORY_LABEL[save.category],
-    hotel && `${formatDistance(metresBetween(hotel, save))} from ${hotel.name}`,
+    fromYou != null ? `${formatDistance(fromYou)} from you`
+      : hotel && `${formatDistance(metresBetween(hotel, save))} from ${hotel.name}`,
+    walk != null && `about ${walk} min walk`,
   ].filter(Boolean).join(" · ");
+  const next = closestOther(save, pinned);
+  const hasHours = Boolean(save.hours?.periods.length);
 
   return (
     <div className="tp-mapcard">
@@ -337,6 +367,24 @@ function MapCard({ save, hotel, onGo, onToggle }: {
           {what && <span className="tp-meta">{what}</span>}
         </span>
       </div>
+      {hasHours && !been && (
+        <>
+          <div className="tp-hoursrow">
+            <HoursLine hours={save.hours} timezone={timezone} now={now} />
+            <button type="button" className="tp-weekbtn" aria-expanded={week} onClick={() => setWeek((w) => !w)}>
+              The week<Icon name="down" size={14} />
+            </button>
+          </div>
+          {week && <WeekHours hours={save.hours} timezone={timezone} now={now} />}
+        </>
+      )}
+      {next && (
+        <button type="button" className="tp-closest" onClick={() => onPick(next.save)}>
+          <Icon name="saved" size={15} /><span>Closest save</span><b>{next.save.name}</b>
+          <span>· {formatDistance(next.metres)}</span>
+          <span className="tp-closest-go"><Icon name="next" size={15} /></span>
+        </button>
+      )}
       {station && (
         <div className="tp-station">
           <b><Icon name="train" size={15} />{station.name}</b>

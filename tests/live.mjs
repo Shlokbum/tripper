@@ -39,6 +39,42 @@ const assert = (cond, msg) => { if (!cond) throw new Error(msg); };
 
 const sbHeaders = { apikey: SUPA_KEY, Authorization: `Bearer ${SUPA_KEY}` };
 
+// ---------- a test user, for the Places routes ----------
+// Every Places route answers only a signed-in user. Name a test account in
+// .env.local — TRIPPER_TEST_EMAIL and TRIPPER_TEST_PASSWORD, never committed —
+// and the Places checks sign in as it. Without one they're skipped, not failed.
+const TEST_EMAIL = env.TRIPPER_TEST_EMAIL || process.env.TRIPPER_TEST_EMAIL;
+const TEST_PASSWORD = env.TRIPPER_TEST_PASSWORD || process.env.TRIPPER_TEST_PASSWORD;
+let TOKEN = null;
+let noToken = "no test user: set TRIPPER_TEST_EMAIL and TRIPPER_TEST_PASSWORD in .env.local";
+if (SUPA_URL && SUPA_KEY && TEST_EMAIL && TEST_PASSWORD) {
+  try {
+    const r = await fetch(`${SUPA_URL}/auth/v1/token?grant_type=password`, {
+      method: "POST", headers: { apikey: SUPA_KEY, "Content-Type": "application/json" },
+      body: JSON.stringify({ email: TEST_EMAIL, password: TEST_PASSWORD }),
+    });
+    const d = await r.json();
+    if (r.ok && d.access_token) TOKEN = d.access_token;
+    else noToken = `the test user couldn't sign in (HTTP ${r.status})`;
+  } catch (e) { noToken = `the test user couldn't sign in: ${e.message}`; }
+}
+
+/** POST to a Places route as the test user. */
+function places(base, route, body) {
+  return fetch(`${base}/api/places/${route}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json", Authorization: `Bearer ${TOKEN}` },
+    body: JSON.stringify(body),
+  });
+}
+
+/** POST to a Places route as nobody. */
+function anonymous(base, route, body) {
+  return fetch(`${base}/api/places/${route}`, {
+    method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(body),
+  });
+}
+
 // ---------- Supabase ----------
 const COLUMNS = {
   trips: ["id","user_id","name","country_code","start_date","end_date","timezone","created_at",
@@ -52,7 +88,7 @@ const COLUMNS = {
   documents: ["id","user_id","trip_id","hop_id","kind","traveller","path","file_name","mime","size","created_at",
               "stay_id","label"],
   saved_places: ["id","user_id","trip_id","area","name","category","note","place_id",
-                 "address_latin","lat","lng","visited_at","created_at"],
+                 "address_latin","lat","lng","visited_at","created_at","hours"],
 };
 
 for (const [table, cols] of Object.entries(COLUMNS)) {
@@ -176,23 +212,33 @@ for (const [label, base, isUp] of [["local", LOCAL, localUp], ["deployed", PROD,
     assert(r.ok, `HTTP ${r.status}`);
   });
 
-  await check(label, "Places key is configured", async () => {
-    skipIf(!isUp, "app not reachable");
-    const r = await fetch(`${base}/api/places/autocomplete`, {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ query: "Lub d Bangkok", sessionToken: `live-${Date.now()}` }),
+  // Nobody signed in: every Places route turns them away, so a URL found in
+  // the wild can't spend the allowance.
+  for (const [route, body] of [
+    ["autocomplete", { query: "Lub d Bangkok" }],
+    ["details", { placeId: "ChIJ2-AxYT__VDARhn5CC0KKcRg" }],
+    ["station", { lat: 13.7527, lng: 100.5048 }],
+  ]) {
+    await check(label, `${route} refuses anyone not signed in`, async () => {
+      skipIf(!isUp, "app not reachable");
+      const r = await anonymous(base, route, body);
+      const d = await r.json();
+      skipIf(d.configured === false, "no Places key on this environment");
+      assert(r.status === 401, `expected 401, got ${r.status}`);
     });
-    const d = await r.json();
+  }
+
+  const ready = () => { skipIf(!isUp, "app not reachable"); skipIf(!TOKEN, noToken); };
+
+  await check(label, "Places key is configured", async () => {
+    ready();
+    const d = await (await places(base, "autocomplete", { query: "Lub d Bangkok", sessionToken: `live-${Date.now()}` })).json();
     assert(d.configured === true, "configured:false — GOOGLE_PLACES_API_KEY missing");
   });
 
   await check(label, "hotel search returns real results", async () => {
-    skipIf(!isUp, "app not reachable");
-    const r = await fetch(`${base}/api/places/autocomplete`, {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ query: "Lub d Bangkok", bias: "Bangkok", sessionToken: `live-${Date.now()}` }),
-    });
-    const d = await r.json();
+    ready();
+    const d = await (await places(base, "autocomplete", { query: "Lub d Bangkok", bias: "Bangkok", sessionToken: `live-${Date.now()}` })).json();
     skipIf(!d.configured, "no Places key on this environment");
     assert(Array.isArray(d.suggestions) && d.suggestions.length > 0, "no suggestions returned");
     assert(d.suggestions.every((s) => s.placeId && s.name), "a suggestion is missing placeId or name");
@@ -200,15 +246,11 @@ for (const [label, base, isUp] of [["local", LOCAL, localUp], ["deployed", PROD,
   });
 
   await check(label, "finds a property Google does not classify as lodging", async () => {
-    skipIf(!isUp, "app not reachable");
+    ready();
     // Regression: the search was restricted to includedPrimaryTypes ["lodging"],
     // which silently hid guesthouses and villas — including one the owner was
     // actually booked into — and returned loose name matches instead.
-    const r = await fetch(`${base}/api/places/autocomplete`, {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ query: "Villa Archie", biasLat: 9.75, biasLng: 100.0136, sessionToken: `live-${Date.now()}` }),
-    });
-    const d = await r.json();
+    const d = await (await places(base, "autocomplete", { query: "Villa Archie", biasLat: 9.75, biasLng: 100.0136, sessionToken: `live-${Date.now()}` })).json();
     skipIf(!d.configured, "no Places key on this environment");
     const hit = d.suggestions.find((s) => /villa archie/i.test(s.name));
     assert(hit, `exact match missing; got: ${d.suggestions.map((s) => s.name).join(", ") || "nothing"}`);
@@ -216,56 +258,37 @@ for (const [label, base, isUp] of [["local", LOCAL, localUp], ["deployed", PROD,
   });
 
   await check(label, "coordinate bias keeps results near the destination", async () => {
-    skipIf(!isUp, "app not reachable");
-    const r = await fetch(`${base}/api/places/autocomplete`, {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ query: "Sunset Hill", biasLat: 9.75, biasLng: 100.0136, sessionToken: `live-${Date.now()}` }),
-    });
-    const d = await r.json();
+    ready();
+    const d = await (await places(base, "autocomplete", { query: "Sunset Hill", biasLat: 9.75, biasLng: 100.0136, sessionToken: `live-${Date.now()}` })).json();
     skipIf(!d.configured, "no Places key on this environment");
     assert(/phangan/i.test(d.suggestions[0]?.secondary ?? ""), `top hit is not on Koh Phangan: ${d.suggestions[0]?.secondary}`);
     return d.suggestions[0].name;
   });
 
   await check(label, "a too-short query returns nothing rather than erroring", async () => {
-    skipIf(!isUp, "app not reachable");
-    const r = await fetch(`${base}/api/places/autocomplete`, {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ query: "a" }),
-    });
+    ready();
+    const r = await places(base, "autocomplete", { query: "a" });
     assert(r.ok, `HTTP ${r.status}`);
     const d = await r.json();
     assert(d.suggestions.length === 0, "returned results for a 1-character query");
   });
 
   await check(label, "details returns coordinates and both scripts", async () => {
-    skipIf(!isUp, "app not reachable");
-    const a = await (await fetch(`${base}/api/places/autocomplete`, {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ query: "Lub d Bangkok Siam", sessionToken: `live-${Date.now()}` }),
-    })).json();
+    ready();
+    const a = await (await places(base, "autocomplete", { query: "Lub d Bangkok Siam", sessionToken: `live-${Date.now()}` })).json();
     skipIf(!a.configured, "no Places key on this environment");
     skipIf(!a.suggestions?.length, "no suggestion to look up");
-
-    const r = await fetch(`${base}/api/places/details`, {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ placeId: a.suggestions[0].placeId, localLanguage: "th" }),
-    });
-    const d = await r.json();
+    const d = await (await places(base, "details", { placeId: a.suggestions[0].placeId, localLanguage: "th" })).json();
     assert(d.place, "no place returned");
     assert(typeof d.place.lat === "number" && typeof d.place.lng === "number", "coordinates missing");
     assert(d.place.addressLatin, "Latin address missing");
-    assert(/[฀-๿]/.test(d.place.addressLocal ?? ""), "local address contains no Thai characters");
+    assert(/[\u0E00-\u0E7F]/.test(d.place.addressLocal ?? ""), "local address contains no Thai characters");
     return `${d.place.lat.toFixed(3)}, ${d.place.lng.toFixed(3)}`;
   });
 
   await check(label, "details returns a phone number", async () => {
-    skipIf(!isUp, "app not reachable");
-    const r = await fetch(`${base}/api/places/details`, {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ placeId: "ChIJ2-AxYT__VDARhn5CC0KKcRg", localLanguage: "th" }),
-    });
-    const d = await r.json();
+    ready();
+    const d = await (await places(base, "details", { placeId: "ChIJ2-AxYT__VDARhn5CC0KKcRg", localLanguage: "th" })).json();
     skipIf(!d.configured, "no Places key on this environment");
     assert(d.place, "no place returned");
     // International form — a local-format number will not dial from a roaming handset.
@@ -273,33 +296,29 @@ for (const [label, base, isUp] of [["local", LOCAL, localUp], ["deployed", PROD,
     return d.place.phone;
   });
 
+  await check(label, "a saved place comes back with its opening hours", async () => {
+    ready();
+    const a = await (await places(base, "autocomplete", { query: "Grand Palace Bangkok", sessionToken: `live-${Date.now()}` })).json();
+    skipIf(!a.configured, "no Places key on this environment");
+    skipIf(!a.suggestions?.length, "no suggestion to look up");
+    const d = await (await places(base, "details", { placeId: a.suggestions[0].placeId, for: "save" })).json();
+    assert(d.place, "no place returned");
+    assert(Array.isArray(d.place.hours?.periods) && d.place.hours.periods.length > 0, "no opening hours");
+    assert(d.place.addressLocal === undefined && d.place.phone === undefined, "a save fetched hotel fields it doesn't use");
+    return `${d.place.hours.periods.length} periods`;
+  });
+
   await check(label, "a bad place id fails without crashing", async () => {
-    skipIf(!isUp, "app not reachable");
-    const r = await fetch(`${base}/api/places/details`, {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ placeId: "definitely-not-a-place-id" }),
-    });
+    ready();
+    const r = await places(base, "details", { placeId: "definitely-not-a-place-id" });
     assert(r.status === 200, `expected a handled 200, got ${r.status}`);
     const d = await r.json();
     assert(!d.place, "returned a place for a bogus id");
   });
 
-  await check(label, "the station lookup refuses anyone not signed in", async () => {
-    skipIf(!isUp, "app not reachable");
-    const r = await fetch(`${base}/api/places/station`, {
-      method: "POST", headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({ lat: 13.7527, lng: 100.5048 }),
-    });
-    const d = await r.json();
-    skipIf(d.configured === false, "no Places key on this environment");
-    assert(r.status === 401, `expected 401, got ${r.status}`);
-  });
-
   await check(label, "details rejects a missing place id", async () => {
-    skipIf(!isUp, "app not reachable");
-    const r = await fetch(`${base}/api/places/details`, {
-      method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({}),
-    });
+    ready();
+    const r = await places(base, "details", {});
     assert(r.status === 400, `expected 400, got ${r.status}`);
   });
 }

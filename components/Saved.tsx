@@ -18,11 +18,12 @@ import { listShareText, saveShareText } from "@/lib/share";
 import type { Destination } from "@/lib/rides";
 import { sceneFor, type Shape } from "@/lib/scenes";
 import { SAVE_CATEGORY_LABEL, type SavedPlace } from "@/lib/types";
+import { HoursLine, useMinute } from "./Hours";
 import { Icon, type IconName } from "./Icons";
 import SavedMap, { type Hotel } from "./SavedMap";
 import { ShareButton } from "./Share";
 
-export default function SavedScreen({ place, meta, when, hotel, center, saves, onBack, onAdd, onEdit, onToggle, onGo }: {
+export default function SavedScreen({ place, meta, when, hotel, center, timezone, saves, onBack, onAdd, onEdit, onToggle, onGo }: {
   place: string;
   /** "1–4 Oct · 3 nights · Riva Surya" — where this place sits in the trip. */
   meta?: string;
@@ -32,6 +33,8 @@ export default function SavedScreen({ place, meta, when, hotel, center, saves, o
   hotel?: Hotel | null;
   /** The place itself, for a map with nothing on it yet. */
   center?: Point;
+  /** The trip's: opening hours are read on the place's own clock. */
+  timezone: string;
   saves: SavedPlace[];
   onBack: () => void;
   onAdd: () => void;
@@ -40,6 +43,7 @@ export default function SavedScreen({ place, meta, when, hotel, center, saves, o
   /** Opens the Go sheet: Maps, or the country's ride apps. */
   onGo: (d: Destination) => void;
 }) {
+  const now = useMinute();
   const groups = groupSaves(saves, place);
   const chips = filterChips([...groups.toGo, ...groups.been]);
   const [chosen, setChosen] = useState<SaveFilter | null>(null);
@@ -120,7 +124,7 @@ export default function SavedScreen({ place, meta, when, hotel, center, saves, o
             </div>
             <div className="tp-saves">
               {toGo.map((s) => (
-                <SaveRow key={s.id} save={s} open={open === s.id}
+                <SaveRow key={s.id} save={s} open={open === s.id} timezone={timezone} now={now}
                          onOpen={() => toggleOpen(s.id)} onEdit={() => onEdit(s)}
                          onToggle={() => onToggle(s)} onGo={onGo} />
               ))}
@@ -145,7 +149,7 @@ export default function SavedScreen({ place, meta, when, hotel, center, saves, o
             </div>
             <div className="tp-saves">
               {been.map((s) => (
-                <SaveRow key={s.id} save={s} open={open === s.id}
+                <SaveRow key={s.id} save={s} open={open === s.id} timezone={timezone} now={now}
                          onOpen={() => toggleOpen(s.id)} onEdit={() => onEdit(s)}
                          onToggle={() => onToggle(s)} onGo={onGo} />
               ))}
@@ -156,7 +160,7 @@ export default function SavedScreen({ place, meta, when, hotel, center, saves, o
 
       {onMap && center && (
         <SavedMap saves={shown} hotel={hotel ?? null} center={center}
-                  unmapped={shown.filter((s) => !hasPoint(s)).length}
+                  unmapped={shown.filter((s) => !hasPoint(s)).length} timezone={timezone}
                   onGo={onGo} onToggle={onToggle} />
       )}
     </div>
@@ -199,8 +203,9 @@ function SceneBand({ place }: { place: string }) {
 
 /* ---------- one saved place ---------- */
 
-export function SaveRow({ save, open, onOpen, onEdit, onToggle, onGo }: {
-  save: SavedPlace; open: boolean; onOpen: () => void; onEdit: () => void;
+export function SaveRow({ save, open, timezone, now, onOpen, onEdit, onToggle, onGo }: {
+  save: SavedPlace; open: boolean; timezone: string; now: Date;
+  onOpen: () => void; onEdit: () => void;
   onToggle: () => void; onGo: (d: Destination) => void;
 }) {
   const been = Boolean(save.visitedAt);
@@ -216,6 +221,7 @@ export function SaveRow({ save, open, onOpen, onEdit, onToggle, onGo }: {
         <span className="tp-well"><Icon name={icon} /></span>
         <span className="tp-lines">
           <span className="tp-item">{save.name}</span>
+          {!been && <HoursLine hours={save.hours} timezone={timezone} now={now} />}
           {meta && <span className="tp-meta">{meta}</span>}
         </span>
         {mapped && (

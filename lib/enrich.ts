@@ -5,7 +5,7 @@
 // the listing has gets it filled — and only then: never overwrite what the
 // user typed.
 
-import type { PlaceResult, Stay } from "./types";
+import type { PlaceResult, SavedPlace, Stay } from "./types";
 
 /** Linked to a Google listing, but missing something the listing could give. */
 export function needsDetails(s: Stay): boolean {
@@ -24,6 +24,36 @@ export function fillFromPlace(s: Stay, p: PlaceResult): Stay {
   if (!s.phone && p.phone) patch.phone = p.phone;
   if (!s.addressLatin && p.addressLatin) patch.addressLatin = p.addressLatin;
   if (!s.addressLocal && p.addressLocal) patch.addressLocal = p.addressLocal;
+  if ((s.lat == null || s.lng == null) && p.lat != null && p.lng != null) {
+    patch.lat = p.lat;
+    patch.lng = p.lng;
+  }
+  return Object.keys(patch).length ? { ...s, ...patch } : s;
+}
+
+// Saves the same way. Opening hours came after most saves were made, so a save
+// linked to a listing but never asked about its hours gets them, once: an
+// answer of "none" is kept too, so it isn't asked again on every load.
+
+/** Linked to a Google listing, and never asked for its hours. */
+export function needsHours(s: SavedPlace): boolean {
+  return Boolean(s.placeId) && s.hours === undefined;
+}
+
+/**
+ * Google no longer knows the place, or never did: a bad or retired id. Kept as
+ * "no hours" so it isn't looked up on every open. Anything else — a timeout,
+ * Google having a bad moment — is asked again next time.
+ */
+export function isGone(status: unknown): boolean {
+  return status === 400 || status === 404;
+}
+
+/** The save with its hours, and any empty location field, from the listing. Same object if nothing changed. */
+export function fillSaveFromPlace(s: SavedPlace, p: PlaceResult): SavedPlace {
+  const patch: Partial<SavedPlace> = {};
+  if (s.hours === undefined && p.hours) patch.hours = p.hours;
+  if (!s.addressLatin && p.addressLatin) patch.addressLatin = p.addressLatin;
   if ((s.lat == null || s.lng == null) && p.lat != null && p.lng != null) {
     patch.lat = p.lat;
     patch.lng = p.lng;

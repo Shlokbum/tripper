@@ -36,6 +36,36 @@ export function formatDistance(m: number): string {
   return `${Math.round(m / 1000)} km`;
 }
 
+/** How far a walk is worth offering: the owner's own "2 km walking is fine". */
+export const WALKABLE_M = 2000;
+
+/**
+ * Minutes on foot, from a straight line: streets add about a third, at 80 m a
+ * minute, rounded to 5 and never under 5. Beyond walking distance, nothing —
+ * that's a ride, and the card's Map button has the ride apps. An estimate,
+ * which is why the card says "about".
+ */
+export function walkMinutes(m: number): number | null {
+  if (!Number.isFinite(m) || m < 0 || m > WALKABLE_M) return null;
+  return Math.max(5, Math.round((m * 1.3) / 80 / 5) * 5);
+}
+
+/**
+ * The nearest other save still to go, among those that can be pinned. Places
+ * you've been aren't next; the one you're looking at isn't its own neighbour.
+ */
+export function closestOther<T extends { id: string; lat?: number; lng?: number; visitedAt?: string }>(
+  from: T & Point, saves: T[],
+): { save: T & Point; metres: number } | null {
+  let best: { save: T & Point; metres: number } | null = null;
+  for (const s of saves) {
+    if (s.id === from.id || s.visitedAt || !hasPoint(s)) continue;
+    const metres = metresBetween(from, s);
+    if (!best || metres < best.metres) best = { save: s, metres };
+  }
+  return best;
+}
+
 /** Storage the counter can live in: localStorage, or a stand-in in tests. */
 export interface KeyValue {
   getItem(k: string): string | null;

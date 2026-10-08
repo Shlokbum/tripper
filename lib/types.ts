@@ -130,6 +130,27 @@ export const HOP_LABELS: Record<TransitMode, {
   Taxi:   { carrier: "Company",  reference: "Service",        bookingRef: "Booking ref", from: "Pick-up",      to: "Drop-off" },
 };
 
+/** A moment in a place's week, on its own wall clock. Day 0 is Sunday, as Google counts. */
+export interface WeekTime {
+  day: number;
+  hour: number;
+  minute: number;
+}
+
+/** One stretch of opening. No close means open around the clock. */
+export interface OpenPeriod {
+  open: WeekTime;
+  close?: WeekTime;
+}
+
+/**
+ * A place's regular weekly hours, from Google. No periods means Google was
+ * asked and had none — kept as an answer, so the app doesn't ask again.
+ */
+export interface OpeningHours {
+  periods: OpenPeriod[];
+}
+
 /** A hotel result from Places, or a plain name when Places isn't configured. */
 export interface PlaceResult {
   placeId?: string;
@@ -139,6 +160,8 @@ export interface PlaceResult {
   lat?: number;
   lng?: number;
   phone?: string;
+  /** Asked for when saving a place, never for a hotel. */
+  hours?: OpeningHours;
 }
 
 /** Destinations offered in the place picker. Free text is always allowed. */
@@ -205,6 +228,8 @@ export interface SavedPlace {
   addressLatin?: string;
   lat?: number;
   lng?: number;
+  /** Google's weekly hours. Absent means never asked; no periods means Google had none. */
+  hours?: OpeningHours;
   /** When you went. Absent means still to go. */
   visitedAt?: string;
   createdAt: string;

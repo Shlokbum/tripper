@@ -43,9 +43,10 @@ no signal you can't book a car either, and fixing that comes first.
 - A save typed as a name has no coordinates and no pin; the map counts them.
 - The key is public by design (`NEXT_PUBLIC_`). Its restrictions are what
   protect it, so they must stay in place.
-- The two older Places routes (hotel search, hotel details) still answer
-  without sign-in, because `tests/live.mjs` calls them without an account. They
-  should get the same check once the live tests can sign in.
+- The two older Places routes (hotel search, hotel details) answered without
+  sign-in at first, because `tests/live.mjs` called them without an account.
+  Since Oct 2026 every Places route needs sign-in; the live tests sign in as a
+  test user named in `.env.local`, and skip the Places checks without one.
 
 ## Alternatives considered
 

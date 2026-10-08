@@ -4,6 +4,7 @@
 // place's name. Matching is case-insensitive and trims, because the same place
 // arrives from a stay, a suggestion list and free text typed by hand.
 
+import { normalizeHours } from "./hours";
 import { SAVE_CATEGORIES, type SaveCategory, type SavedPlace } from "./types";
 
 const key = (s: string) => s.trim().toLowerCase();
@@ -78,12 +79,14 @@ export function normalizeCategory(raw: unknown): SaveCategory | undefined {
   return OLD_CATEGORIES[k];
 }
 
-/** A stored save, in today's shape. */
+/** A stored save, in today's shape. The same object when it already was. */
 export function normalizeSave(s: SavedPlace): SavedPlace {
   const category = normalizeCategory(s.category);
-  if (category === s.category) return s;
-  const out = { ...s, category };
+  const hours = normalizeHours(s.hours);
+  if (category === s.category && hours === s.hours) return s;
+  const out = { ...s, category, hours };
   if (!category) delete out.category;
+  if (!hours) delete out.hours;
   return out;
 }
 

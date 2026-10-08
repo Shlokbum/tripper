@@ -7,6 +7,7 @@
 // the last suggestion always saves what you typed as a plain name.
 
 import { useEffect, useRef, useState } from "react";
+import { placesPost } from "@/lib/placesApi";
 import { newId } from "@/lib/store";
 import { SAVE_CATEGORIES, type PlaceResult, type SaveCategory, type SavedPlace } from "@/lib/types";
 import { Icon, type IconName } from "./Icons";
@@ -42,12 +43,9 @@ export default function SaveForm({ place, placeLat, placeLng, tripId, existing, 
     if (name.trim().length < 3) { setHits([]); return; }
     const t = setTimeout(async () => {
       try {
-        const res = await fetch("/api/places/autocomplete", {
-          method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            query: name, bias: place, biasLat: placeLat, biasLng: placeLng,
-            sessionToken: session.current,
-          }),
+        const res = await placesPost("autocomplete", {
+          query: name, bias: place, biasLat: placeLat, biasLng: placeLng,
+          sessionToken: session.current,
         });
         const data = await res.json();
         setHits(data.suggestions ?? []);
@@ -61,15 +59,13 @@ export default function SaveForm({ place, placeLat, placeLng, tripId, existing, 
     setName(s.name);
     setChosen({ name: s.name, placeId: s.placeId, addressLatin: s.secondary });
     try {
-      const res = await fetch("/api/places/details", {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ placeId: s.placeId }),
-      });
+      const res = await placesPost("details", { placeId: s.placeId, for: "save" });
       const data = await res.json();
       const p: PlaceResult | undefined = data.place;
       if (p) {
         setName(p.name || s.name);
-        setChosen({ name: p.name || s.name, placeId: p.placeId, addressLatin: p.addressLatin, lat: p.lat, lng: p.lng });
+        setChosen({ name: p.name || s.name, placeId: p.placeId, addressLatin: p.addressLatin,
+                    lat: p.lat, lng: p.lng, hours: p.hours });
       }
     } catch { /* keep the name; a save without an address is still a save */ }
     session.current = newId();
@@ -95,6 +91,7 @@ export default function SaveForm({ place, placeLat, placeLng, tripId, existing, 
       addressLatin: chosen.addressLatin,
       lat: chosen.lat,
       lng: chosen.lng,
+      hours: chosen.hours,
       visitedAt: existing?.visitedAt,
       createdAt: existing?.createdAt ?? new Date().toISOString(),
     });

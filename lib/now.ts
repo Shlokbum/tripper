@@ -27,6 +27,24 @@ export function localToday(timezone: string, now: Date = new Date()): IsoDate {
   }
 }
 
+const WEEKDAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
+
+/**
+ * The day of the week (0 is Sunday) and minutes past midnight, in a given
+ * timezone — what opening hours are read against. Unknown timezones fall back
+ * to the device's clock, as localToday does.
+ */
+export function localWeekMoment(timezone: string, now: Date = new Date()): { day: number; minute: number } {
+  const parts = (timeZone?: string) => new Intl.DateTimeFormat("en-US", {
+    timeZone, weekday: "short", hour: "2-digit", minute: "2-digit", hourCycle: "h23",
+  }).formatToParts(now);
+  let p: Intl.DateTimeFormatPart[];
+  try { p = parts(timezone); } catch { p = parts(); }
+  const get = (t: string) => p.find((x) => x.type === t)?.value ?? "";
+  const day = Math.max(0, WEEKDAYS.indexOf(get("weekday")));
+  return { day, minute: (Number(get("hour")) % 24) * 60 + Number(get("minute")) };
+}
+
 export interface NowState {
   today: IsoDate;
   phase: "no-trip" | "before" | "during" | "after";

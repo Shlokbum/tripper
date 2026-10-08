@@ -332,6 +332,8 @@ interface SaveRow {
   category: string | null; note: string | null; place_id: string | null;
   address_latin: string | null; lat: number | null; lng: number | null;
   visited_at: string | null; created_at: string;
+  /** From migration 0012; absent before it runs. */
+  hours?: unknown;
 }
 
 function toSave(r: SaveRow): SavedPlace {
@@ -342,6 +344,7 @@ function toSave(r: SaveRow): SavedPlace {
     placeId: r.place_id ?? undefined,
     addressLatin: r.address_latin ?? undefined,
     lat: r.lat ?? undefined, lng: r.lng ?? undefined,
+    hours: (r.hours ?? undefined) as SavedPlace["hours"],
     visitedAt: r.visited_at ?? undefined,
     createdAt: r.created_at,
   });
@@ -360,8 +363,20 @@ function fromSave(s: SavedPlace, userId: string) {
     id: s.id, user_id: userId, trip_id: s.tripId, area: s.area, name: s.name,
     category: s.category ?? null, note: s.note ?? null, place_id: s.placeId ?? null,
     address_latin: s.addressLatin ?? null, lat: s.lat ?? null, lng: s.lng ?? null,
+    hours: s.hours ?? null,
     visited_at: s.visitedAt ?? null, created_at: s.createdAt,
   };
+}
+
+/** A save row without the hours column, for a database before migration 0012. */
+function withoutHours<T extends { hours?: unknown }>(row: T): Omit<T, "hours"> {
+  const { hours: _, ...rest } = row;
+  return rest;
+}
+
+/** The missing column is the hours one: migration 0012 hasn't run. */
+export function needs0012(message: string): boolean {
+  return isMissingColumn(message) && /hours/i.test(message);
 }
 
 export function isMissingColumn(message: string): boolean {
@@ -460,7 +475,11 @@ class SupabaseStore implements Store {
       if (isMissingTable(error.message)) return []; // before migration 0008
       throw new Error(error.message);
     }
-    return (data as SaveRow[]).map(toSave);
+    const rows = data as SaveRow[];
+    // Rows without the column: 0012 hasn't run, so hours can't be kept yet —
+    // say so now, before anything goes to Google for them.
+    if (rows.length && !("hours" in rows[0])) this.pendingMigration = "0012_save_hours.sql";
+    return rows.map(toSave);
   }
 
   async putSave(save: SavedPlace): Promise<SavedPlace> {
@@ -470,8 +489,15 @@ class SupabaseStore implements Store {
     const userId = auth.user?.id;
     if (!userId) throw new Error(authErr?.message || "Not signed in");
 
-    const { data, error } = await sb.from("saved_places")
+    let { data, error } = await sb.from("saved_places")
       .upsert(fromSave(save, userId)).select().single();
+    // Before 0012 the save still goes, without its hours, and the top bar asks
+    // for the migration. Hours come back from Google once it's run.
+    if (error && needs0012(error.message)) {
+      this.pendingMigration = "0012_save_hours.sql";
+      ({ data, error } = await sb.from("saved_places")
+        .upsert(withoutHours(fromSave(save, userId))).select().single());
+    }
     if (error) {
       if (isMissingTable(error.message)) {
         this.pendingMigration = "0008_saved_places.sql";
@@ -493,7 +519,11 @@ class SupabaseStore implements Store {
     const { data: auth, error: authErr } = await sb.auth.getUser();
     const userId = auth.user?.id;
     if (!userId) throw new Error(authErr?.message || "Not signed in");
-    const { error } = await sb.from("saved_places").upsert(saves.map((s) => fromSave(s, userId)));
+    let { error } = await sb.from("saved_places").upsert(saves.map((s) => fromSave(s, userId)));
+    if (error && needs0012(error.message)) {
+      this.pendingMigration = "0012_save_hours.sql";
+      ({ error } = await sb.from("saved_places").upsert(saves.map((s) => withoutHours(fromSave(s, userId)))));
+    }
     if (error) {
       if (needs0011(error.message)) {
         this.pendingMigration = "0011_save_categories.sql";

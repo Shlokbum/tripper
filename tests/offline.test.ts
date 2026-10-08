@@ -61,6 +61,16 @@ describe("the copy on the phone", () => {
     expect(hasUnsaved(m)).toBe(false);
   });
 
+  // Hours have to open with no signal, the same as everything else on a save.
+  it("keeps a save's opening hours, and drops hours it can't read", () => {
+    const hours = { periods: [{ open: { day: 4, hour: 8, minute: 30 }, close: { day: 4, hour: 15, minute: 30 } }] };
+    const save = { id: "sp1", tripId: "t1", area: "Bangkok", name: "Grand Palace", createdAt: "2026-09-24T10:00:00Z" };
+    writeMirror({ trip, saves: [{ ...save, hours }, { ...save, id: "sp2", hours: { periods: "daily" } as never }] });
+    const [kept, garbled] = readMirror()!.saves;
+    expect(kept.hours).toEqual(hours);
+    expect(garbled).not.toHaveProperty("hours");
+  });
+
   it("survives a corrupt copy and a full phone", () => {
     storage.setItem("tripper.mirror.v1", "{nope");
     expect(readMirror()).toBeNull();

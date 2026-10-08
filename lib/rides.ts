@@ -3,9 +3,10 @@
 // Google Maps is the certainty — an https maps link is claimed by the app on
 // Android, so it opens there and not in a browser tab. The ride apps are not:
 // neither Grab nor Bolt publishes its deep-link format, so each is ONE line
-// below, deliberately easy to correct once it's been tried on a real phone in
-// the country it's for. Everything else here is shaped so that a wrong guess
-// costs an app opening on its own home screen, never a dead end.
+// below, easy to correct once it's been tried on a real phone in the country
+// it's for. Bolt's has been (Thailand, Sep–Oct 2026); Grab's hasn't. Everything
+// here is shaped so that a wrong guess costs an app opening on its own home
+// screen, never a dead end.
 
 import { mapsUrl } from "./maps";
 
@@ -53,7 +54,8 @@ export const GRAB: RideApp = {
   key: "grab",
   label: "Grab",
   pkg: GRAB_PKG,
-  // Unverified: Grab's booking deep link isn't documented. Worst case the app
+  // Unverified: Grab's booking deep link isn't documented, and on the Thailand
+  // trip Grab was always opened directly, never from here. Worst case the app
   // opens without the destination filled in.
   url: (d) => intentUrl("grab",
     `open?screenType=BOOKING&dropOffLatitude=${d.lat}&dropOffLongitude=${d.lng}` +
@@ -66,15 +68,11 @@ export const BOLT: RideApp = {
   key: "bolt",
   label: "Bolt",
   pkg: BOLT_PKG,
-  // Unverified, and less certain than Grab's. Tried from India on 23 Sep 2026:
-  // the app opened but sat on the current location, because Bolt resolves its
-  // service area before it will take a destination and doesn't operate there —
-  // so that test can't say whether the destination was dropped or never reached.
-  // Retest in Bangkok. If it still doesn't prefill, the scheme is the first
-  // suspect: Bolt shipped as Taxify, the package still says so, and Bolt's own
-  // Play Store link declares the app's deep-link scheme as `taxify:`, not
-  // `bolt:`. Their https links open the app too (bolt.eu is App-Linked to the
-  // package), but no path on it is documented to carry a destination.
+  // Verified on a real phone on the Thailand trip (Sep–Oct 2026): opened from
+  // a stay, Bolt came up with the destination filled in. (From India it
+  // sat on the current location, because Bolt won't take a destination
+  // outside its service area — that early test couldn't tell.) Undocumented
+  // still, so if it stops prefilling, Bolt changed it, not us.
   url: (d) => intentUrl("bolt",
     `action/setPickupAndDestination?destination_lat=${d.lat}&destination_lng=${d.lng}` +
     `&destination_name=${encodeURIComponent(d.name)}`,

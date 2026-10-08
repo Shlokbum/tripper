@@ -1,0 +1,308 @@
+<!-- @dsCard group="Saved" height=760 width=390 subtitle="A tapped pin: when, how far, and what is next to it" -->
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>MapCard — preview</title>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Unbounded:wght@700;800&amp;family=Figtree:wght@400;500;600;700&amp;display=swap">
+<style>
+body{margin:0;background:var(--surface);}
+
+/* Tripper components. Every value is a token from tokens.json. */
+.tp-root{font-family:var(--font-text);color:var(--ink);}
+.tp-root *{box-sizing:border-box;}
+.tp-root :focus-visible{outline:2px solid var(--brand);outline-offset:2px;}
+
+/* ---- poster: a terrain drawn in a palette ---- */
+.tp-poster{position:relative;height:var(--size-poster);overflow:hidden;overflow:clip;background:var(--p-sky);color:var(--p-ink);}
+.tp-poster :focus-visible{outline-color:currentColor;}
+.tp-poster.dawn,.tp-swatch.dawn{--p-sky:var(--scene-dawn-sky);--p-light:var(--scene-dawn-light);--p-land:var(--scene-dawn-land);--p-land-near:var(--scene-dawn-land-near);--p-water:var(--scene-dawn-water);--p-ripple:var(--scene-dawn-ripple);--p-glow:var(--scene-dawn-glow);--p-ink:var(--scene-dawn-ink);--p-btn:rgba(255,255,255,.45);}
+.tp-poster.day,.tp-swatch.day{--p-sky:var(--scene-day-sky);--p-light:var(--scene-day-light);--p-land:var(--scene-day-land);--p-land-near:var(--scene-day-land-near);--p-water:var(--scene-day-water);--p-ripple:var(--scene-day-ripple);--p-glow:var(--scene-day-glow);--p-ink:var(--scene-day-ink);--p-btn:rgba(255,255,255,.5);}
+.tp-poster.dusk,.tp-swatch.dusk{--p-sky:var(--scene-dusk-sky);--p-light:var(--scene-dusk-light);--p-land:var(--scene-dusk-land);--p-land-near:var(--scene-dusk-land-near);--p-water:var(--scene-dusk-water);--p-ripple:var(--scene-dusk-ripple);--p-glow:var(--scene-dusk-glow);--p-ink:var(--scene-dusk-ink);--p-btn:rgba(255,255,255,.42);}
+.tp-poster.night,.tp-swatch.night{--p-sky:var(--scene-night-sky);--p-light:var(--scene-night-light);--p-land:var(--scene-night-land);--p-land-near:var(--scene-night-land-near);--p-water:var(--scene-night-water);--p-ripple:var(--scene-night-ripple);--p-glow:var(--scene-night-glow);--p-ink:var(--scene-night-ink);--p-btn:rgba(255,255,255,.16);}
+.tp-poster.lagoon,.tp-swatch.lagoon{--p-sky:var(--scene-lagoon-sky);--p-light:var(--scene-lagoon-light);--p-land:var(--scene-lagoon-land);--p-land-near:var(--scene-lagoon-land-near);--p-water:var(--scene-lagoon-water);--p-ripple:var(--scene-lagoon-ripple);--p-glow:var(--scene-lagoon-glow);--p-ink:var(--scene-lagoon-ink);--p-btn:rgba(255,255,255,.55);}
+.tp-poster.twilight,.tp-swatch.twilight{--p-sky:var(--scene-twilight-sky);--p-light:var(--scene-twilight-light);--p-land:var(--scene-twilight-land);--p-land-near:var(--scene-twilight-land-near);--p-water:var(--scene-twilight-water);--p-ripple:var(--scene-twilight-ripple);--p-glow:var(--scene-twilight-glow);--p-ink:var(--scene-twilight-ink);--p-btn:rgba(255,255,255,.3);}
+.tp-poster .s{position:absolute;}
+.s-light{background:var(--p-light);} .s-land{background:var(--p-land);} .s-land-near{background:var(--p-land-near);}
+.s-water{left:0;right:0;bottom:0;background:var(--p-water);}
+.s-ripple{background:var(--p-ripple);} .s-glow{background:var(--p-glow);}
+.tp-words{position:absolute;left:var(--space-22);right:var(--space-22);top:84px;display:flex;flex-direction:column;gap:var(--space-6);}
+.tp-date{font-size:12px;line-height:16px;font-weight:700;letter-spacing:.16em;text-transform:uppercase;}
+.tp-place{margin:0;font-family:var(--font-display);font-size:54px;line-height:.95;font-weight:800;letter-spacing:-.02em;}
+.tp-via{font-size:14px;line-height:20px;font-weight:600;}
+
+/* ---- day pager ---- */
+.tp-pager{position:absolute;left:14px;right:14px;top:14px;display:flex;align-items:center;justify-content:space-between;gap:var(--space-8);}
+.tp-pager-btn{width:var(--size-touch);height:var(--size-touch);border-radius:var(--radius-circle);border:0;padding:0;display:flex;align-items:center;justify-content:center;background:var(--p-btn);color:inherit;text-decoration:none;cursor:pointer;}
+.tp-pager-btn[disabled]{opacity:.4;cursor:default;}
+.tp-pager-mid{display:flex;flex-direction:column;align-items:center;gap:var(--space-6);}
+.tp-pager-cap{font-size:13px;line-height:18px;font-weight:700;}
+.tp-dots{display:flex;gap:var(--space-4);align-items:center;}
+.tp-dot{width:6px;height:6px;border-radius:var(--radius-dot);background:currentColor;opacity:.2;}
+.tp-dot.past{opacity:.45;} .tp-dot.today{width:18px;opacity:1;}
+
+/* ---- sheet ---- */
+.tp-sheet{position:relative;margin-top:calc(var(--space-24) * -1);background:var(--surface);border-radius:var(--radius-sheet) var(--radius-sheet) 0 0;padding:var(--space-12) var(--space-20) 18px;display:flex;flex-direction:column;gap:var(--space-14);}
+.tp-grab{align-self:center;width:40px;height:4px;border-radius:2px;background:var(--line);}
+.tp-label{font-size:12px;line-height:16px;font-weight:700;letter-spacing:.12em;text-transform:uppercase;color:var(--ink-muted);}
+.tp-label-row{display:flex;justify-content:space-between;align-items:baseline;}
+.tp-count{font-size:12px;line-height:16px;font-weight:600;color:var(--ink-muted);}
+.tp-rule{height:1px;background:var(--line);margin:2px 0;}
+
+/* ---- stub, prompt, calm ---- */
+.tp-stub,.tp-prompt{display:flex;align-items:center;gap:var(--space-12);width:100%;text-align:left;padding:var(--space-12) var(--space-14);border-radius:var(--radius-md);color:var(--ink);font:inherit;cursor:pointer;}
+.tp-stub{background:var(--surface-sunk);border:1px solid var(--line);}
+.tp-prompt{background:transparent;border:1.5px dashed var(--line-dashed);}
+.tp-well{flex-shrink:0;width:var(--size-well);height:var(--size-well);border-radius:var(--radius-circle);background:var(--surface);color:var(--brand);display:flex;align-items:center;justify-content:center;}
+.tp-prompt .tp-well{background:var(--surface-sunk);color:var(--ink-muted);}
+/* A name with no spaces — a file, a long hotel — breaks rather than pushing
+   out of its card. Inherited, so it covers every line inside. */
+.tp-lines{display:flex;flex-direction:column;gap:2px;flex-grow:1;min-width:0;overflow-wrap:anywhere;}
+.tp-item{font-size:15px;line-height:20px;font-weight:700;}
+.tp-meta{font-size:13px;line-height:18px;color:var(--ink-muted);}
+.tp-calm{display:flex;align-items:center;gap:var(--space-12);padding:var(--space-12) var(--space-14);border-radius:var(--radius-md);background:var(--calm);}
+
+/* ---- chip ---- */
+.tp-chip{flex-shrink:0;display:inline-block;font-size:12px;line-height:16px;font-weight:700;padding:5px 10px;border-radius:var(--radius-pill);background:var(--chip);color:var(--on-chip);}
+.tp-chip.brand{background:var(--brand-soft);color:var(--brand);}
+
+/* ---- ticket: a hop with details ---- */
+.tp-ticket{position:relative;background:var(--surface-sunk);border:1px solid var(--line);border-radius:var(--radius-md);display:flex;flex-direction:column;}
+.tp-ticket-top{padding:var(--space-12) var(--space-14) var(--space-14);display:flex;flex-direction:column;gap:10px;}
+.tp-ticket-head{display:flex;justify-content:space-between;align-items:center;gap:10px;}
+.tp-ticket-mode{display:flex;align-items:center;gap:10px;font-size:15px;line-height:20px;font-weight:700;}
+.tp-ticket-no{font-size:13px;line-height:18px;font-weight:700;color:var(--brand);}
+.tp-ends{display:grid;grid-template-columns:minmax(0,1fr) auto minmax(0,1fr);align-items:end;gap:10px;}
+.tp-end{display:flex;flex-direction:column;gap:2px;} .tp-end.to{align-items:flex-end;}
+.tp-endpoint{font-family:var(--font-display);font-size:18px;line-height:1.2;font-weight:700;}
+.tp-dash{width:44px;margin-bottom:20px;border-top:2px dashed var(--line-dashed);}
+/* Stacked ends: departure above arrival, each with its time on the right.
+   Always on the hero ticket; on a small ticket when the names are too long to share a line. */
+.tp-stops{display:flex;flex-direction:column;}
+.tp-stop{display:flex;align-items:baseline;justify-content:space-between;gap:var(--space-12);}
+.tp-stop .tp-lines{min-width:0;}
+.tp-stop .tp-endpoint{overflow-wrap:anywhere;}
+.tp-time{flex-shrink:0;font-family:var(--font-display);font-size:18px;line-height:1.2;font-weight:700;}
+.tp-stop-link{height:14px;margin:4px 0 4px 10px;border-left:2px dashed var(--line-dashed);}
+.tp-perf{position:relative;margin:0 var(--space-14);border-top:2px dashed var(--line-dashed);}
+.tp-perf::before,.tp-perf::after{content:"";position:absolute;top:-9px;width:16px;height:16px;border-radius:var(--radius-circle);background:var(--surface);}
+.tp-perf::before{left:-23px;} .tp-perf::after{right:-23px;}
+.tp-ticket-foot{padding:11px var(--space-14) var(--space-12);display:flex;justify-content:space-between;align-items:center;font-size:13px;line-height:18px;}
+.tp-ticket-foot>span{color:var(--ink-muted);} .tp-ticket-foot b{letter-spacing:.06em;}
+.tp-ref{display:flex;align-items:center;gap:var(--space-8);}
+/* A tappable ticket: one hit area under the whole card, so the copy button
+   beside the reference is the only other thing a tap can land on. */
+.tp-ticket-hit{position:absolute;inset:0;z-index:0;border:0;padding:0;background:transparent;border-radius:inherit;cursor:pointer;}
+.tp-ticket .tp-copy{position:relative;z-index:1;}
+.tp-ticket.tap>*{pointer-events:none;}
+.tp-ticket.tap .tp-ticket-hit,.tp-ticket.tap .tp-ref,.tp-ticket.tap .tp-copy{pointer-events:auto;}
+.tp-copy{flex-shrink:0;border:0;padding:0;background:transparent;color:var(--brand);cursor:pointer;display:flex;align-items:center;justify-content:center;}
+.tp-copy.icon{position:relative;width:30px;height:30px;margin:-6px -6px -6px 0;border-radius:var(--radius-circle);}
+.tp-copy.icon::after{content:"";position:absolute;inset:-7px;}
+
+/* ---- saved places: what you want to do in a place ---- */
+.tp-saves{display:flex;flex-direction:column;gap:var(--space-8);}
+.tp-filters{display:flex;gap:var(--space-8);overflow-x:auto;scrollbar-width:none;margin:0 calc(-1 * var(--space-20));padding:0 var(--space-20);}
+.tp-filters::-webkit-scrollbar{display:none;}
+.tp-filter{flex-shrink:0;display:inline-flex;align-items:center;gap:var(--space-6);min-height:36px;padding:0 var(--space-12);border-radius:var(--radius-pill);border:1px solid var(--line);background:var(--surface);color:var(--ink-muted);font:700 13px/16px var(--font-text);white-space:nowrap;cursor:pointer;}
+.tp-filter b{font-weight:600;opacity:.7;}
+.tp-filter[aria-pressed="true"]{border-color:var(--brand);background:var(--brand-soft);color:var(--brand);}
+.tp-listbar{display:flex;align-items:center;gap:var(--space-8);}
+.tp-listbar .tp-filters{flex:1;min-width:0;margin-left:0;padding-left:var(--space-8);border-left:1px solid var(--line);}
+.tp-share{flex-shrink:0;display:inline-flex;align-items:center;gap:var(--space-6);min-height:36px;padding:0 var(--space-14) 0 var(--space-12);border:0;border-radius:var(--radius-pill);background:var(--brand-soft);color:var(--brand);font:700 13px/16px var(--font-text);cursor:pointer;}
+.tp-save{position:relative;display:flex;flex-direction:column;border-radius:var(--radius-md);background:var(--surface-sunk);border:1px solid var(--line);}
+.tp-save-top{display:flex;align-items:center;gap:var(--space-12);padding:var(--space-12) var(--space-14);}
+.tp-save-hit{position:absolute;inset:0;z-index:0;border:0;padding:0;background:transparent;border-radius:inherit;cursor:pointer;}
+/* A control on the row has to out-stack the hit area as well as take its
+   pointer events: an absolutely positioned hit button paints over static
+   siblings, and hit-testing finds whatever is on top. */
+.tp-save .tp-act{position:relative;z-index:1;}
+.tp-save>*{pointer-events:none;}
+.tp-save .tp-save-hit,.tp-save .tp-act{pointer-events:auto;}
+.tp-save .tp-lines{gap:3px;}
+/* Two lines on the row; a longer note waits in the open state. */
+.tp-save .tp-meta{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;}
+/* On the row, Map is icon only, so the note keeps the width. */
+.tp-save-top>.tp-act{min-height:0;width:38px;height:38px;flex-shrink:0;padding:0;border-radius:var(--radius-circle);}
+.tp-save-acts .tp-act{width:auto;padding:0 var(--space-14);min-height:38px;font-size:13px;}
+.tp-save-more{display:flex;flex-direction:column;gap:var(--space-12);padding:0 var(--space-14) var(--space-14);}
+.tp-save-note{margin:0;font-size:14px;line-height:1.45;white-space:pre-line;}
+.tp-save-acts{display:flex;gap:var(--space-8);}
+/* Been there: the same row, stepped back so what's left to do reads first. */
+.tp-save.been{background:transparent;}
+.tp-save.been .tp-item{color:var(--ink-muted);}
+.tp-save.been .tp-well{background:var(--surface-sunk);color:var(--ink-muted);}
+/* A strip of the place's own scene, above its list. Scene only, never the name. */
+.tp-band{position:relative;height:140px;overflow:hidden;overflow:clip;}
+.tp-band .tp-poster{position:absolute;left:0;right:0;top:-150px;}
+
+/* ---- the map of a place's saves ---- */
+/* List | Map, in the header. A view of the same screen, not a new one. */
+.tp-seg{flex-shrink:0;display:flex;gap:2px;padding:3px;border:1px solid var(--line);border-radius:var(--radius-pill);background:var(--surface);}
+.tp-seg button{min-height:0;display:flex;align-items:center;justify-content:center;gap:5px;height:34px;padding:0 var(--space-12);border:0;border-radius:var(--radius-pill);background:transparent;color:var(--ink-muted);font:700 13px/16px var(--font-text);cursor:pointer;}
+.tp-seg button[aria-pressed="true"]{background:var(--brand-soft);color:var(--brand);}
+.tp-mapview{position:relative;flex:1;min-height:0;overflow:hidden;border-top:1px solid var(--line);background:#F3F4F1;}
+.tp-map{position:absolute;inset:0;}
+.tp-map-quiet{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--space-12);padding:var(--space-24);text-align:center;}
+/* A pin is the save's category, on brand. Been there shrinks to a small tick
+   under the rest, so the map empties as the trip goes. */
+.tp-pin{position:absolute;transform:translate(-50%,-50%);z-index:1;}
+/* min-height:0 undoes the app's 44px floor on buttons, which stretched pins into ovals. */
+.tp-pin>button{position:relative;width:34px;height:34px;min-height:0;padding:0;border-radius:var(--radius-circle);border:2.5px solid #FFFFFF;background:var(--brand);color:var(--on-brand);display:flex;align-items:center;justify-content:center;cursor:pointer;box-shadow:0 1px 3px rgba(16,37,41,.3);}
+.tp-pin.been{z-index:0;}
+.tp-pin.been>button{width:20px;height:20px;background:var(--surface);color:var(--ink-muted);border:1.5px solid var(--ink-muted);box-shadow:none;}
+.tp-pin.on{z-index:3;}
+.tp-pin.on>button{width:44px;height:44px;box-shadow:0 0 0 5px var(--brand-soft),0 1px 3px rgba(16,37,41,.3);}
+.tp-pin.hotel{z-index:2;}
+.tp-pin.hotel>button{border-radius:9px;background:var(--ink);cursor:default;}
+.tp-pin-label{position:absolute;left:calc(100% + 4px);top:50%;transform:translateY(-50%);white-space:nowrap;font:700 11.5px/14px var(--font-text);color:var(--ink);pointer-events:none;text-shadow:0 0 2px #FFF,0 0 2px #FFF,0 0 3px #FFF,0 0 4px #FFF;}
+.tp-pin.been .tp-pin-label{color:var(--ink-muted);}
+.tp-pin.on .tp-pin-label{font-size:13px;}
+.tp-you{position:absolute;transform:translate(-50%,-50%);width:44px;height:44px;border-radius:var(--radius-circle);background:rgba(15,89,97,.16);display:flex;align-items:center;justify-content:center;pointer-events:none;}
+.tp-you::after{content:"";width:16px;height:16px;border-radius:var(--radius-circle);background:var(--brand);border:3px solid #FFFFFF;}
+/* What's over the map: a calm note on top, the nearby row and locate at the foot. */
+.tp-map-note{position:absolute;left:var(--space-14);right:var(--space-14);top:var(--space-12);display:flex;justify-content:flex-start;pointer-events:none;}
+.tp-map-note span{max-width:100%;padding:7px var(--space-12);border-radius:var(--radius-pill);background:var(--calm);border:1px solid var(--line);font:600 12px/16px var(--font-text);color:var(--ink);}
+.tp-map-foot{position:absolute;left:0;right:0;bottom:30px;display:flex;align-items:flex-end;gap:var(--space-8);padding:0 var(--space-14);pointer-events:none;}
+.tp-map-foot>*{pointer-events:auto;}
+.tp-nearby{flex:1;min-width:0;display:flex;align-items:center;gap:var(--space-6);overflow-x:auto;scrollbar-width:none;}
+.tp-nearby::-webkit-scrollbar{display:none;}
+.tp-nearby a{flex-shrink:0;display:inline-flex;align-items:center;gap:5px;min-height:36px;padding:0 var(--space-12);border-radius:var(--radius-pill);border:1px solid var(--line);background:var(--surface);color:var(--ink);font:700 13px/16px var(--font-text);text-decoration:none;white-space:nowrap;box-shadow:0 1px 2px rgba(16,37,41,.12);}
+.tp-nearby a svg{color:var(--ink-muted);}
+.tp-locate{flex-shrink:0;width:var(--size-touch);height:var(--size-touch);border-radius:var(--radius-circle);border:1px solid var(--line);background:var(--surface);color:var(--brand);display:flex;align-items:center;justify-content:center;padding:0;cursor:pointer;box-shadow:0 1px 2px rgba(16,37,41,.12);}
+.tp-locate[aria-pressed="true"]{background:var(--brand);border-color:var(--brand);color:var(--on-brand);}
+/* A tapped pin's card: the row's facts, plus how far and which station. */
+.tp-mapcard{position:absolute;left:0;right:0;bottom:0;z-index:4;background:var(--surface);border-radius:var(--radius-sheet) var(--radius-sheet) 0 0;border-top:1px solid var(--line);padding:var(--space-8) var(--space-20) var(--space-20);display:flex;flex-direction:column;gap:var(--space-12);box-shadow:0 -2px 12px rgba(16,37,41,.08);}
+.tp-mapcard .tp-grab{margin:var(--space-4) 0 0;}
+.tp-mapcard-top{display:flex;align-items:center;gap:var(--space-12);}
+.tp-mapcard-top .tp-well{background:var(--surface-sunk);color:var(--ink-muted);}
+.tp-mapcard-name{font-family:var(--font-display);font-size:19px;line-height:1.2;font-weight:700;}
+.tp-station{display:flex;align-items:center;gap:var(--space-8);font-size:13px;line-height:18px;color:var(--ink-muted);}
+.tp-station b{display:inline-flex;align-items:center;gap:var(--space-6);padding:5px 10px;border-radius:var(--radius-pill);background:var(--surface-sunk);color:var(--ink);font-weight:700;}
+/* Opening hours: today's line, on the place's own clock. Open is brand; closed
+   is muted — never a warning colour. */
+.tp-hours{display:inline-flex;align-items:center;gap:5px;font:700 12.5px/16px var(--font-text);color:var(--ink-muted);white-space:nowrap;}
+.tp-hours.open{color:var(--brand);}
+.tp-hours svg{flex-shrink:0;}
+.tp-hoursrow{display:flex;align-items:center;justify-content:space-between;gap:var(--space-8);}
+.tp-weekbtn{min-height:0;display:inline-flex;align-items:center;gap:2px;border:0;padding:4px 0;background:transparent;color:var(--ink-muted);font:700 12.5px/16px var(--font-text);cursor:pointer;}
+.tp-weekbtn[aria-expanded="true"] svg{transform:rotate(180deg);}
+.tp-week{display:grid;grid-template-columns:auto 1fr;gap:2px var(--space-14);margin:0;padding:var(--space-8) var(--space-12);border-radius:var(--radius-md);background:var(--surface-sunk);font-size:13px;line-height:18px;color:var(--ink-muted);}
+.tp-week dt{font-weight:700;} .tp-week dd{margin:0;}
+.tp-week .today{color:var(--ink);font-weight:700;}
+/* The closest save still to go. A tap moves to its pin. */
+.tp-closest{min-height:0;display:flex;align-items:center;gap:var(--space-6);width:100%;text-align:left;padding:var(--space-8) var(--space-12);border:0;border-radius:var(--radius-md);background:var(--brand-soft);color:var(--brand);font:600 13px/18px var(--font-text);cursor:pointer;}
+.tp-closest b{font-weight:800;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;}
+.tp-closest span{flex-shrink:0;}
+.tp-closest .tp-closest-go{margin-left:auto;display:flex;}
+.tp-mapcard .tp-save-note{color:var(--ink);}
+.tp-mapcard-acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-8);}
+.tp-mapcard-acts .tp-act{border:0;cursor:pointer;font-size:15px;}
+
+/* ---- forms ---- */
+.tp-form{display:flex;flex-direction:column;gap:var(--space-20);}
+.tp-field{display:flex;flex-direction:column;gap:var(--space-8);}
+.tp-input{width:100%;min-height:var(--size-action);border-radius:var(--radius-md);border:1px solid var(--line);background:var(--surface);color:var(--ink);padding:0 var(--space-14);font:400 16px/22px var(--font-text);}
+.tp-input::placeholder{color:var(--ink-muted);}
+textarea.tp-input{min-height:92px;padding:var(--space-12) var(--space-14);resize:none;}
+.tp-search{position:relative;display:flex;align-items:center;}
+.tp-search>svg{position:absolute;left:var(--space-14);color:var(--ink-muted);}
+.tp-search .tp-input{padding-left:44px;}
+.tp-results{display:flex;flex-direction:column;border:1px solid var(--line);border-radius:var(--radius-md);overflow:hidden;overflow:clip;background:var(--surface);}
+.tp-result{display:flex;flex-direction:column;gap:2px;width:100%;text-align:left;padding:var(--space-12) var(--space-14);border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;cursor:pointer;}
+.tp-result:last-child{border-bottom:0;}
+.tp-found{display:flex;align-items:center;gap:var(--space-12);padding:var(--space-12) var(--space-14);border-radius:var(--radius-md);background:var(--brand-soft);}
+.tp-found .tp-well{background:var(--surface);}
+.tp-found .tp-act{width:auto;flex-shrink:0;padding:0 13px;min-height:38px;font-size:13px;background:var(--surface);}
+/* A category is picked, never typed: eight tiles, icon first. */
+.tp-picker{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-8);}
+.tp-pick{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:var(--space-6);min-height:68px;padding:var(--space-8) 2px;border-radius:var(--radius-md);border:1px solid var(--line);background:var(--surface);color:var(--ink-muted);font:700 11px/14px var(--font-text);cursor:pointer;}
+.tp-pick[aria-pressed="true"]{border-color:var(--brand);background:var(--brand-soft);color:var(--brand);}
+.tp-primary{min-height:var(--size-action);border-radius:var(--radius-md);border:0;background:var(--brand);color:var(--on-brand);font:700 15px/20px var(--font-text);cursor:pointer;}
+
+/* ---- go sheet: Maps, or the car that gets you there ---- */
+.tp-scrim{position:fixed;inset:0;z-index:30;display:flex;align-items:flex-end;background:rgba(16,37,41,.45);border:0;padding:0;}
+.tp-go{width:100%;background:var(--surface);border-radius:var(--radius-sheet) var(--radius-sheet) 0 0;padding:var(--space-8) var(--space-20) var(--space-24);display:flex;flex-direction:column;gap:var(--space-14);}
+.tp-go .tp-grab{margin:var(--space-4) 0 var(--space-6);}
+.tp-go-name{font-family:var(--font-display);font-size:19px;line-height:1.2;font-weight:700;}
+/* Two apps side by side; one fills the row rather than sitting half-width. */
+.tp-go-apps{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:var(--space-8);}
+
+/* ---- documents: by when you'll need them ---- */
+.tp-docs{display:flex;flex-direction:column;gap:var(--space-8);}
+/* The immigration desk: the one group you'll open with an officer waiting. */
+.tp-desk{display:flex;flex-direction:column;gap:var(--space-8);padding:var(--space-14);border-radius:var(--radius-md);background:var(--calm);}
+.tp-desk .tp-stub{background:var(--surface);}
+.tp-desk .tp-stub .tp-well{background:var(--calm);}
+.tp-desk .tp-prompt{background:var(--surface);}
+.tp-add-doc{display:flex;flex-direction:column;gap:var(--space-8);}
+
+/* ---- day picker: jumping to a day instead of swiping to it ---- */
+.tp-jump{display:inline-flex;align-items:center;gap:3px;border:0;padding:0;background:transparent;color:inherit;font:inherit;cursor:pointer;}
+.tp-days{width:100%;max-height:100%;background:var(--surface);border-radius:var(--radius-sheet) var(--radius-sheet) 0 0;display:flex;flex-direction:column;}
+.tp-days-head{display:flex;flex-direction:column;gap:var(--space-4);padding:var(--space-4) var(--space-20) var(--space-12);}
+.tp-days-list{overflow-y:auto;padding:0 var(--space-12) var(--space-24);display:flex;flex-direction:column;gap:2px;}
+.tp-day{display:flex;align-items:center;gap:var(--space-12);width:100%;text-align:left;padding:var(--space-8) var(--space-12);border:0;border-radius:var(--radius-md);background:transparent;color:var(--ink);font:inherit;cursor:pointer;}
+/* The day you're on, so the list opens telling you where you already are. */
+.tp-day[aria-current="true"]{background:var(--brand-soft);}
+.tp-day[aria-current="true"] .tp-day-n{color:var(--brand);}
+.tp-day-place{font-size:15px;line-height:20px;font-weight:700;}
+.tp-day-n{flex-shrink:0;font-size:13px;line-height:18px;font-weight:700;color:var(--ink-muted);}
+/* The place's own scene, shrunk to a tile: consecutive days in one place share
+   a colour, so Bangkok reads as a block without counting rows. */
+.tp-swatch{position:relative;flex-shrink:0;width:42px;height:42px;border-radius:12px;overflow:hidden;overflow:clip;background:var(--p-sky);}
+.tp-swatch b{position:absolute;left:7px;bottom:9px;width:28px;height:15px;border-radius:50% 50% 0 0;background:var(--p-land);}
+.tp-swatch i{position:absolute;left:0;right:0;bottom:0;height:11px;background:var(--p-water);}
+
+/* ---- journey ---- */
+.tp-journey{display:flex;flex-direction:column;}
+.tp-link{padding-left:32px;} .tp-link i{display:block;width:0;height:14px;border-left:2px dotted var(--line-dashed);}
+
+/* ---- stay ---- */
+.tp-stay{display:flex;flex-direction:column;gap:var(--space-14);}
+.tp-stay-head{display:flex;justify-content:space-between;align-items:flex-start;gap:var(--space-12);}
+.tp-stay-name{font-family:var(--font-display);font-size:21px;line-height:1.15;font-weight:700;}
+.tp-addr{font-size:14px;line-height:1.45;color:var(--ink-muted);}
+
+/* ---- actions ---- */
+.tp-actions{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:var(--space-8);}
+.tp-act{min-height:var(--size-action);border-radius:var(--radius-md);background:var(--brand-soft);color:var(--brand);text-decoration:none;display:flex;align-items:center;justify-content:center;gap:var(--space-6);font-size:14px;line-height:18px;font-weight:700;}
+.tp-act.primary{background:var(--brand);color:var(--on-brand);}
+
+/* ---- note and fact rows ---- */
+.tp-note{display:flex;gap:var(--space-12);padding:var(--space-12) var(--space-14);border-radius:var(--radius-md);background:var(--surface-sunk);}
+.tp-note svg{flex-shrink:0;margin-top:2px;color:var(--ink-muted);}
+.tp-note-by{font-size:12px;line-height:16px;font-weight:700;letter-spacing:.06em;color:var(--ink-muted);}
+.tp-note-text{font-size:14px;line-height:1.45;}
+.tp-fact{display:flex;justify-content:space-between;align-items:baseline;font-size:14px;line-height:20px;}
+.tp-fact span{color:var(--ink-muted);} .tp-fact b{font-weight:700;}
+
+/* ---- ticket screen ---- */
+.tp-head{position:sticky;top:0;z-index:5;display:flex;align-items:center;gap:var(--space-12);padding:10px 14px;background:var(--surface);border-bottom:1px solid var(--line);}
+.tp-back{flex-shrink:0;width:var(--size-touch);height:var(--size-touch);border-radius:var(--radius-circle);border:0;padding:0;background:var(--surface-sunk);color:var(--ink);display:flex;align-items:center;justify-content:center;cursor:pointer;}
+.tp-head-add{flex-shrink:0;min-height:0;width:var(--size-touch);height:var(--size-touch);border-radius:var(--radius-circle);border:0;padding:0;background:var(--brand-soft);color:var(--brand);display:flex;align-items:center;justify-content:center;cursor:pointer;}
+.tp-head-title{font-size:15px;line-height:20px;font-weight:700;}
+.tp-screen{padding:var(--space-16) var(--space-20) var(--space-24);display:flex;flex-direction:column;gap:var(--space-14);}
+.tp-ticket.hero .tp-ticket-top{padding:var(--space-16) var(--space-16) 18px;gap:var(--space-14);}
+.tp-ticket.hero .tp-endpoint{font-size:26px;line-height:1.1;}
+.tp-ticket.hero .tp-time{font-size:22px;}
+.tp-ticket.hero .tp-stop-link{height:18px;margin:6px 0 6px 12px;}
+.tp-code{display:flex;align-items:center;justify-content:space-between;gap:var(--space-12);padding:var(--space-12) var(--space-16) var(--space-14);}
+.tp-code-value{display:block;font-family:var(--font-display);font-size:22px;line-height:1.2;font-weight:700;letter-spacing:.08em;}
+.tp-copy.wide{min-height:var(--size-touch);padding:0 var(--space-16);border-radius:var(--radius-pill);background:var(--brand-soft);font:700 13px/18px var(--font-text);gap:var(--space-6);}
+.tp-edit{min-height:var(--size-action);border-radius:var(--radius-md);border:1px solid var(--line);background:var(--surface);color:var(--brand);font:700 14px/18px var(--font-text);cursor:pointer;}
+.tp-viewer{position:fixed;inset:0;z-index:20;display:flex;flex-direction:column;background:var(--surface);}
+.tp-viewer-body{flex:1;overflow:auto;padding:var(--space-12);display:flex;flex-direction:column;align-items:center;gap:var(--space-12);}
+.tp-viewer-body img,.tp-viewer-body canvas{display:block;max-width:100%;height:auto;border:1px solid var(--line);border-radius:var(--radius-dot);background:#FFFFFF;}
+
+/* ---- tab bar ---- */
+.tp-tabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--surface);border-top:1px solid var(--line);}
+.tp-tab{height:var(--size-tab);background:transparent;border:0;border-top:3px solid transparent;color:var(--ink-muted);font:700 14px/18px var(--font-text);cursor:pointer;}
+.tp-tab[aria-current="page"]{border-top-color:var(--brand);color:var(--brand);}
+
+</style>
+</head>
+<body>
+<div class="tp-root" style="padding:0;background:var(--surface);"><div class="tp-root" style="position:relative;width:390px;height:760px;overflow:hidden;background:#F3F4F1;"><div class="tp-pin hotel" style="left:60px;top:40px"><button type="button" aria-label="Riva Surya"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M3 18V8"></path><path d="M3 13h18v5"></path><path d="M21 13v-2a3 3 0 0 0-3-3h-7v5"></path><circle cx="7" cy="11" r="1.6"></circle></svg><span class="tp-pin-label">Riva Surya</span></button></div><div class="tp-pin " style="left:250px;top:34px"><button type="button" aria-label="Jay Fai"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 3v5a2.5 2.5 0 0 0 5 0V3"></path><path d="M7.5 8.5V21"></path><path d="M17 3c-1.6 1.5-2.4 3.4-2.4 5.6 0 1.8.9 2.9 2.4 3.1V21"></path></svg><span class="tp-pin-label">Jay Fai</span></button></div><div class="tp-pin been" style="left:300px;top:110px"><button type="button" aria-label="Been there"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"></path></svg></button></div><div class="tp-pin been" style="left:210px;top:150px"><button type="button" aria-label="Been there"><svg width="11" height="11" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"></path></svg></button></div><div class="tp-pin " style="left:70px;top:160px"><button type="button" aria-label="Wat Arun"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5l3.2 5.5H8.8z"></path><path d="M6.5 8h11l2 6h-15z"></path><path d="M3.5 21h17"></path><path d="M9.5 21v-4.5h5V21"></path></svg><span class="tp-pin-label">Wat Arun</span></button></div><div class="tp-pin " style="left:175px;top:172px"><button type="button" aria-label="Wat Pho"><svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5l3.2 5.5H8.8z"></path><path d="M6.5 8h11l2 6h-15z"></path><path d="M3.5 21h17"></path><path d="M9.5 21v-4.5h5V21"></path></svg><span class="tp-pin-label">Wat Pho</span></button></div><div class="tp-pin on" style="left:160px;top:96px"><button type="button" aria-label="Grand Palace"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5l3.2 5.5H8.8z"></path><path d="M6.5 8h11l2 6h-15z"></path><path d="M3.5 21h17"></path><path d="M9.5 21v-4.5h5V21"></path></svg><span class="tp-pin-label">Grand Palace</span></button></div><div class="tp-you" style="left:110px;top:70px"></div><div class="tp-mapcard"><div class="tp-grab" aria-hidden="true"></div><div class="tp-mapcard-top"><span class="tp-well"><svg width="19" height="19" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 2.5l3.2 5.5H8.8z"></path><path d="M6.5 8h11l2 6h-15z"></path><path d="M3.5 21h17"></path><path d="M9.5 21v-4.5h5V21"></path></svg></span><span class="tp-lines"><span class="tp-mapcard-name">Grand Palace</span><span class="tp-meta">Sights &middot; 1.2 km from you &middot; about 20 min walk</span></span></div><div class="tp-hoursrow"><span class="tp-hours open"><svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><circle cx="12" cy="12" r="8.5"></circle><path d="M12 7.5V12l3 2"></path></svg>Open · closes 15:30</span><button type="button" class="tp-weekbtn" aria-expanded="true">The week<svg width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 9l6 6 6-6"></path></svg></button></div><dl class="tp-week"><dt>Mon</dt><dd>08:30–15:30</dd><dt>Tue</dt><dd>08:30–15:30</dd><dt>Wed</dt><dd>08:30–15:30</dd><dt class="today">Thu</dt><dd class="today">08:30–15:30</dd><dt>Fri</dt><dd>08:30–15:30</dd><dt>Sat</dt><dd>08:30–15:30</dd><dt>Sun</dt><dd>08:30–15:30</dd></dl><button type="button" class="tp-closest"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M6 3.5h12v17l-6-4.2-6 4.2z"></path></svg><span>Closest save</span><b>Wat Pho</b><span>&middot; 600 m</span><span class="tp-closest-go"><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M9 6l6 6-6 6"></path></svg></span></button><div class="tp-station"><b><svg width="15" height="15" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><rect x="6" y="3" width="12" height="14" rx="3"></rect><path d="M6 11h12"></path><path d="M9 17l-2 4"></path><path d="M15 17l2 4"></path></svg>Sanam Chai</b>nearest station &middot; 650 m</div><p class="tp-save-note">Go early. Long trousers, no shorts.</p><div class="tp-mapcard-acts"><a class="tp-act primary" href="#"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M12 21s-7-6.2-7-11a7 7 0 0 1 14 0c0 4.8-7 11-7 11z"></path><circle cx="12" cy="10" r="2.5"></circle></svg>Map</a><button type="button" class="tp-act"><svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 12.5l4.5 4.5L19 7"></path></svg>Been there</button></div></div></div></div>
+</body>
+</html>

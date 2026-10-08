@@ -21,6 +21,7 @@ import DocViewer, { warmViewer } from "@/components/DocViewer";
 import { startOffline } from "@/lib/sw";
 import SavedScreen from "@/components/Saved";
 import { hasPoint } from "@/lib/map";
+import { placesPost } from "@/lib/placesApi";
 import SaveForm from "@/components/SaveForm";
 import GoSheet from "@/components/GoSheet";
 import DayPicker from "@/components/DayPicker";
@@ -33,7 +34,7 @@ import { localToday } from "@/lib/now";
 import { buildDays, openingIndex } from "@/lib/days";
 import { groupSaves, saveSummary, toGoLine } from "@/lib/saves";
 import { mapsUrl } from "@/lib/maps";
-import { fillFromPlace, isUnlinked, needsDetails } from "@/lib/enrich";
+import { fillFromPlace, fillSaveFromPlace, isGone, isUnlinked, needsDetails, needsHours } from "@/lib/enrich";
 import {
   HOP_LABELS, SUGGESTED_PLACES, TRANSIT_MODES,
   type DocKind, type Hop, type PlaceResult, type SavedPlace, type Stay, type TransitMode, type Trip, type TripDoc,
@@ -41,6 +42,9 @@ import {
 
 type View = "loading" | "welcome" | "basics" | "now" | "chain" | "tickets" | "stay" | "leg" | "hop" | "doc" | "saved" | "save" | "documents" | "done";
 type Tab = "now" | "trip" | "tickets";
+
+/** Hours lookups for older saves in one app session: a loop can't run up Google's bill. */
+const HOURS_PER_SESSION = 60;
 
 interface Draft {
   placeName: string;
@@ -161,10 +165,7 @@ export default function Setup() {
   // the gaps filled. Only empty fields; the save effect persists them.
   const enrich = useCallback((list: Stay[]) => {
     for (const stay of list.filter(needsDetails)) {
-      fetch("/api/places/details", {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ placeId: stay.hotelPlaceId, localLanguage: "th" }),
-      })
+      placesPost("details", { placeId: stay.hotelPlaceId, localLanguage: "th" })
         .then((r) => r.json())
         .then((data: { place?: PlaceResult }) => {
           const place = data.place;
@@ -184,6 +185,9 @@ export default function Setup() {
     }
   }, []);
 
+  /** Opening hours for saves that never had them. Defined below, beside putSave. */
+  const fillSavesRef = useRef<(list: SavedPlace[]) => void>(() => {});
+
   /** The server answered: show it, keep a copy, and nothing is waiting any more. */
   const landed = useCallback((d: Loaded) => {
     apply(d);
@@ -194,6 +198,7 @@ export default function Setup() {
     setOffline(null); setUnsaved(false); setUnreachable(false);
     keepFiles(d.docs);
     enrich(d.state.stays);
+    fillSavesRef.current(d.saves);
   }, [apply, keeps, keepFiles, enrich]);
 
   // Open the trip. From the phone's copy at once when there is one, then the
@@ -509,6 +514,33 @@ export default function Setup() {
     }
   }, [store, keeps, savesWait]);
 
+  // Saves linked to a listing but never asked for their hours — made before
+  // hours existed — get them once. At most one lookup per save per session,
+  // and HOURS_PER_SESSION in all: they're Place Details Enterprise calls, 1,000
+  // free a month. Nothing is asked while there's nowhere to keep the answer.
+  const askedHours = useRef(new Set<string>());
+  useEffect(() => {
+    fillSavesRef.current = (list) => {
+      if (store.pendingMigration === "0012_save_hours.sql") return;
+      for (const save of list.filter(needsHours)) {
+        if (askedHours.current.has(save.id) || askedHours.current.size >= HOURS_PER_SESSION) continue;
+        askedHours.current.add(save.id);
+        placesPost("details", { placeId: save.placeId, for: "save" })
+          .then((r) => r.json())
+          .then((data: { place?: PlaceResult; status?: unknown }) => {
+            if (!mounted.current) return;
+            const place: PlaceResult | undefined = data.place
+              ?? (isGone(data.status) ? { name: save.name, hours: { periods: [] } } : undefined);
+            const current = live.current.saves.find((x) => x.id === save.id);
+            if (!place || !current || current.placeId !== save.placeId) return;
+            const filled = fillSaveFromPlace(current, place);
+            if (filled !== current) putSave(filled);
+          })
+          .catch(() => { /* offline or no key: next time the app opens */ });
+      }
+    };
+  }, [store, putSave]);
+
   const dropSave = useCallback(async (rec: SavedPlace) => {
     edits.current++;
     setSaves((prev) => prev.filter((x) => x.id !== rec.id));
@@ -810,6 +842,7 @@ export default function Setup() {
           when={stay ? formatRange(stay.arriveDate, stay.departDate) : undefined}
           hotel={stay?.hotelName && hasPoint(stay) ? { name: stay.hotelName, lat: stay.lat, lng: stay.lng } : null}
           center={SUGGESTED_PLACES.find((p) => p.name === savedArea) ?? (stay && hasPoint(stay) ? stay : undefined)}
+          timezone={trip?.timezone ?? ""}
           saves={saves}
           onBack={() => leaveSub()}
           onAdd={() => openSaveForm()}
@@ -1299,13 +1332,10 @@ function HotelField({ draft, update }: { draft: Draft; update: (p: Partial<Draft
     if (!query || query.trim().length < 3) { setHits([]); return; }
     const t = setTimeout(async () => {
       try {
-        const res = await fetch("/api/places/autocomplete", {
-          method: "POST", headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            query, bias: draft.placeName,
-            biasLat: draft.placeLat, biasLng: draft.placeLng,
-            sessionToken: session.current,
-          }),
+        const res = await placesPost("autocomplete", {
+          query, bias: draft.placeName,
+          biasLat: draft.placeLat, biasLng: draft.placeLng,
+          sessionToken: session.current,
         });
         const data = await res.json();
         setConfigured(data.configured);
@@ -1319,10 +1349,7 @@ function HotelField({ draft, update }: { draft: Draft; update: (p: Partial<Draft
     setBusy(true); setHits([]);
     update({ hotelName: s.name, hotelPlaceId: s.placeId });
     try {
-      const res = await fetch("/api/places/details", {
-        method: "POST", headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ placeId: s.placeId, localLanguage: "th" }),
-      });
+      const res = await placesPost("details", { placeId: s.placeId, localLanguage: "th" });
       const data = await res.json();
       const p: PlaceResult | undefined = data.place;
       // Only fill an empty phone field — never overwrite a host's number the
