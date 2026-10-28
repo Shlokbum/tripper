@@ -11,8 +11,8 @@ decide what to do. First trip is Thailand, 25 Sep – 4 Oct 2026.
 ## Status
 
 Onboarding, the Now tab (one screen per day, a poster per place), Trip,
-Tickets and a screen per hop with e-tickets and boarding passes are built and
-deployed, following the design system. Files live in a private Supabase
+Tickets & docs and a screen per hop with e-tickets and boarding passes are
+built and deployed, following the design system. Files live in a private Supabase
 Storage bucket and are kept on the phone once seen. Saved places — what you
 want to do somewhere, held against the place and never a date — are built
 too, filed under six categories with filter chips over each place's list,
@@ -24,9 +24,11 @@ and whether that's a walk, and which save is closest; places you've been
 shrink to small ticks. A place's list — or one save —
 goes to the group's WhatsApp as one message, notes and Maps links included,
 through the phone's share sheet. The pager caption opens a
-day list, so the far end of a trip isn't nine swipes away. A Documents screen
-holds the passports, arrival card, insurance and every booking and ticket,
-with the immigration desk first. Offline works: the app's code is kept by a
+day list, so the far end of a trip isn't nine swipes away. The Tickets & docs
+tab keeps the tickets first, then the passports, arrival card, insurance and
+every booking — the desk group with a show mode that pages through it for the
+person across the counter — and a no-meat card in Thai. Cash is logged from
+the foot of any day and handed to Splitwise as one expense per payer. Offline works: the app's code is kept by a
 service worker, the trip by a copy on the phone that it opens from at once,
 and an edit made without signal is sent when signal comes back.
 
@@ -62,7 +64,8 @@ spine) and 0003 (offline, auth, places, documents) before changing the model.
   `GoSheet.tsx` (Maps or a ride), `SavedMap.tsx` (a place's saves on a map),
   `Hours.tsx` (today's opening hours, and the week),
   `Share.tsx` (the share sheet, or a copy), `Documents.tsx` (every document, by when
-  you'll need it), `TicketScreen.tsx` (one hop),
+  you'll need it, under the tickets), `Cash.tsx` (logging cash, and the hand-off
+  to Splitwise), `FoodCard.tsx` (the no-meat card), `TicketScreen.tsx` (one hop),
   `DocViewer.tsx` (a file, full screen), `Saved.tsx` and `SaveForm.tsx` (a
   place's list), `Tickets.tsx`, `Icons.tsx` (generated).
 - `lib/` — framework-free logic: `chain.ts`, `days.ts` (the trip as days),
@@ -71,7 +74,8 @@ spine) and 0003 (offline, auth, places, documents) before changing the model.
   apps behind a Map button), `docs.ts` (which document belongs where, and the
   immigration desk), `docCache.ts` (files kept on the phone),
   `map.ts` (the map's style, distances, walking time and daily cap), `hours.ts`
-  (opening hours on the place's own clock), `share.ts` (a list or a
+  (opening hours on the place's own clock), `cash.ts` (shares that always add
+  up, batches per payer), `foodCard.ts` (the card's words), `share.ts` (a list or a
   save as a WhatsApp message), `placesApi.ts` and
   `serverAuth.ts` (Places routes, signed in),
   `offline.ts` (the trip kept on the phone, and opening from it), `sw.ts`
@@ -162,11 +166,11 @@ Each of these cost us something. Don't relearn them.
   the server — `npm run dev` never registers it. Bump `VERSION` in
   `public/sw.js` only when its logic changes; hashed assets need no bump.
 - **The database keeps its own history; don't route around it.** Migration
-  0010 puts a trigger on trips, segments, documents and saved_places that
-  records every insert, and every change or delete with the whole old row, in
-  `history`. It has no foreign key, so it outlives a deleted trip, and the app's
-  key can't read or write it (`tests/history.test.ts` runs every migration in
-  PGlite and checks all of it). A new table that holds trip data gets the same
+  0010 puts a trigger on trips, segments, documents and saved_places (and 0013
+  on cash) that records every insert, and every change or delete with the
+  whole old row, in `history`. It has no foreign key, so it outlives a deleted
+  trip, and the app's key can't read or write it (`tests/history.test.ts` runs
+  every migration in PGlite and checks all of it). A new table that holds trip data gets the same
   two triggers.
 - **Removing a document keeps its file.** The row goes; the file stays in
   storage, so restoring the row from history opens again. The files no row
@@ -209,6 +213,9 @@ way. A restored document opens because its file was never deleted.
   user, and preview deploys would fight the Maps key's site restriction and
   Supabase's sign-in redirects. Nothing is pushed until the owner says
   "release it".
+- Supabase pauses a free project after a week without requests, and Tripper
+  sits idle between trips. `vercel.json` has Vercel call `/api/keepalive` once
+  a day, which makes one query. Keep it; it's free on both sides.
 - Never commit booking references, passport numbers, home addresses or API keys.
   `.env.local` and `private/` are gitignored.
 - The repo is **private**. Ask before making it public or adding collaborators.

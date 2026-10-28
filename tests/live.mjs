@@ -89,6 +89,7 @@ const COLUMNS = {
               "stay_id","label"],
   saved_places: ["id","user_id","trip_id","area","name","category","note","place_id",
                  "address_latin","lat","lng","visited_at","created_at","hours"],
+  cash: ["id","user_id","trip_id","amount","currency","what","paid_by","for_whom","at","entered_at","created_at"],
 };
 
 for (const [table, cols] of Object.entries(COLUMNS)) {
@@ -322,6 +323,15 @@ for (const [label, base, isUp] of [["local", LOCAL, localUp], ["deployed", PROD,
     assert(r.status === 400, `expected 400, got ${r.status}`);
   });
 }
+
+// ---------- Keeping Supabase awake ----------
+await check("deployed", "the daily keep-alive reaches the database", async () => {
+  skipIf(!prodUp, "deployed app not reachable");
+  const r = await fetch(`${PROD}/api/keepalive`);
+  skipIf(r.status === 401, "CRON_SECRET is set, so only Vercel's scheduler can call it");
+  const d = await r.json();
+  assert(r.ok && d.ok === true, `keep-alive failed: HTTP ${r.status} ${JSON.stringify(d)}`);
+});
 
 // ---------- PWA ----------
 await check("deployed", "manifest is served and installable", async () => {
