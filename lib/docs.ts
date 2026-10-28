@@ -36,6 +36,21 @@ export interface Slot {
   leg?: string;
 }
 
+/** A document as show mode pages through it: the file, and what to call it. */
+export interface Shown {
+  doc: TripDoc;
+  title: string;
+}
+
+/**
+ * What Show all pages through: the filled slots, in the order a desk asks for
+ * them — every passport, every arrival card, the onward ticket, the first
+ * night. Empty slots are skipped; there's nothing to show.
+ */
+export function showSequence(slots: Slot[]): Shown[] {
+  return slots.filter((s) => s.doc).map((s) => ({ doc: s.doc!, title: s.title }));
+}
+
 /** Neither a hop's nor a stay's: the trip's own. */
 export const isTripDoc = (d: TripDoc) => !d.hopId && !d.stayId;
 
@@ -220,39 +235,6 @@ export function staySlots(stays: Stay[], docs: TripDoc[]): Slot[] {
       target: { kind: "booking", stayId: s.id },
     }];
   });
-}
-
-export interface TravelRow {
-  hopId: string;
-  mode: Hop["mode"];
-  title: string;
-  /** "E-ticket and 2 boarding passes", or nothing yet. */
-  meta: string;
-  count: number;
-}
-
-const plural = (n: number, one: string, many: string) => `${n} ${n === 1 ? one : many}`;
-
-/**
- * Every hop, with what's attached to it. View only: a hop's documents are
- * added on its own ticket screen, where the boarding-pass slots are.
- */
-export function travelRows(legs: Leg[], docs: TripDoc[]): TravelRow[] {
-  return legs.flatMap((leg) => leg.hops.filter((h) => h.mode).map((hop) => {
-    const mine = docs.filter((d) => d.hopId === hop.id);
-    const e = mine.filter((d) => d.kind === "eticket").length;
-    const b = mine.filter((d) => d.kind === "boarding").length;
-    const t = mine.filter((d) => d.kind === "ticket").length;
-    const parts = [
-      e && plural(e, "e-ticket", "e-tickets"),
-      b && plural(b, "boarding pass", "boarding passes"),
-      t && plural(t, "ticket", "tickets"),
-    ].filter(Boolean) as string[];
-    const meta = parts.length
-      ? parts.join(", ").replace(/^1 e-ticket/, "E-ticket").replace(/^1 ticket/, "Ticket")
-      : "Nothing attached yet";
-    return { hopId: hop.id, mode: hop.mode, title: hopLine(leg, hop), meta, count: mine.length };
-  }));
 }
 
 /**

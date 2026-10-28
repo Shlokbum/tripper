@@ -12,10 +12,11 @@ import { telUrl, whatsappUrl } from "@/lib/maps";
 import type { Destination } from "@/lib/rides";
 import { HOP_LABELS, type Hop, type SavedPlace, type Stay } from "@/lib/types";
 import { groupSaves, saveSummary, toGoLine } from "@/lib/saves";
+import { CashRow, type CashDoor } from "./Cash";
 import { CopyIcon } from "./Copy";
 import { Icon, MODE_ICON } from "./Icons";
 
-export default function Now({ days, index, todayIndex, today, saves, onIndex, onOpenStay, onAddStay, onOpenLeg, onOpenHop, onOpenSaved, onOpenTrip, onGo, onOpenDays, immigration }: {
+export default function Now({ days, index, todayIndex, today, saves, onIndex, onOpenStay, onAddStay, onOpenLeg, onOpenHop, onOpenSaved, onOpenTrip, onGo, onOpenDays, immigration, cash }: {
   days: DayPlan[];
   index: number;
   /** The day that is actually today, when today falls inside the trip. */
@@ -37,8 +38,10 @@ export default function Now({ days, index, todayIndex, today, saves, onIndex, on
   onGo: (d: Destination) => void;
   /** The day list, so the far end of the trip isn't nine swipes away. */
   onOpenDays: () => void;
-  /** The immigration desk, as a door on the day you land. */
+  /** The desk — check-in and immigration — as a door on the day you land. */
   immigration?: { line: string; onOpen: () => void };
+  /** Cash spent, at the foot of every day, and a + to log more. */
+  cash?: CashDoor;
 }) {
   const day = days[index];
   if (!day) {
@@ -71,7 +74,7 @@ export default function Now({ days, index, todayIndex, today, saves, onIndex, on
 
         <DaySheet day={day} saves={saves} onOpenStay={onOpenStay} onAddStay={onAddStay} onOpenLeg={onOpenLeg}
                   onOpenHop={onOpenHop} onOpenSaved={onOpenSaved} onOpenTrip={onOpenTrip} onGo={onGo}
-                  immigration={immigration} />
+                  immigration={immigration} cash={cash} />
       </div>
     </div>
   );
@@ -165,7 +168,7 @@ function Poster({ day, onPrev, onNext, onOpenDays }: {
 
 /* ---------- sheet ---------- */
 
-function DaySheet({ day, saves, onOpenStay, onAddStay, onOpenLeg, onOpenHop, onOpenSaved, onOpenTrip, onGo, immigration }: {
+function DaySheet({ day, saves, onOpenStay, onAddStay, onOpenLeg, onOpenHop, onOpenSaved, onOpenTrip, onGo, immigration, cash }: {
   day: DayPlan;
   saves: SavedPlace[];
   onOpenStay: (s: Stay) => void;
@@ -176,7 +179,11 @@ function DaySheet({ day, saves, onOpenStay, onAddStay, onOpenLeg, onOpenHop, onO
   onOpenTrip: () => void;
   onGo: (d: Destination) => void;
   immigration?: { line: string; onOpen: () => void };
+  cash?: CashDoor;
 }) {
+  // Last on every day: optional, and logged as you go.
+  const cashBlock = cash ? <><div className="tp-rule" aria-hidden="true" /><CashRow day={day.date} door={cash} /></> : null;
+
   // The last day's poster is home, and you aren't going anywhere there.
   const savedBlock = day.kind === "last" ? null
     : <SavedSection place={day.place} saves={saves} onOpen={() => onOpenSaved(day.place)} />;
@@ -209,6 +216,7 @@ function DaySheet({ day, saves, onOpenStay, onAddStay, onOpenLeg, onOpenHop, onO
             <Journey legs={day.tomorrow} onOpenLeg={onOpenLeg} onOpenHop={onOpenHop} />
           </>
         )}
+        {cashBlock}
       </>
     );
   }
@@ -233,13 +241,14 @@ function DaySheet({ day, saves, onOpenStay, onAddStay, onOpenLeg, onOpenHop, onO
         <button type="button" className="tp-stub" onClick={immigration.onOpen}>
           <span className="tp-well"><Icon name="passport" /></span>
           <span className="tp-lines">
-            <span className="tp-item">At immigration</span>
+            <span className="tp-item">At the desk</span>
             <span className="tp-meta">{immigration.line}</span>
           </span>
         </button>
       )}
       {day.kind === "travel" && stayBlock && <><div className="tp-rule" aria-hidden="true" />{stayBlock}</>}
       {savedBlock && <><div className="tp-rule" aria-hidden="true" />{savedBlock}</>}
+      {cashBlock}
     </>
   );
 }

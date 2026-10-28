@@ -223,6 +223,46 @@ textarea.tp-input{min-height:92px;padding:var(--space-12) var(--space-14);resize
 /* Two apps side by side; one fills the row rather than sitting half-width. */
 .tp-go-apps{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:var(--space-8);}
 
+/* ---- cash: logged in seconds, handed to Splitwise in one go ---- */
+.tp-cashrow{position:relative;display:flex;align-items:center;gap:var(--space-12);padding:10px 10px 10px var(--space-14);border-radius:var(--radius-md);background:var(--surface-sunk);border:1px solid var(--line);}
+.tp-cashrow-hit{position:absolute;inset:0;z-index:0;min-height:0;border:0;padding:0;background:transparent;border-radius:inherit;cursor:pointer;}
+.tp-cashrow>*{pointer-events:none;}
+.tp-cashrow .tp-cashrow-hit,.tp-cashrow .tp-head-add{position:relative;pointer-events:auto;}
+.tp-cashrow .tp-cashrow-hit{position:absolute;}
+.tp-cashrow .tp-head-add{z-index:1;}
+.tp-cash-total{font-family:var(--font-display);font-size:18px;line-height:1.2;font-weight:700;}
+.tp-cashsheet{max-height:92vh;overflow-y:auto;}
+.tp-amount{display:flex;align-items:baseline;gap:var(--space-6);font-family:var(--font-display);font-weight:800;color:var(--ink);border-bottom:2px solid var(--brand);padding-bottom:var(--space-4);}
+.tp-amount span{font-size:26px;color:var(--ink-muted);}
+.tp-amount input{flex:1;min-width:0;border:0;outline:0;padding:0;background:transparent;font:800 42px/1.1 var(--font-display);color:var(--ink);}
+.tp-amount input::placeholder{color:var(--line-dashed);}
+.tp-cashfield{display:flex;flex-direction:column;gap:var(--space-8);}
+.tp-cashlabel{font:700 12px/16px var(--font-text);color:var(--ink-muted);}
+.tp-chips{display:flex;flex-wrap:wrap;gap:var(--space-6);}
+.tp-chips .tp-filter{min-height:36px;}
+.tp-cashcheck{display:flex;align-items:center;gap:var(--space-8);font:600 14px/20px var(--font-text);color:var(--ink);}
+.tp-cashcheck input{width:20px;height:20px;accent-color:var(--brand);}
+.tp-cashsheet .tp-primary[disabled]{opacity:.4;cursor:default;}
+.tp-cashconfirm{display:flex;flex-direction:column;gap:var(--space-8);}
+.tp-batch{display:flex;flex-direction:column;background:var(--surface-sunk);border:1px solid var(--line);border-radius:var(--radius-md);}
+.tp-batch-top{display:flex;justify-content:space-between;align-items:flex-start;gap:var(--space-12);padding:var(--space-12) var(--space-14);}
+.tp-batch-total{flex-shrink:0;font:800 24px/1.1 var(--font-display);}
+.tp-batch-shares{display:flex;flex-direction:column;gap:5px;padding:11px var(--space-14) var(--space-12);}
+.tp-batch-acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-8);padding:0 var(--space-14);}
+.tp-batch-acts .tp-act{min-height:44px;border:0;font-size:13px;cursor:pointer;}
+.tp-batch-done{margin:var(--space-8) var(--space-14) var(--space-14);display:flex;align-items:center;justify-content:center;gap:var(--space-6);}
+.tp-cash-share{align-self:flex-start;}
+.tp-cashday{display:flex;flex-direction:column;}
+.tp-spend{min-height:0;display:flex;align-items:center;gap:var(--space-12);width:100%;text-align:left;padding:10px 2px;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;cursor:pointer;}
+.tp-spend>b{flex-shrink:0;font-size:15px;font-weight:700;}
+
+/* ---- the food card: large, for a cook to read ---- */
+.tp-food{flex:1;overflow:auto;padding:var(--space-24) var(--space-20);display:flex;flex-direction:column;gap:var(--space-20);}
+.tp-food-line{display:flex;flex-direction:column;gap:2px;}
+.tp-food-line b{font:700 26px/1.35 "Noto Sans Thai","Sarabun",var(--font-text);color:var(--ink);}
+.tp-food-line.lead b{font-size:36px;line-height:1.3;}
+.tp-food-line span{font:500 13px/18px var(--font-text);color:var(--ink-muted);}
+
 /* ---- documents: by when you'll need them ---- */
 .tp-docs{display:flex;flex-direction:column;gap:var(--space-8);}
 /* The immigration desk: the one group you'll open with an officer waiting. */
@@ -230,6 +270,15 @@ textarea.tp-input{min-height:92px;padding:var(--space-12) var(--space-14);resize
 .tp-desk .tp-stub{background:var(--surface);}
 .tp-desk .tp-stub .tp-well{background:var(--calm);}
 .tp-desk .tp-prompt{background:var(--surface);}
+.tp-desk .tp-label-row{align-items:center;}
+.tp-desk>.tp-count{margin-top:calc(-1 * var(--space-4));}
+/* Show all: the desk's documents one after another, for someone across a counter. */
+.tp-showall{min-height:0;display:inline-flex;align-items:center;gap:var(--space-6);height:32px;padding:0 var(--space-12);border:0;border-radius:var(--radius-pill);background:var(--brand);color:var(--on-brand);font:700 13px/16px var(--font-text);cursor:pointer;}
+.tp-showfoot{display:flex;flex-direction:column;gap:var(--space-12);padding:var(--space-14) var(--space-20) var(--space-20);border-top:1px solid var(--line);background:var(--surface);}
+.tp-showdots{display:flex;justify-content:center;gap:5px;}
+.tp-showdots i{width:6px;height:6px;border-radius:var(--radius-dot);background:var(--ink);opacity:.18;}
+.tp-showdots i.on{width:18px;opacity:1;background:var(--brand);}
+.tp-shownext{min-height:56px;display:flex;align-items:center;justify-content:center;gap:var(--space-6);padding:0 var(--space-14);}
 .tp-add-doc{display:flex;flex-direction:column;gap:var(--space-8);}
 
 /* ---- day picker: jumping to a day instead of swiping to it ---- */
@@ -329,6 +378,8 @@ ICONS = {  # name: (stroke width, inner markup)
   "activity":   (2,   '<path d="M12 2.5l2.4 6.1 6.1 2.4-6.1 2.4L12 19.5l-2.4-6.1L3.5 11l6.1-2.4z"></path>'),
   "search":     (2,   '<circle cx="11" cy="11" r="6.5"></circle><path d="M16 16l4.5 4.5"></path>'),
   "list":       (2,   '<path d="M8 6.5h12"></path><path d="M8 12h12"></path><path d="M8 17.5h12"></path><path d="M4 6.5h.01M4 12h.01M4 17.5h.01"></path>'),
+  "close":      (2.2, '<path d="M6 6l12 12M18 6L6 18"></path>'),
+  "cash":       (2,   '<rect x="2.5" y="6" width="19" height="12" rx="2"></rect><circle cx="12" cy="12" r="2.6"></circle><path d="M6 9.5h.01M18 14.5h.01"></path>'),
   "clock":      (2,   '<circle cx="12" cy="12" r="8.5"></circle><path d="M12 7.5V12l3 2"></path>'),
   "locate":     (2,   '<circle cx="12" cy="12" r="4"></circle><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"></path>'),
   "passport":   (2,   '<rect x="5" y="2.5" width="14" height="19" rx="2"></rect><circle cx="12" cy="10" r="3.2"></circle><path d="M8.5 16.5h7"></path>'),
@@ -648,7 +699,7 @@ def stay(nights="2 nights"):
 TABS = ('<nav class="tp-tabs" aria-label="Sections">'
         '<button type="button" class="tp-tab" aria-current="page">Now</button>'
         '<button type="button" class="tp-tab">Trip</button>'
-        '<button type="button" class="tp-tab">Tickets</button></nav>')
+        '<button type="button" class="tp-tab">Tickets &amp; docs</button></nav>')
 
 # ---------------------------------------------------------------- writer
 def page(title, marker, body, pad=True):
@@ -1018,6 +1069,103 @@ One thing you want to do in a place: a restaurant from a friend, a temple from a
 - Don't keep the link it came from. You saved the place, not the reel.
 """)
 
+
+CASH_FOUR = ["Shlok", "Aditi", "Rohan", "Kabir"]
+
+def chips_row(names, pressed=(), tick=False):
+    return '<div class="tp-chips">' + "".join(
+        f'<button type="button" class="tp-filter" aria-pressed="{"true" if n in pressed else "false"}">'
+        f'{icon("tick",13) if tick and n in pressed else ""}{n}</button>' for n in names) + '</div>'
+
+def cash_row(total="฿2,000", meta="Buckets, Full Moon entry", count="2 spends"):
+    return ('<div class="tp-label-row"><span class="tp-label">Cash</span>'
+            f'<span class="tp-count">{count}</span></div>'
+            '<div class="tp-cashrow"><button type="button" class="tp-cashrow-hit" aria-label="All cash on the trip"></button>'
+            f'<span class="tp-well">{icon("cash")}</span>'
+            f'<span class="tp-lines"><span class="tp-cash-total">{total}</span><span class="tp-meta">{meta}</span></span>'
+            f'<button type="button" class="tp-head-add" aria-label="Log cash">{icon("add",20)}</button></div>')
+
+write("CashRow", '<!-- @dsCard group="Cash" height=250 width=390 subtitle="The foot of every day: today\'s cash, and a +" -->',
+  '<div class="tp-root tp-sheet" style="margin:0;">' + cash_row()
+  + '<div class="tp-rule" aria-hidden="true"></div><span class="tp-label">Cash</span>'
+  + prompt("cash", "Spent cash?", "Note how much, and Splitwise gets it later in one go") + '</div>',
+  """# CashRow
+
+What a day screen gains, last in the sheet: the cash spent that day, and a **+** to log the next.
+
+**Provide:** the day's spends, the trip's currency and timezone.
+
+- The total is the point, in the display face. Under it, what the money went on, newest first: two names, then "and 3 more".
+- **The + logs a spend** on that day, straight to the keypad. Tapping anywhere else on the row opens the trip's cash (see **CashScreen**).
+- A spend belongs to the day it happened **in the trip's timezone** — the songthaew at 03:10 is the next day's, as the calendar says.
+- No cash yet is a quiet prompt, *Spent cash?*, never a warning. Most days have none.
+- It sits last: the stay and the saves are the day; cash is a note you make as you go.
+""", pad=False)
+
+write("CashSheet", '<!-- @dsCard group="Cash" height=640 width=390 subtitle="Two taps and an amount" -->',
+  '<div class="tp-root" style="position:relative;width:390px;height:640px;background:rgba(16,37,41,.45);display:flex;align-items:flex-end;">'
+  + '<form class="tp-go tp-cashsheet"><div class="tp-grab" aria-hidden="true"></div>'
+  + '<span class="tp-label">Cash &middot; Sat 26 Sep</span>'
+  + '<label class="tp-amount"><span>฿</span><input type="text" value="800" aria-label="How much"></label>'
+  + '<div class="tp-cashfield"><span class="tp-cashlabel">What</span>'
+  + chips_row(["Buckets", "Songthaew", "Food", "Entry"], pressed=("Entry",))[:-6]
+  + f'<button type="button" class="tp-filter" aria-pressed="false">{icon("add",14)}Other</button></div></div>'
+  + '<div class="tp-cashfield"><span class="tp-cashlabel">Paid by</span>' + chips_row(CASH_FOUR, pressed=("Shlok",)) + '</div>'
+  + '<div class="tp-cashfield"><span class="tp-cashlabel">For &middot; everyone, ฿200 each</span>' + chips_row(CASH_FOUR, pressed=CASH_FOUR, tick=True) + '</div>'
+  + '<button type="submit" class="tp-primary">Log it</button></form></div>',
+  """# CashSheet
+
+Logging cash: two taps and an amount, with no signal needed. A sheet over the day, like the GoSheet — back closes it.
+
+**Provide:** the day, the trip's travellers and currency, and the recent spends for their names.
+
+- **The amount comes first, with the keypad already up**, in the trip country's currency. Nothing else is required: an amount alone is a spend.
+- **What** is one tap from the last few things you named, then *Food*, *Drinks*, *Taxi*, *Entry*. *Other* types a new one.
+- **Paid by** is you unless you change it; **For** is everyone unless you tap someone off — for "sometimes I paid for just two". The label says how it splits: *everyone, ฿200 each*.
+- One traveller, or none named: no Paid by, no For. It's just your cash.
+- Editing the same sheet adds *Already in Splitwise* and, apart from the save, *Delete this spend* — which asks first and names what goes.
+- A spend logged today takes the moment it's logged. One added from an earlier day's screen is that day's, at midday.
+""", pad=False)
+
+write("CashScreen", '<!-- @dsCard group="Cash" height=1080 width=390 subtitle="Into Splitwise as one entry per payer" -->',
+  '<div style="width:390px;display:flex;flex-direction:column;">'
+  + '<div class="tp-root"><div class="tp-head">'
+  + f'<button type="button" class="tp-back" aria-label="Back">{icon("prev",20)}</button>'
+  + '<span class="tp-lines"><span class="tp-head-title">Cash</span>'
+  + '<span class="tp-meta">฿2,800 on the trip &middot; 5 spends</span></span>'
+  + f'<button type="button" class="tp-head-add" aria-label="Log cash">{icon("add",20)}</button></div></div>'
+  + '<div class="tp-root tp-screen">'
+  + '<div class="tp-label-row"><span class="tp-label">Not in Splitwise yet</span><span class="tp-count">5 spends</span></div>'
+  + '<div class="tp-batch"><div class="tp-batch-top"><span class="tp-lines"><span class="tp-item">Cash &middot; 26 Sep&ndash;28 Sep</span>'
+  + '<span class="tp-meta">Paid by Shlok &middot; 5 spends</span></span><span class="tp-batch-total">฿2,800</span></div>'
+  + '<div class="tp-perf" aria-hidden="true"></div><div class="tp-batch-shares">'
+  + '<span class="tp-meta">In Splitwise: split by exact amounts</span>'
+  + "".join(f'<div class="tp-fact"><span>{n}</span><b>{a}</b></div>' for n, a in
+            [("Shlok", "฿880"), ("Aditi", "฿720"), ("Rohan", "฿600"), ("Kabir", "฿600")])
+  + '</div><div class="tp-batch-acts">'
+  + f'<button type="button" class="tp-act">{icon("copy",16)}Copy details</button>'
+  + f'<a class="tp-act" href="#">{icon("link",16)}Open Splitwise</a></div>'
+  + f'<button type="button" class="tp-primary tp-batch-done">{icon("tick",18)}Done, it&rsquo;s in Splitwise</button></div>'
+  + f'<button type="button" class="tp-share tp-cash-share">{icon("share",16)}Share</button>'
+  + '<div class="tp-cashday"><div class="tp-label-row"><span class="tp-label">Sat 26 Sep</span><span class="tp-count">฿2,000</span></div>'
+  + "".join(f'<button type="button" class="tp-spend"><span class="tp-lines"><span class="tp-item">{w}</span>'
+            f'<span class="tp-meta">paid by Shlok &middot; for {f}</span></span><b>{a}</b></button>'
+            for w, f, a in [("Buckets", "all 4", "฿1,200"), ("Full Moon entry", "all 4", "฿800")])
+  + '</div></div></div>',
+  """# CashScreen
+
+The trip's cash, and the hand-off to Splitwise. Reached from any day's cash row.
+
+**Provide:** every spend, the travellers, the currency and timezone.
+
+- **Not in Splitwise yet** comes first: everything not yet entered, as **one expense per payer** — Splitwise's free plan caps expenses a day, so this is the fewest there can be.
+- Each batch shows its days, its total, and **each person's exact share**, worked out to the satang with any leftover on the payer, so the shares always add up — Splitwise refuses an exact split that doesn't.
+- **Copy details** puts the itemised list on the clipboard for Splitwise's notes. **Open Splitwise** opens the app, or its store page. **Done** marks the batch as entered; it stays in the list with an *In Splitwise* chip, and editing a spend can undo it.
+- **Share** sends the same summary to the group's WhatsApp.
+- Then every spend, by day, newest first; tapping one edits it.
+- Not here, on purpose: card spends, budgets, charts, conversion, settling up. Splitwise does those.
+""", pad=False)
+
 write("SavedSection", '<!-- @dsCard group="Saved" height=240 width=390 subtitle="On a day, and before anything is saved" -->',
   '<div class="tp-root tp-sheet" style="margin:0;">' + saved_section()
   + '<div class="tp-rule" aria-hidden="true"></div>' + saved_empty("Phuket") + '</div>',
@@ -1161,16 +1309,18 @@ Adding a place. Capture is the step every personal travel tool dies on: if this 
 - Editing a saved place is this same form, with Remove at the bottom.
 """, pad=False)
 
-write("Documents", '<!-- @dsCard group="Screens" height=1500 width=390 subtitle="Every document, by when you will need it" -->',
+write("Documents", '<!-- @dsCard group="Screens" height=1640 width=390 subtitle="Tickets & docs: tickets first, then every document" -->',
   '<div style="width:390px;display:flex;flex-direction:column;">'
-  + '<div class="tp-root"><div class="tp-head">'
-  + f'<button type="button" class="tp-back" aria-label="Back">{icon("prev",20)}</button>'
-  + '<span class="tp-lines"><span class="tp-head-title">Documents</span>'
-  + '<span class="tp-meta">Thailand &middot; 25 Sep &ndash; 4 Oct</span></span></div></div>'
   + '<div class="tp-root tp-screen">'
+  + '<h1 style="margin:0;font:800 24px/1.15 var(--font-display)">Tickets &amp; docs</h1>'
+  + '<span class="tp-label">Fri 25 Sep &middot; Bangalore &rarr; Surat Thani</span>'
+  + ticket("flight", "IndiGo", "6E 1049", "BLR", "23:55", "HKT", "05:10", "PNR", "[PNR]")
+  + '<span class="tp-label">Sun 4 Oct &middot; Bangkok &rarr; Bangalore</span>'
+  + ticket("flight", "IndiGo", "6E 1050", "BKK", "21:40", "BLR", "00:35", "PNR", "[PNR]")
   + '<div class="tp-desk">'
-  + '<div class="tp-label-row"><span class="tp-label">At immigration</span>'
-    '<span class="tp-count">Phuket &middot; Fri 25 Sep</span></div>'
+  + '<div class="tp-label-row"><span class="tp-label">At the desk</span>'
+    f'<button type="button" class="tp-showall">{icon("passport",15)}Show all</button></div>'
+  + '<span class="tp-count">Check-in and immigration &middot; Phuket &middot; Fri 25 Sep</span>'
   + doc_row("passport", "Passport &middot; Shlok", "passport-photo-page.jpg")
   + doc_row("passport", "Passport &middot; Aditi", "The photo page, as a photo or a PDF", filled=False)
   + doc_row("arrival", "Arrival card (TDAC) &middot; Shlok", "tdac-confirmation.pdf")
@@ -1189,31 +1339,80 @@ write("Documents", '<!-- @dsCard group="Screens" height=1500 width=390 subtitle=
       doc_row("bed", "Surat Thani", "Blu Monkey Hub")
       + doc_row("bed", "Koh Phangan", "The booking confirmation for Villa Archie", filled=False)
       + doc_row("bed", "Phuket", "The booking confirmation", filled=False))
-  + group("Travel", "",
-      '<p class="tp-meta" style="margin:0">Added on each hop&rsquo;s own screen.</p>'
-      + stub("flight", "IndiGo &middot; Bangalore &rarr; Phuket", "E-ticket, 2 boarding passes", chip=None)
-      + stub("ferry", "Lomprayah &middot; Surat Thani &rarr; Koh Phangan", "E-ticket", chip=None)
-      + stub("van", "Van &middot; Koh Phangan &rarr; Phuket", "Nothing attached yet", chip=None))
   + '</div>'
   + '<div class="tp-root" style="padding:20px;border-top:1px solid var(--line);">'
   + '<span class="tp-label" style="display:block;margin-bottom:8px">The door on day one</span>'
-  + stub("passport", "At immigration", "Passport, arrival card, onward ticket and first night", chip=None)
-  + '</div></div>',
+  + stub("passport", "At the desk", "Passport, arrival card, onward ticket and first night", chip=None)
+  + '</div>' + TABS.replace(' aria-current="page">Now', '>Now').replace('class="tp-tab">Tickets', 'class="tp-tab" aria-current="page">Tickets') + '</div>',
   """# Documents
 
-Every document on the trip, in one place, organised by **when you'll need it** rather than by what kind of file it is.
+The third tab, **Tickets & docs**: everything you show someone, in the tab you reach for. Documents are organised by **when you'll need them**, not by what kind of file they are.
 
 **Provide:** the trip, its stays and legs, its travellers, and every uploaded document.
 
-- **At immigration comes first**, in a calm panel: a passport and an arrival card for each traveller, the onward ticket, the first night's booking. It's the order an officer asks in, and the one screen you'll open with someone waiting.
-- That group **stores nothing**. The onward ticket is the flight home's e-ticket; the first night is the first stay's booking. They live where they belong and show here as well, so nothing is uploaded twice. Adding one from here puts it where it belongs.
-- **Empty is a prompt that says where to get it**, never a warning: "Filed online within 3 days of landing". The icon is the kind even when empty, so a column of empty slots still says what each one is — never a generic upload arrow.
+- **Tickets come first, exactly as they've always been**: every hop with details, by leg, times and reference at a glance. Tapping one opens its ticket screen, where its e-ticket and boarding passes are added. Nothing here ever moves behind an extra tap.
+- **At the desk** follows, in a calm panel: a passport and an arrival card for each traveller, the onward ticket, the first night's booking — the order an officer asks in. Check-in counters ask for the same set, so it's named for both.
+- That group **stores nothing**. The onward ticket is the flight home's e-ticket; the first night is the first stay's booking. They live where they belong and show here as well, so nothing is uploaded twice.
+- **Show all** opens the filled desk documents one after another (see **ShowMode**), so the agent can page through without handing the phone back.
+- **Empty is a prompt that says where to get it**, never a warning. The icon is the kind even when empty.
 - A passport, an arrival card and a licence are **each traveller's**. A solo trip reads "Passport", never "Passport · you".
 - A **visa** appears once uploaded. An empty visa slot would suggest you need one, and for most trips you don't.
 - **Something else** takes a name first, so it reads "Scooter rental agreement", not IMG_2031.
-- **Travel** is view only. A hop's documents are added on its own screen, where the boarding-pass slots are; this list is the index.
-- **Two doors**: a row on the Trip tab, always there; and on the first day, an *At immigration* row under the journey — you land, the app opens on today, and the desk is one tap away.
-- Every document is kept on the phone once seen. Immigration is where you won't have signal.
+- **Two doors**: the tab, always there; and on the first day, an *At the desk* row under the journey that opens it.
+- Every document is copied to the phone whenever the trip loads with signal, so the desk opens with none.
+""", pad=False)
+
+
+FOOD_TH = [("ไม่กินเนื้อสัตว์", "I don't eat meat"), ("ไม่ใส่หมู ไก่ เนื้อ", "No pork, chicken or beef"),
+           ("ไม่ใส่ปลา กุ้ง ปลาหมึก อาหารทะเล", "No fish, prawns, squid or seafood"),
+           ("ไม่ใส่น้ำปลา ซอสหอยนางรม กะปิ", "No fish sauce, oyster sauce or shrimp paste"),
+           ("ไข่และนมกินได้", "Eggs and milk are fine"), ("ขอบคุณ", "Thank you")]
+
+write("FoodCard", '<!-- @dsCard group="Screens" height=640 width=390 subtitle="Turned round for the cook" -->',
+  '<div class="tp-root" style="width:390px;height:640px;display:flex;flex-direction:column;background:var(--surface);">'
+  + '<div class="tp-head">'
+  + f'<button type="button" class="tp-back" aria-label="Back">{icon("prev",20)}</button>'
+  + '<span class="tp-lines"><span class="tp-head-title">Food: no meat</span>'
+  + '<span class="tp-meta">Turn the phone round for the cook</span></span></div>'
+  + '<div class="tp-food">' + "".join(
+      f'<div class="tp-food-line{" lead" if i == 0 else ""}"><b lang="th">{th}</b><span>{en}</span></div>'
+      for i, (th, en) in enumerate(FOOD_TH)) + '</div></div>',
+  """# FoodCard
+
+A card to turn round and show at every place to eat: what you don't eat, in the country's language, large. Shown like a document — full screen, the screen kept on.
+
+**Provide:** the trip's country. A country without a card gets no row.
+
+- **The country's language, large, for the cook; English underneath, small, for you.** The first line says it all; the rest are the specifics a kitchen needs.
+- It names what hides: fish sauce, oyster sauce and shrimp paste are in dishes that look vegetarian. And it says what's fine — eggs and milk — so a dish isn't stripped further than it needs.
+- No pronoun or polite particle, so it reads the same whoever holds it.
+- It lives in **For the road** on the Tickets & docs tab, with the other things you show people.
+- Reading labels stays with Google Translate's camera, which already does it.
+- Have the wording checked by a native speaker before relying on it. A wrong card is worse than none.
+""", pad=False)
+
+write("ShowMode", '<!-- @dsCard group="Screens" height=700 width=390 subtitle="The desk, one document after another" -->',
+  '<div class="tp-root" style="position:relative;width:390px;height:700px;display:flex;flex-direction:column;">'
+  + '<div class="tp-head">'
+  + f'<button type="button" class="tp-back" aria-label="Close">{icon("close",20)}</button>'
+  + '<span class="tp-lines"><span class="tp-head-title">Passport &middot; Shlok</span>'
+  + '<span class="tp-meta">At the desk &middot; 1 of 6</span></span></div>'
+  + '<div class="tp-viewer-body" style="flex:1;justify-content:center;background:var(--surface-sunk);">'
+  + '<div style="width:100%;aspect-ratio:1.42;border:1px solid var(--line);border-radius:var(--radius-dot);background:#FFFFFF;'
+    'display:flex;align-items:center;justify-content:center;color:var(--ink-muted);font-size:13px">The photo page you uploaded</div></div>'
+  + '<div class="tp-showfoot"><div class="tp-showdots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i><i></i></div>'
+  + f'<button type="button" class="tp-primary tp-shownext">Next: Passport &middot; Aditi{icon("next",18)}</button></div>'
+  + '</div>',
+  """# ShowMode
+
+The document viewer, paging through a set — the desk's passports, arrival cards, onward ticket and first night — for someone across a counter.
+
+**Provide:** the set, in order, and where you are in it.
+
+- The header names the document and where it sits: *At the desk · 1 of 6*. The back button is a close: one tap ends it, as does the phone's back gesture.
+- **Next names what's next**, big enough for a stranger to press: *Next: Passport · Aditi*. On the last one it reads *Done*. A swipe either way pages too.
+- **No Remove in show mode.** Someone else is holding the phone; nothing they can tap deletes anything.
+- Empty slots are skipped. The screen stays on, as it does for any file.
 """, pad=False)
 
 write("DayPicker",'<!-- @dsCard group="Screens" height=780 width=390 subtitle="Ten days, and where each one puts you" -->',
@@ -1279,11 +1478,11 @@ The white surface that rises over the poster and holds the day's facts, with its
 - Don't nest a card inside a card; each block has a fill or a border, never both plus a shadow.
 """)
 
-write("TabBar", '<!-- @dsCard group="Structure" height=64 width=390 subtitle="Now · Trip · Tickets" -->',
+write("TabBar", '<!-- @dsCard group="Structure" height=64 width=390 subtitle="Now · Trip · Tickets & docs" -->',
   TABS,
   """# TabBar
 
-The three places in the app: **Now** (one screen per day), **Trip** (the whole route as a line) and **Tickets** (every leg with details).
+The three places in the app: **Now** (one screen per day), **Trip** (the whole route as a line) and **Tickets & docs** (every leg with details, then every document — what you show someone).
 
 - The app always opens on Now, never on the tab you left.
 - The current tab takes a `brand` top rule and `brand` text; the others are `ink-muted`.

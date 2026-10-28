@@ -124,11 +124,12 @@ describe("the closest save still to go", () => {
   it("skips places you've been and places with nowhere to pin", () => {
     const been = { ...WAT_PHO, visitedAt: "2026-10-02T09:00:00+07:00" };
     const idea = { id: "massage" };
-    expect(closestOther(GRAND_PALACE, [been, idea, WAT_ARUN])?.save.id).toBe("wa");
+    type Save = { id: string; lat?: number; lng?: number; visitedAt?: string };
+    expect(closestOther<Save>(GRAND_PALACE, [been, idea, WAT_ARUN])?.save.id).toBe("wa");
   });
 
   it("is nothing when nothing else is left", () => {
     expect(closestOther(GRAND_PALACE, [GRAND_PALACE])).toBeNull();
-    expect(closestOther(GRAND_PALACE, [])).toBeNull();
+    expect(closestOther(GRAND_PALACE, [] as (typeof GRAND_PALACE)[])).toBeNull();
   });
 });

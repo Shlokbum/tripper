@@ -177,9 +177,12 @@ Scope confirmed by the owner on 2026-09-21.
 - **C6–C8** — share-to-save capture, walkable clusters, map view
 - **G2** — ask-your-trip natural language
 
-### Cut
-- **F · Money** — the owner already uses a dedicated bill-splitting app. Not worth
-  rebuilding, and four-way splitting is exactly what those apps are for.
+### Cut, then narrowed back in
+- **F · Money** — the owner already uses a dedicated bill-splitting app, and
+  four-way splitting is exactly what those apps are for, so it stays cut. The
+  Thailand trip found the gap that app leaves: **cash**, which nobody
+  remembered. Tripper now captures cash and hands Splitwise one entry per payer
+  (ADR 0006). Splitting, settling, cards, budgets and charts stay out.
 
 ### Explicit non-goals
 In-app booking · itinerary optimization · a recommendation engine · social

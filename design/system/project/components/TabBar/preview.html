@@ -1,4 +1,4 @@
-<!-- @dsCard group="Structure" height=64 width=390 subtitle="Now · Trip · Tickets" -->
+<!-- @dsCard group="Structure" height=64 width=390 subtitle="Now · Trip · Tickets & docs" -->
 <!doctype html>
 <html lang="en">
 <head>
@@ -228,6 +228,46 @@ textarea.tp-input{min-height:92px;padding:var(--space-12) var(--space-14);resize
 /* Two apps side by side; one fills the row rather than sitting half-width. */
 .tp-go-apps{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:var(--space-8);}
 
+/* ---- cash: logged in seconds, handed to Splitwise in one go ---- */
+.tp-cashrow{position:relative;display:flex;align-items:center;gap:var(--space-12);padding:10px 10px 10px var(--space-14);border-radius:var(--radius-md);background:var(--surface-sunk);border:1px solid var(--line);}
+.tp-cashrow-hit{position:absolute;inset:0;z-index:0;min-height:0;border:0;padding:0;background:transparent;border-radius:inherit;cursor:pointer;}
+.tp-cashrow>*{pointer-events:none;}
+.tp-cashrow .tp-cashrow-hit,.tp-cashrow .tp-head-add{position:relative;pointer-events:auto;}
+.tp-cashrow .tp-cashrow-hit{position:absolute;}
+.tp-cashrow .tp-head-add{z-index:1;}
+.tp-cash-total{font-family:var(--font-display);font-size:18px;line-height:1.2;font-weight:700;}
+.tp-cashsheet{max-height:92vh;overflow-y:auto;}
+.tp-amount{display:flex;align-items:baseline;gap:var(--space-6);font-family:var(--font-display);font-weight:800;color:var(--ink);border-bottom:2px solid var(--brand);padding-bottom:var(--space-4);}
+.tp-amount span{font-size:26px;color:var(--ink-muted);}
+.tp-amount input{flex:1;min-width:0;border:0;outline:0;padding:0;background:transparent;font:800 42px/1.1 var(--font-display);color:var(--ink);}
+.tp-amount input::placeholder{color:var(--line-dashed);}
+.tp-cashfield{display:flex;flex-direction:column;gap:var(--space-8);}
+.tp-cashlabel{font:700 12px/16px var(--font-text);color:var(--ink-muted);}
+.tp-chips{display:flex;flex-wrap:wrap;gap:var(--space-6);}
+.tp-chips .tp-filter{min-height:36px;}
+.tp-cashcheck{display:flex;align-items:center;gap:var(--space-8);font:600 14px/20px var(--font-text);color:var(--ink);}
+.tp-cashcheck input{width:20px;height:20px;accent-color:var(--brand);}
+.tp-cashsheet .tp-primary[disabled]{opacity:.4;cursor:default;}
+.tp-cashconfirm{display:flex;flex-direction:column;gap:var(--space-8);}
+.tp-batch{display:flex;flex-direction:column;background:var(--surface-sunk);border:1px solid var(--line);border-radius:var(--radius-md);}
+.tp-batch-top{display:flex;justify-content:space-between;align-items:flex-start;gap:var(--space-12);padding:var(--space-12) var(--space-14);}
+.tp-batch-total{flex-shrink:0;font:800 24px/1.1 var(--font-display);}
+.tp-batch-shares{display:flex;flex-direction:column;gap:5px;padding:11px var(--space-14) var(--space-12);}
+.tp-batch-acts{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:var(--space-8);padding:0 var(--space-14);}
+.tp-batch-acts .tp-act{min-height:44px;border:0;font-size:13px;cursor:pointer;}
+.tp-batch-done{margin:var(--space-8) var(--space-14) var(--space-14);display:flex;align-items:center;justify-content:center;gap:var(--space-6);}
+.tp-cash-share{align-self:flex-start;}
+.tp-cashday{display:flex;flex-direction:column;}
+.tp-spend{min-height:0;display:flex;align-items:center;gap:var(--space-12);width:100%;text-align:left;padding:10px 2px;border:0;border-bottom:1px solid var(--line);background:transparent;color:var(--ink);font:inherit;cursor:pointer;}
+.tp-spend>b{flex-shrink:0;font-size:15px;font-weight:700;}
+
+/* ---- the food card: large, for a cook to read ---- */
+.tp-food{flex:1;overflow:auto;padding:var(--space-24) var(--space-20);display:flex;flex-direction:column;gap:var(--space-20);}
+.tp-food-line{display:flex;flex-direction:column;gap:2px;}
+.tp-food-line b{font:700 26px/1.35 "Noto Sans Thai","Sarabun",var(--font-text);color:var(--ink);}
+.tp-food-line.lead b{font-size:36px;line-height:1.3;}
+.tp-food-line span{font:500 13px/18px var(--font-text);color:var(--ink-muted);}
+
 /* ---- documents: by when you'll need them ---- */
 .tp-docs{display:flex;flex-direction:column;gap:var(--space-8);}
 /* The immigration desk: the one group you'll open with an officer waiting. */
@@ -235,6 +275,15 @@ textarea.tp-input{min-height:92px;padding:var(--space-12) var(--space-14);resize
 .tp-desk .tp-stub{background:var(--surface);}
 .tp-desk .tp-stub .tp-well{background:var(--calm);}
 .tp-desk .tp-prompt{background:var(--surface);}
+.tp-desk .tp-label-row{align-items:center;}
+.tp-desk>.tp-count{margin-top:calc(-1 * var(--space-4));}
+/* Show all: the desk's documents one after another, for someone across a counter. */
+.tp-showall{min-height:0;display:inline-flex;align-items:center;gap:var(--space-6);height:32px;padding:0 var(--space-12);border:0;border-radius:var(--radius-pill);background:var(--brand);color:var(--on-brand);font:700 13px/16px var(--font-text);cursor:pointer;}
+.tp-showfoot{display:flex;flex-direction:column;gap:var(--space-12);padding:var(--space-14) var(--space-20) var(--space-20);border-top:1px solid var(--line);background:var(--surface);}
+.tp-showdots{display:flex;justify-content:center;gap:5px;}
+.tp-showdots i{width:6px;height:6px;border-radius:var(--radius-dot);background:var(--ink);opacity:.18;}
+.tp-showdots i.on{width:18px;opacity:1;background:var(--brand);}
+.tp-shownext{min-height:56px;display:flex;align-items:center;justify-content:center;gap:var(--space-6);padding:0 var(--space-14);}
 .tp-add-doc{display:flex;flex-direction:column;gap:var(--space-8);}
 
 /* ---- day picker: jumping to a day instead of swiping to it ---- */
@@ -303,6 +352,6 @@ textarea.tp-input{min-height:92px;padding:var(--space-12) var(--space-14);resize
 </style>
 </head>
 <body>
-<div class="tp-root" style="padding:0;background:var(--surface);"><nav class="tp-tabs" aria-label="Sections"><button type="button" class="tp-tab" aria-current="page">Now</button><button type="button" class="tp-tab">Trip</button><button type="button" class="tp-tab">Tickets</button></nav></div>
+<div class="tp-root" style="padding:0;background:var(--surface);"><nav class="tp-tabs" aria-label="Sections"><button type="button" class="tp-tab" aria-current="page">Now</button><button type="button" class="tp-tab">Trip</button><button type="button" class="tp-tab">Tickets &amp; docs</button></nav></div>
 </body>
 </html>

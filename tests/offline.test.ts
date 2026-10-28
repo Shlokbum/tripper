@@ -21,12 +21,13 @@ const trip = { id: "t1", name: "Thailand", countryCode: "TH", startDate: "2026-0
 
 const server: Loaded = {
   state: { trip: { ...trip, name: "From the server" }, stays: [stay], legFills: {} },
-  docs: [], saves: [],
+  docs: [], saves: [], cash: [],
 };
 
 const kept = (patch: Partial<Mirror> = {}): Mirror => ({
-  trip: { ...trip, name: "From the phone" }, stays: [stay], legFills: {}, docs: [], saves: [],
-  syncedAt: "2026-09-23T08:44:00Z", tripUnsaved: false, savesUnsaved: false, dropped: [], ...patch,
+  trip: { ...trip, name: "From the phone" }, stays: [stay], legFills: {}, docs: [], saves: [], cash: [],
+  syncedAt: "2026-09-23T08:44:00Z", tripUnsaved: false, savesUnsaved: false, dropped: [],
+  cashUnsaved: false, droppedCash: [], ...patch,
 });
 
 describe("the copy on the phone", () => {
@@ -69,6 +70,18 @@ describe("the copy on the phone", () => {
     const [kept, garbled] = readMirror()!.saves;
     expect(kept.hours).toEqual(hours);
     expect(garbled).not.toHaveProperty("hours");
+  });
+
+  // Cash is logged where there's least signal: the Full Moon Party, the islands.
+  it("keeps cash logged without signal, and counts it as waiting to be sent", () => {
+    const spend = { id: "c1", tripId: "t1", amount: 800, currency: "THB", what: "Entry", paidBy: "Shlok",
+                    at: "2026-09-26T20:00:00+07:00", createdAt: "2026-09-26T20:00:00+07:00" };
+    writeMirror({ trip, cash: [spend, { ...spend, id: "c2", amount: "lots" } as never], cashUnsaved: true });
+    const m = readMirror()!;
+    expect(m.cash).toEqual([spend]);
+    expect(hasUnsaved(m)).toBe(true);
+    writeMirror({ cashUnsaved: false, droppedCash: [spend] });
+    expect(hasUnsaved(readMirror())).toBe(true);
   });
 
   it("survives a corrupt copy and a full phone", () => {

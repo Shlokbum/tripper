@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { getStore, needs0009, newId } from "../lib/store";
-import type { SavedPlace, Stay } from "../lib/types";
+import type { CashSpend, SavedPlace, Stay } from "../lib/types";
 
 // No Supabase env in the test runner, so getStore() gives the local
 // implementation — the one that has to keep working when nothing is configured.
@@ -282,6 +282,32 @@ describe("saved places, on this device", () => {
     const store = getStore();
     await expect(store.putSave(base)).resolves.toBeTruthy();
     expect(await store.listSaves("t1")).toEqual([]);
+  });
+});
+
+describe("cash, on this device", () => {
+  beforeEach(() => { vi.unstubAllGlobals(); });
+  const spend: CashSpend = { id: "c1", tripId: "t1", amount: 240, currency: "THB", what: "Pad thai",
+                             paidBy: "Shlok", forWhom: ["Shlok", "Aditi"], at: "2026-09-27T13:00:00+07:00",
+                             createdAt: "2026-09-27T13:00:05+07:00" };
+
+  it("round-trips every field, and updates in place", async () => {
+    install(fakeStorage());
+    const store = getStore();
+    await store.putCash([spend]);
+    expect(await store.listCash("t1")).toEqual([spend]);
+    await store.putCash([{ ...spend, enteredAt: "2026-09-29T09:00:00Z" }]);
+    const all = await store.listCash("t1");
+    expect(all).toHaveLength(1);
+    expect(all[0].enteredAt).toBe("2026-09-29T09:00:00Z");
+  });
+
+  it("keeps one trip's cash out of another's, and removes one alone", async () => {
+    install(fakeStorage());
+    const store = getStore();
+    await store.putCash([spend, { ...spend, id: "c2" }, { ...spend, id: "c3", tripId: "t2" }]);
+    await store.removeCash(spend);
+    expect((await store.listCash("t1")).map((c) => c.id)).toEqual(["c2"]);
   });
 });
 

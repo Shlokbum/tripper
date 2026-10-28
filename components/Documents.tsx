@@ -1,18 +1,20 @@
 "use client";
 
 // Every document on the trip, by when you'll need it — design/system Documents.
+// They sit under the tickets in the Tickets & docs tab, the tab you reach for.
 //
-// The first group is the immigration desk: the one screen you'll open with an
-// officer waiting and, likely, no signal. It stores nothing of its own — the
+// The first group is the desk: check-in and immigration ask for the same set,
+// often with someone waiting and no signal. It stores nothing of its own — the
 // onward ticket is the flight home's e-ticket, the first night is the first
-// stay's booking — so adding one here puts it where it belongs.
+// stay's booking — so adding one here puts it where it belongs. Show all pages
+// through the filled ones without handing the phone back.
 
 import { useRef, useState } from "react";
 import type { Leg } from "@/lib/chain";
 import { dayName, formatShort } from "@/lib/dates";
-import { immigration, staySlots, travelRows, tripSlots, type Slot, type Target } from "@/lib/docs";
+import { immigration, showSequence, staySlots, tripSlots, type Shown, type Slot, type Target } from "@/lib/docs";
 import type { DocKind, Stay, Trip, TripDoc } from "@/lib/types";
-import { Icon, MODE_ICON, type IconName } from "./Icons";
+import { Icon, type IconName } from "./Icons";
 
 /** The kind is the icon, filled or empty — a column of empty slots still says what each is. */
 const ICON: Record<DocKind, IconName> = {
@@ -21,84 +23,70 @@ const ICON: Record<DocKind, IconName> = {
   eticket: "flight", boarding: "flight", ticket: "file",
 };
 
-export default function Documents({ trip, stays, legs, docs, onBack, onAdd, onView, onOpenHop, onOpenLeg }: {
+export default function DocSections({ trip, stays, legs, docs, onAdd, onView, onOpenLeg, onShowDesk, onShowFood }: {
   trip: Trip | null;
   stays: Stay[];
   legs: Leg[];
   docs: TripDoc[];
-  onBack: () => void;
   onAdd: (target: Target, file: File) => Promise<void>;
   onView: (doc: TripDoc, title: string) => void;
-  onOpenHop: (hopId: string) => void;
   onOpenLeg: (key: string) => void;
+  /** Show mode: every filled desk document, one after another. */
+  onShowDesk: (set: Shown[]) => void;
+  /** The food card, on a trip to a country that has one. */
+  onShowFood?: () => void;
 }) {
   const desk = immigration(trip, stays, legs, docs);
   const road = tripSlots(trip, docs);
   const beds = staySlots(stays, docs);
-  const travel = travelRows(legs, docs);
-  const span = trip ? `${formatShort(trip.startDate)} – ${formatShort(trip.endDate)}` : "";
   const when = desk.date ? `${dayName(desk.date)} ${formatShort(desk.date)}` : "";
+  const set = showSequence(desk.slots);
 
   const row = (s: Slot) => (
     <SlotRow key={s.key} slot={s} onAdd={onAdd} onView={onView} onOpenLeg={onOpenLeg} />
   );
 
   return (
-    <div className="tp-root documents">
-      <div className="tp-head">
-        <button type="button" className="tp-back" aria-label="Back" onClick={onBack}>
-          <Icon name="prev" size={20} />
-        </button>
-        <span className="tp-lines">
-          <span className="tp-head-title">Documents</span>
-          {trip && <span className="tp-meta">{[trip.name, span].filter(Boolean).join(" · ")}</span>}
-        </span>
+    <>
+      <div className="tp-desk" id="at-the-desk">
+        <div className="tp-label-row">
+          <span className="tp-label">At the desk</span>
+          {set.length > 0 && (
+            <button type="button" className="tp-showall" onClick={() => onShowDesk(set)}>
+              <Icon name="passport" size={15} />Show all
+            </button>
+          )}
+        </div>
+        <span className="tp-count">{["Check-in and immigration", desk.place, when].filter(Boolean).join(" · ")}</span>
+        {desk.slots.map(row)}
       </div>
 
-      <div className="tp-screen">
-        <div className="tp-desk">
+      <div className="tp-label-row"><span className="tp-label">For the road</span></div>
+      <div className="tp-docs">
+        {road.map(row)}
+        {onShowFood && (
+          <button type="button" className="tp-stub" onClick={onShowFood}>
+            <span className="tp-well"><Icon name="food" /></span>
+            <span className="tp-lines">
+              <span className="tp-item">Food: no meat</span>
+              <span className="tp-meta">In Thai, to show the cook</span>
+            </span>
+            <span className="tp-chip brand">Show</span>
+          </button>
+        )}
+        <SomethingElse onAdd={onAdd} />
+      </div>
+
+      {beds.length > 0 && (
+        <>
           <div className="tp-label-row">
-            <span className="tp-label">At immigration</span>
-            <span className="tp-count">{[desk.place, when].filter(Boolean).join(" · ")}</span>
+            <span className="tp-label">Stays</span>
+            <span className="tp-count">{stays.length}</span>
           </div>
-          {desk.slots.map(row)}
-        </div>
-
-        <div className="tp-label-row"><span className="tp-label">For the road</span></div>
-        <div className="tp-docs">
-          {road.map(row)}
-          <SomethingElse onAdd={onAdd} />
-        </div>
-
-        {beds.length > 0 && (
-          <>
-            <div className="tp-label-row">
-              <span className="tp-label">Stays</span>
-              <span className="tp-count">{stays.length}</span>
-            </div>
-            <div className="tp-docs">{beds.map(row)}</div>
-          </>
-        )}
-
-        {travel.length > 0 && (
-          <>
-            <div className="tp-label-row"><span className="tp-label">Travel</span></div>
-            <div className="tp-docs">
-              <p className="tp-meta" style={{ margin: 0 }}>Added on each hop&rsquo;s own screen.</p>
-              {travel.map((t) => (
-                <button key={t.hopId} type="button" className="tp-stub" onClick={() => onOpenHop(t.hopId)}>
-                  <span className="tp-well"><Icon name={t.mode ? MODE_ICON[t.mode] : "file"} /></span>
-                  <span className="tp-lines">
-                    <span className="tp-item">{t.title}</span>
-                    <span className="tp-meta">{t.meta}</span>
-                  </span>
-                </button>
-              ))}
-            </div>
-          </>
-        )}
-      </div>
-    </div>
+          <div className="tp-docs">{beds.map(row)}</div>
+        </>
+      )}
+    </>
   );
 }
 

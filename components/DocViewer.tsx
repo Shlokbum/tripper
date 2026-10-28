@@ -6,16 +6,30 @@
 // Chrome on Android won't show a PDF inside a page — it offers a download.
 // While a file is open the screen is kept awake, so a boarding pass doesn't
 // dim in the queue.
+//
+// Show mode pages through a set — every desk document — for someone across a
+// counter: a big Next that names what's next, a swipe either way, and no
+// Remove anywhere a stranger's thumb might land.
 
 import { useEffect, useRef, useState } from "react";
 import type { Store } from "@/lib/store";
 import type { TripDoc } from "@/lib/types";
 import { Icon } from "./Icons";
 
-export default function DocViewer({ doc, store, title, onClose, onRemove }: {
+export interface ShowMode {
+  /** What the set is: "At the desk". */
+  label: string;
+  index: number;
+  titles: string[];
+  onStep: (index: number) => void;
+}
+
+export default function DocViewer({ doc, store, title, show, onClose, onRemove }: {
   doc: TripDoc;
   store: Store;
   title: string;
+  /** Paging through a set, for someone else to look at. */
+  show?: ShowMode;
   onClose: () => void;
   onRemove: () => Promise<void>;
 }) {
@@ -24,10 +38,13 @@ export default function DocViewer({ doc, store, title, onClose, onRemove }: {
   const [imageUrl, setImageUrl] = useState<string | null>(null);
   const [confirming, setConfirming] = useState(false);
   const pages = useRef<HTMLDivElement>(null);
+  const touch = useRef<{ x: number; y: number } | null>(null);
 
   useEffect(() => {
     let alive = true;
     let url: string | null = null;
+    setState("loading"); setImageUrl(null);
+    pages.current?.replaceChildren();
     (async () => {
       try {
         const blob = await store.docBlob(doc);
@@ -59,22 +76,54 @@ export default function DocViewer({ doc, store, title, onClose, onRemove }: {
     return () => { lock?.release().catch(() => {}); };
   }, []);
 
+  const step = (by: number) => {
+    if (!show) return;
+    const to = show.index + by;
+    if (to >= 0 && to < show.titles.length) show.onStep(to);
+  };
+  const last = show ? show.index === show.titles.length - 1 : false;
+
   return (
     <div className="tp-viewer tp-root" role="dialog" aria-label={title}>
       <div className="tp-head">
-        <button type="button" className="tp-back" aria-label="Back" onClick={onClose}><Icon name="prev" size={20} /></button>
+        <button type="button" className="tp-back" aria-label={show ? "Close" : "Back"} onClick={onClose}>
+          <Icon name={show ? "close" : "prev"} size={20} />
+        </button>
         <span className="tp-lines">
           <span className="tp-head-title">{title}</span>
+          {show && <span className="tp-meta">{show.label} · {show.index + 1} of {show.titles.length}</span>}
         </span>
       </div>
 
-      <div className="tp-viewer-body">
+      <div className="tp-viewer-body"
+           onTouchStart={show ? (e) => { touch.current = { x: e.touches[0].clientX, y: e.touches[0].clientY }; } : undefined}
+           onTouchEnd={show ? (e) => {
+             const from = touch.current; touch.current = null;
+             if (!from) return;
+             const dx = e.changedTouches[0].clientX - from.x;
+             const dy = e.changedTouches[0].clientY - from.y;
+             if (Math.abs(dx) > 60 && Math.abs(dx) > Math.abs(dy) * 1.5) step(dx < 0 ? 1 : -1);
+           } : undefined}>
         {state === "loading" && <p className="tp-meta">Opening…</p>}
         {state === "error" && <p className="tp-meta">{error}</p>}
         {imageUrl && <img src={imageUrl} alt={title} />}
         <div ref={pages} className="viewer-pages" />
       </div>
 
+      {show ? (
+        <div className="tp-showfoot">
+          <div className="tp-showdots" aria-hidden="true">
+            {show.titles.map((_, i) => <i key={i} className={i === show.index ? "on" : undefined} />)}
+          </div>
+          {last ? (
+            <button type="button" className="tp-primary tp-shownext" onClick={onClose}>Done</button>
+          ) : (
+            <button type="button" className="tp-primary tp-shownext" onClick={() => step(1)}>
+              Next: {show.titles[show.index + 1]}<Icon name="next" size={18} />
+            </button>
+          )}
+        </div>
+      ) : (
       <div className="viewer-foot">
         {confirming ? (
           <>
@@ -88,6 +137,7 @@ export default function DocViewer({ doc, store, title, onClose, onRemove }: {
           <button type="button" className="linkish" onClick={() => setConfirming(true)}>Remove file</button>
         )}
       </div>
+      )}
     </div>
   );
 }

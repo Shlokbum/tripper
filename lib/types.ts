@@ -234,3 +234,28 @@ export interface SavedPlace {
   visitedAt?: string;
   createdAt: string;
 }
+
+/**
+ * Cash, spent somewhere on the trip. Cards go into the group's bill-splitting
+ * app on their own; cash is what nobody remembers. A spend is logged in
+ * seconds and handed to that app later, in one entry per payer.
+ */
+export interface CashSpend {
+  id: string;
+  tripId: string;
+  /** In the currency's units: 800 is ฿800. */
+  amount: number;
+  /** ISO 4217, from the trip's country: "THB". */
+  currency: string;
+  /** What it was, if you said: "Entry", "Buckets". */
+  what?: string;
+  /** A traveller's name, or "" on a trip with nobody named. */
+  paidBy: string;
+  /** Who it was for, by name. Absent means everyone on the trip. */
+  forWhom?: string[];
+  /** When it was spent. */
+  at: string;
+  /** When it went into the bill-splitting app. Absent means not yet. */
+  enteredAt?: string;
+  createdAt: string;
+}

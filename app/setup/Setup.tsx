@@ -25,9 +25,8 @@ import { placesPost } from "@/lib/placesApi";
 import SaveForm from "@/components/SaveForm";
 import GoSheet from "@/components/GoSheet";
 import DayPicker from "@/components/DayPicker";
-import Documents from "@/components/Documents";
 import { Icon } from "@/components/Icons";
-import { immigration, immigrationLine, type Target } from "@/lib/docs";
+import { immigration, immigrationLine, type Shown, type Target } from "@/lib/docs";
 import type { Destination } from "@/lib/rides";
 import { findHop, nextStep, parseTravellers } from "@/lib/hop";
 import { localToday } from "@/lib/now";
@@ -37,10 +36,15 @@ import { mapsUrl } from "@/lib/maps";
 import { fillFromPlace, fillSaveFromPlace, isGone, isUnlinked, needsDetails, needsHours } from "@/lib/enrich";
 import {
   HOP_LABELS, SUGGESTED_PLACES, TRANSIT_MODES,
-  type DocKind, type Hop, type PlaceResult, type SavedPlace, type Stay, type TransitMode, type Trip, type TripDoc,
+  type CashSpend, type DocKind, type Hop, type PlaceResult, type SavedPlace, type Stay, type TransitMode,
+  type Trip, type TripDoc,
 } from "@/lib/types";
+import { CashScreen, CashSheet, type CashDoor } from "@/components/Cash";
+import FoodCard from "@/components/FoodCard";
+import { foodCardFor } from "@/lib/foodCard";
+import { currencyFor, dayOf as dayOfSpend, middayIn, renameInSpends, travellerRenames } from "@/lib/cash";
 
-type View = "loading" | "welcome" | "basics" | "now" | "chain" | "tickets" | "stay" | "leg" | "hop" | "doc" | "saved" | "save" | "documents" | "done";
+type View = "loading" | "welcome" | "basics" | "now" | "chain" | "tickets" | "stay" | "leg" | "hop" | "doc" | "saved" | "save" | "cash" | "food" | "done";
 type Tab = "now" | "trip" | "tickets";
 
 /** Hours lookups for older saves in one app session: a loop can't run up Google's bill. */
@@ -89,6 +93,9 @@ export default function Setup() {
   const [activeHop, setActiveHop] = useState<string | null>(null);
   const [docs, setDocs] = useState<TripDoc[]>([]);
   const [saves, setSaves] = useState<SavedPlace[]>([]);
+  const [cash, setCash] = useState<CashSpend[]>([]);
+  /** The cash sheet, open over a day or the cash screen: a new spend on `day`, or `existing`. */
+  const [cashing, setCashing] = useState<{ day: string; existing?: CashSpend } | null>(null);
   /** The place whose saved list is open, and the save being added or edited. */
   const [savedArea, setSavedArea] = useState<string | null>(null);
   const [editingSave, setEditingSave] = useState<SavedPlace | null>(null);
@@ -96,7 +103,8 @@ export default function Setup() {
   const [going, setGoing] = useState<Destination | null>(null);
   /** The day list, open over the Now tab. */
   const [pickingDay, setPickingDay] = useState(false);
-  const [viewing, setViewing] = useState<{ doc: TripDoc; title: string } | null>(null);
+  /** The file open full screen; with `set`, show mode paging through it. */
+  const [viewing, setViewing] = useState<{ doc: TripDoc; title: string; set?: Shown[]; at?: number } | null>(null);
   /** The day Now is showing. Null until the trip loads, then it opens on today. */
   const [dayIdx, setDayIdx] = useState<number | null>(null);
   const [saveState, setSaveState] = useState<"idle" | "saving" | "saved" | "error">("idle");
@@ -128,8 +136,8 @@ export default function Setup() {
   const applied = useRef<TripState | null>(null);
   /** Bumped by every edit, so a slow answer from the server can't land on top of one. */
   const edits = useRef(0);
-  const live = useRef({ trip, stays, legFills, saves });
-  live.current = { trip, stays, legFills, saves };
+  const live = useRef({ trip, stays, legFills, saves, cash });
+  live.current = { trip, stays, legFills, saves, cash };
 
   const goneOffline = useCallback(() => {
     setOffline((o) => o ?? { asOf: readMirror()?.syncedAt ?? null });
@@ -137,9 +145,11 @@ export default function Setup() {
 
   const fetchAll = useCallback(async (): Promise<Loaded> => {
     const state = await store.load();
-    if (!state.trip) return { state, docs: [], saves: [] };
-    const [docs, list] = await Promise.all([store.listDocs(state.trip.id), store.listSaves(state.trip.id)]);
-    return { state, docs, saves: list };
+    if (!state.trip) return { state, docs: [], saves: [], cash: [] };
+    const [docs, list, spends] = await Promise.all([
+      store.listDocs(state.trip.id), store.listSaves(state.trip.id), store.listCash(state.trip.id),
+    ]);
+    return { state, docs, saves: list, cash: spends };
   }, [store]);
 
   const apply = useCallback((d: Loaded) => {
@@ -149,6 +159,7 @@ export default function Setup() {
     setLegFills(d.state.legFills);
     setDocs(d.docs);
     setSaves(d.saves);
+    setCash(d.cash);
     hydrated.current = true;
   }, []);
 
@@ -192,8 +203,8 @@ export default function Setup() {
   const landed = useCallback((d: Loaded) => {
     apply(d);
     if (keeps) {
-      writeMirror({ ...d.state, docs: d.docs, saves: d.saves, syncedAt: new Date().toISOString(),
-                    tripUnsaved: false, savesUnsaved: false, dropped: [] });
+      writeMirror({ ...d.state, docs: d.docs, saves: d.saves, cash: d.cash, syncedAt: new Date().toISOString(),
+                    tripUnsaved: false, savesUnsaved: false, dropped: [], cashUnsaved: false, droppedCash: [] });
     }
     setOffline(null); setUnsaved(false); setUnreachable(false);
     keepFiles(d.docs);
@@ -252,8 +263,8 @@ export default function Setup() {
   // whether it's saved is the business of the code that saves it.
   useEffect(() => {
     if (!keeps || !hydrated.current) return;
-    writeMirror({ trip, stays, legFills, docs, saves });
-  }, [keeps, trip, stays, legFills, docs, saves]);
+    writeMirror({ trip, stays, legFills, docs, saves, cash });
+  }, [keeps, trip, stays, legFills, docs, saves, cash]);
 
   // Persist on every change once the initial load has settled.
   //
@@ -308,6 +319,11 @@ export default function Setup() {
         await withTimeout(store.putSaves(live.current.saves), 15000);
         for (const d of m.dropped) await store.removeSave(d);
         if (edits.current === at) writeMirror({ savesUnsaved: false, dropped: [] });
+      }
+      if (m && (m.cashUnsaved || m.droppedCash.length)) {
+        await withTimeout(store.putCash(live.current.cash), 15000);
+        for (const d of m.droppedCash) await store.removeCash(d);
+        if (edits.current === at) writeMirror({ cashUnsaved: false, droppedCash: [] });
       }
       const d = await withTimeout(fetchAll(), 15000);
       if (!mounted.current) return;
@@ -373,6 +389,8 @@ export default function Setup() {
   viewRef.current = view;
   const goingRef = useRef<Destination | null>(going);
   goingRef.current = going;
+  const cashingRef = useRef(cashing);
+  cashingRef.current = cashing;
   const pickingRef = useRef(pickingDay);
   pickingRef.current = pickingDay;
 
@@ -382,6 +400,7 @@ export default function Setup() {
     // The Go sheet sits over a screen rather than replacing it, so back closes
     // it and leaves you where you were. `from` is that same screen.
     if (goingRef.current) { setGoing(null); setView(from); return; }
+    if (cashingRef.current) { setCashing(null); setView(from); return; }
     if (pickingRef.current) { setPickingDay(false); setView(from); return; }
     if (view === "stay") {
       const ok = draft && draft.placeName && draft.arriveDate && draft.departDate > draft.arriveDate;
@@ -552,6 +571,62 @@ export default function Setup() {
     }
   }, [store, keeps, goneOffline]);
 
+  /* ---------- cash ---------- */
+
+  // Like saves: straight out, and without signal they wait on the phone and go
+  // when signal does — the islands are exactly where cash gets spent.
+  const putCash = useCallback(async (list: CashSpend[]) => {
+    if (!list.length) return;
+    edits.current++;
+    setCash((prev) => {
+      const next = [...prev];
+      for (const c of list) {
+        const i = next.findIndex((x) => x.id === c.id);
+        if (i >= 0) next[i] = c; else next.push(c);
+      }
+      return next;
+    });
+    try { await store.putCash(list); }
+    catch (e) {
+      if (keeps && isNetworkError(e)) { writeMirror({ cashUnsaved: true }); setUnsaved(true); goneOffline(); return; }
+      setSaveError(e instanceof Error ? e.message : "Couldn't log that"); setSaveState("error");
+    }
+  }, [store, keeps, goneOffline]);
+
+  const dropCash = useCallback(async (rec: CashSpend) => {
+    edits.current++;
+    setCash((prev) => prev.filter((x) => x.id !== rec.id));
+    try { await store.removeCash(rec); }
+    catch (e) {
+      if (!keeps || !isNetworkError(e)) return;
+      writeMirror({ droppedCash: [...(readMirror()?.droppedCash ?? []), rec] });
+      setUnsaved(true); goneOffline();
+    }
+  }, [store, keeps, goneOffline]);
+
+  /** The cash sheet sits over a screen like the Go sheet: its own history entry, back closes it. */
+  const openCash = useCallback((day: string, existing?: CashSpend) => {
+    setCashing({ day, existing });
+    enterSub(viewRef.current);
+  }, [enterSub]);
+  const closeCash = useCallback(() => leaveSub(() => setCashing(null)), [leaveSub]);
+
+  // Names are the join: a traveller renamed in the trip's details takes their
+  // spends with them, as a renamed place takes its saves.
+  const travellersWere = useRef<string[] | null>(null);
+  useEffect(() => {
+    const now = trip?.travellers ?? [];
+    const was = travellersWere.current;
+    travellersWere.current = now;
+    if (!was || !hydrated.current) return;
+    const renames = travellerRenames(was, now);
+    if (!renames.length) return;
+    let next = live.current.cash;
+    for (const [from, to] of renames) next = renameInSpends(next, from, to);
+    const changed = next.filter((c, i) => c !== live.current.cash[i]);
+    if (changed.length) void putCash(changed);
+  }, [trip?.travellers, putCash]);
+
   const toggleVisited = useCallback((rec: SavedPlace) => {
     putSave({ ...rec, visitedAt: rec.visitedAt ? undefined : new Date().toISOString() });
   }, [putSave]);
@@ -628,7 +703,11 @@ export default function Setup() {
     setDocs((prev) => [...prev, doc]);
   }, [store, trip]);
 
-  const openDocuments = useCallback(() => enterSub("documents"), [enterSub]);
+  /** Show mode: the desk's documents, one after another, for someone across a counter. */
+  const showDesk = useCallback((set: Shown[]) => {
+    if (!set.length) return;
+    setViewing({ ...set[0], set, at: 0 }); enterSub("doc");
+  }, [enterSub]);
 
   const removeDoc = useCallback(async (doc: TripDoc) => {
     await store.removeDoc(doc);
@@ -688,6 +767,25 @@ export default function Setup() {
     ? <GoSheet dest={going} countryCode={trip?.countryCode} onClose={closeGo} />
     : null;
 
+  const currency = currencyFor(trip?.countryCode);
+  const timezone = trip?.timezone ?? "";
+  const travellers = trip?.travellers ?? [];
+  const cashDoor: CashDoor | undefined = trip ? {
+    spends: cash, currency, timezone,
+    onAdd: (day) => openCash(day),
+    onOpen: () => enterSub("cash"),
+  } : undefined;
+  const cashSheet = cashing && trip ? (
+    <CashSheet
+      day={cashing.day} existing={cashing.existing} spends={cash}
+      travellers={travellers} currency={currency} timezone={timezone} tripId={trip.id}
+      at={() => (cashing.day === localToday(timezone) ? new Date().toISOString() : middayIn(cashing.day, timezone))}
+      onSave={(rec) => leaveSub(() => { setCashing(null); void putCash([rec]); })}
+      onDelete={(rec) => leaveSub(() => { setCashing(null); void dropCash(rec); })}
+      onClose={closeCash}
+    />
+  ) : null;
+
   if (view === "now") {
     const inTrip = days.length > 0 && today >= days[0].date && today <= days[days.length - 1].date;
     const todayIndex = inTrip ? openingIndex(days, today) : null;
@@ -708,8 +806,9 @@ export default function Setup() {
           onOpenDays={openDays}
           immigration={{
             line: immigrationLine(immigration(trip, stays, legs, docs)),
-            onOpen: openDocuments,
+            onOpen: () => onTab("tickets"),
           }}
+          cash={cashDoor}
         />
         {pickingDay && (
           <DayPicker
@@ -720,6 +819,30 @@ export default function Setup() {
           />
         )}
         {goSheet}
+        {cashSheet}
+      </Shell>
+    );
+  }
+
+  if (view === "food") {
+    const lines = foodCardFor(trip?.countryCode);
+    if (lines) return <FoodCard lines={lines} onClose={() => leaveSub()} />;
+  }
+
+  if (view === "cash" && trip) {
+    return (
+      <Shell step="" bare save={status} migration={store.pendingMigration}>
+        <CashScreen
+          spends={cash} travellers={travellers} currency={currency} timezone={timezone}
+          onBack={() => leaveSub()}
+          onAdd={() => openCash(localToday(timezone))}
+          onEdit={(rec) => openCash(dayOfSpend(rec, timezone), rec)}
+          onEntered={(list) => {
+            const at = new Date().toISOString();
+            void putCash(list.map((c) => ({ ...c, enteredAt: at })));
+          }}
+        />
+        {cashSheet}
       </Shell>
     );
   }
@@ -727,7 +850,15 @@ export default function Setup() {
   if (view === "tickets") {
     return (
       <Shell step="TICKETS" save={status} tab="tickets" onTab={onTab}>
-        <Tickets legs={legs} onOpenHop={openHop} />
+        <Tickets
+          trip={trip} stays={stays} legs={legs} docs={docs}
+          onOpenHop={openHop}
+          onOpenLeg={(key) => openLeg(key)}
+          onAdd={addTripDoc}
+          onView={(doc, title) => { setViewing({ doc, title }); enterSub("doc"); }}
+          onShowDesk={showDesk}
+          onShowFood={foodCardFor(trip?.countryCode) ? () => enterSub("food") : undefined}
+        />
       </Shell>
     );
   }
@@ -772,6 +903,10 @@ export default function Setup() {
     return (
       <DocViewer
         doc={viewing.doc} store={store} title={viewing.title}
+        show={viewing.set ? {
+          label: "At the desk", index: viewing.at ?? 0, titles: viewing.set.map((x) => x.title),
+          onStep: (i) => setViewing((v) => (v?.set ? { ...v.set[i], set: v.set, at: i } : v)),
+        } : undefined}
         onClose={() => leaveSub(() => setViewing(null))}
         onRemove={() => removeDoc(viewing.doc)}
       />
@@ -807,21 +942,6 @@ export default function Setup() {
           }}
           onUpload={(kind, traveller, file) => uploadDoc(ref.hop.id, kind, traveller, file)}
           onView={(doc, title) => { setViewing({ doc, title }); enterSub("doc"); }}
-        />
-      </Shell>
-    );
-  }
-
-  if (view === "documents") {
-    return (
-      <Shell step="" bare save={status} migration={store.pendingMigration}>
-        <Documents
-          trip={trip} stays={stays} legs={legs} docs={docs}
-          onBack={() => leaveSub()}
-          onAdd={addTripDoc}
-          onView={(doc, title) => { setViewing({ doc, title }); enterSub("doc"); }}
-          onOpenHop={openHop}
-          onOpenLeg={(key) => openLeg(key)}
         />
       </Shell>
     );
@@ -920,22 +1040,6 @@ export default function Setup() {
           </div>
         )}
 
-        {trip && (
-          <div className="tp-root trip-docs">
-            <button type="button" className="tp-stub" onClick={openDocuments}>
-              <span className="tp-well"><Icon name="passport" /></span>
-              <span className="tp-lines">
-                <span className="tp-item">Documents</span>
-                <span className="tp-meta">
-                  {docs.length
-                    ? `${docs.length} on this trip · passports, tickets, bookings`
-                    : "Passports, the arrival card, tickets and bookings, in one place"}
-                </span>
-              </span>
-            </button>
-          </div>
-        )}
-
         <Chain
           legs={legs} stays={sorted} saves={saves}
           onStay={openEditStay}
@@ -1022,7 +1126,7 @@ function Shell({ step, save, tab, onTab, bare, migration, children }: {
         <nav className="tp-tabs" aria-label="Sections">
           <button type="button" className="tp-tab" aria-current={tab === "now" ? "page" : undefined} onClick={() => onTab("now")}>Now</button>
           <button type="button" className="tp-tab" aria-current={tab === "trip" ? "page" : undefined} onClick={() => onTab("trip")}>Trip</button>
-          <button type="button" className="tp-tab" aria-current={tab === "tickets" ? "page" : undefined} onClick={() => onTab("tickets")}>Tickets</button>
+          <button type="button" className="tp-tab" aria-current={tab === "tickets" ? "page" : undefined} onClick={() => onTab("tickets")}>Tickets &amp; docs</button>
         </nav>
       )}
     </main>

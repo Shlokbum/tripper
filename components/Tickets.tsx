@@ -1,14 +1,32 @@
 "use client";
 
-// The Tickets tab: every hop that has details, in the order you'll use them.
+// The Tickets & docs tab: everything you show someone, in the tab you reach
+// for. Tickets first, exactly as they've always been — every hop that has
+// details, in the order you'll use them, times at a glance. Then the
+// documents: the desk, for the road, each stay's booking.
+//
 // Hops with only a mode ("Ferry, on the day") live on their day, not here.
 
-import { dayName, formatShort } from "@/lib/dates";
 import type { Leg } from "@/lib/chain";
+import { dayName, formatShort } from "@/lib/dates";
 import { hasDetails, hopEnds } from "@/lib/days";
+import type { Shown, Target } from "@/lib/docs";
+import type { Stay, Trip, TripDoc } from "@/lib/types";
+import DocSections from "./Documents";
 import { Ticket } from "./Now";
 
-export default function Tickets({ legs, onOpenHop }: { legs: Leg[]; onOpenHop: (hopId: string) => void }) {
+export default function Tickets({ trip, stays, legs, docs, onOpenHop, onOpenLeg, onAdd, onView, onShowDesk, onShowFood }: {
+  trip: Trip | null;
+  stays: Stay[];
+  legs: Leg[];
+  docs: TripDoc[];
+  onOpenHop: (hopId: string) => void;
+  onOpenLeg: (key: string) => void;
+  onAdd: (target: Target, file: File) => Promise<void>;
+  onView: (doc: TripDoc, title: string) => void;
+  onShowDesk: (set: Shown[]) => void;
+  onShowFood?: () => void;
+}) {
   const groups = legs
     .map((leg) => {
       const hops = leg.hops.filter((h) => h.mode);
@@ -24,7 +42,7 @@ export default function Tickets({ legs, onOpenHop }: { legs: Leg[]; onOpenHop: (
 
   return (
     <div className="tp-root pane tickets">
-      <h1 className="ask">Tickets</h1>
+      <h1 className="ask">Tickets &amp; docs</h1>
       {groups.length === 0 ? (
         <p className="hint">
           No tickets yet. Add a flight number, times or a booking reference to a leg on the
@@ -41,6 +59,10 @@ export default function Tickets({ legs, onOpenHop }: { legs: Leg[]; onOpenHop: (
             ))}
           </section>
         ))
+      )}
+      {trip && (
+        <DocSections trip={trip} stays={stays} legs={legs} docs={docs}
+                     onAdd={onAdd} onView={onView} onOpenLeg={onOpenLeg} onShowDesk={onShowDesk} onShowFood={onShowFood} />
       )}
     </div>
   );

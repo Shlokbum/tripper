@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import type { Leg } from "../lib/chain";
 import {
   arrivalCard, immigration, immigrationLine, isTripDoc, onwardSlot, perTraveller,
-  staySlots, travelRows, travellerNames, tripSlots,
+  showSequence, staySlots, travellerNames, tripSlots,
 } from "../lib/docs";
 import { docsFor } from "../lib/hop";
 import type { Stay, Trip, TripDoc } from "../lib/types";
@@ -171,14 +171,18 @@ describe("the rest of the trip", () => {
   });
 });
 
-describe("travel", () => {
-  it("lists every hop with what's on it, named the way the Tickets tab names it", () => {
-    const rows = travelRows(legs, [
-      doc({ kind: "eticket", hopId: "out1" }),
-      doc({ kind: "boarding", hopId: "out1" }), doc({ kind: "boarding", hopId: "out1" }),
+describe("show mode at the desk", () => {
+  it("pages through the filled slots in the order a desk asks, skipping the empty ones", () => {
+    const passport = doc({ kind: "passport", traveller: "Shlok" });
+    const night = doc({ kind: "booking", stayId: "sur" });
+    const desk = immigration(trip(["Shlok"]), stays, legs, [night, passport]);
+    expect(showSequence(desk.slots)).toEqual([
+      { doc: passport, title: desk.slots.find((s) => s.doc === passport)!.title },
+      { doc: night, title: "First night" },
     ]);
-    expect(rows[0]).toEqual({ hopId: "out1", mode: "Flight", title: "IndiGo · Bangalore → Phuket",
-                              meta: "E-ticket, 2 boarding passes", count: 3 });
-    expect(rows.find((r) => r.hopId === "mid")?.meta).toBe("Nothing attached yet");
+  });
+
+  it("is nothing when nothing's been added", () => {
+    expect(showSequence(immigration(trip(), stays, legs, []).slots)).toEqual([]);
   });
 });

@@ -11,8 +11,9 @@
 import { getSupabase, isSupabaseConfigured } from "./supabase";
 import type { LegFills } from "./chain";
 import { docCache } from "./docCache";
+import { normalizeCash } from "./cash";
 import { normalizeSave } from "./saves";
-import type { DocKind, Hop, SavedPlace, Stay, Trip, TripDoc } from "./types";
+import type { CashSpend, DocKind, Hop, SavedPlace, Stay, Trip, TripDoc } from "./types";
 
 export interface TripState {
   trip: Trip | null;
@@ -54,6 +55,11 @@ export interface Store {
   removeSave(save: SavedPlace): Promise<void>;
   /** A stay's place was renamed; its saves follow it. Returns how many moved. */
   renameArea(tripId: string, from: string, to: string): Promise<number>;
+
+  listCash(tripId: string): Promise<CashSpend[]>;
+  /** Every spend given, inserted or updated. One, or what the phone held without signal. */
+  putCash(spends: CashSpend[]): Promise<void>;
+  removeCash(spend: CashSpend): Promise<void>;
 }
 
 /** Big enough for any e-ticket PDF or screenshot; the bucket enforces it too. */
@@ -106,6 +112,7 @@ export function normalizeLegFills(raw: unknown): LegFills {
 
 const LOCAL_DOCS_KEY = "tripper.docs.v1";
 const LOCAL_SAVES_KEY = "tripper.saves.v1";
+const LOCAL_CASH_KEY = "tripper.cash.v1";
 
 class LocalStore implements Store {
   readonly backend = "local" as const;
@@ -209,6 +216,44 @@ class LocalStore implements Store {
     });
     if (moved) this.writeSaves(all);
     return moved;
+  }
+
+  private readCash(): CashSpend[] {
+    try {
+      const raw = window.localStorage.getItem(LOCAL_CASH_KEY);
+      const parsed = raw ? JSON.parse(raw) : [];
+      return Array.isArray(parsed) ? parsed.map(normalizeCash).filter((c): c is CashSpend => c !== null) : [];
+    } catch {
+      return [];
+    }
+  }
+
+  private writeCash(spends: CashSpend[]) {
+    try {
+      window.localStorage.setItem(LOCAL_CASH_KEY, JSON.stringify(spends));
+    } catch {
+      /* private mode or quota */
+    }
+  }
+
+  async listCash(tripId: string): Promise<CashSpend[]> {
+    if (typeof window === "undefined") return [];
+    return this.readCash().filter((c) => c.tripId === tripId);
+  }
+
+  async putCash(spends: CashSpend[]): Promise<void> {
+    if (typeof window === "undefined" || !spends.length) return;
+    const all = this.readCash();
+    for (const c of spends) {
+      const i = all.findIndex((x) => x.id === c.id);
+      if (i >= 0) all[i] = c; else all.push(c);
+    }
+    this.writeCash(all);
+  }
+
+  async removeCash(spend: CashSpend): Promise<void> {
+    if (typeof window === "undefined") return;
+    this.writeCash(this.readCash().filter((c) => c.id !== spend.id));
   }
 
   async load(): Promise<TripState> {
@@ -377,6 +422,28 @@ function withoutHours<T extends { hours?: unknown }>(row: T): Omit<T, "hours"> {
 /** The missing column is the hours one: migration 0012 hasn't run. */
 export function needs0012(message: string): boolean {
   return isMissingColumn(message) && /hours/i.test(message);
+}
+
+interface CashRow {
+  id: string; trip_id: string; amount: number | string; currency: string;
+  what: string | null; paid_by: string; for_whom: string[] | null;
+  at: string; entered_at: string | null; created_at: string;
+}
+
+function toCash(r: CashRow): CashSpend | null {
+  return normalizeCash({
+    id: r.id, tripId: r.trip_id, amount: r.amount, currency: r.currency,
+    what: r.what ?? undefined, paidBy: r.paid_by, forWhom: r.for_whom ?? undefined,
+    at: r.at, enteredAt: r.entered_at ?? undefined, createdAt: r.created_at,
+  });
+}
+
+function fromCash(c: CashSpend, userId: string) {
+  return {
+    id: c.id, user_id: userId, trip_id: c.tripId, amount: c.amount, currency: c.currency,
+    what: c.what ?? null, paid_by: c.paidBy, for_whom: c.forWhom?.length ? c.forWhom : null,
+    at: c.at, entered_at: c.enteredAt ?? null, created_at: c.createdAt,
+  };
 }
 
 export function isMissingColumn(message: string): boolean {
@@ -550,6 +617,44 @@ class SupabaseStore implements Store {
       throw new Error(error.message);
     }
     return (data as { id: string }[]).length;
+  }
+
+  async listCash(tripId: string): Promise<CashSpend[]> {
+    const sb = getSupabase();
+    if (!sb) return [];
+    const { data, error } = await sb.from("cash").select("*").eq("trip_id", tripId)
+      .order("at", { ascending: true });
+    if (error) {
+      // Before migration 0013 there's no cash table: nothing logged yet, and
+      // the top bar says what to run before anything can be.
+      if (isMissingTable(error.message)) { this.pendingMigration = "0013_cash.sql"; return []; }
+      throw new Error(error.message);
+    }
+    return (data as CashRow[]).map(toCash).filter((c): c is CashSpend => c !== null);
+  }
+
+  async putCash(spends: CashSpend[]): Promise<void> {
+    if (!spends.length) return;
+    const sb = getSupabase();
+    if (!sb) throw new Error("Not connected");
+    const { data: auth, error: authErr } = await sb.auth.getUser();
+    const userId = auth.user?.id;
+    if (!userId) throw new Error(authErr?.message || "Not signed in");
+    const { error } = await sb.from("cash").upsert(spends.map((c) => fromCash(c, userId)));
+    if (error) {
+      if (isMissingTable(error.message)) {
+        this.pendingMigration = "0013_cash.sql";
+        throw new Error("Cash isn't set up yet — run migration 0013 in Supabase");
+      }
+      throw new Error(error.message);
+    }
+  }
+
+  async removeCash(spend: CashSpend): Promise<void> {
+    const sb = getSupabase();
+    if (!sb) return;
+    const { error } = await sb.from("cash").delete().eq("id", spend.id);
+    if (error) throw new Error(error.message);
   }
 
   async load(): Promise<TripState> {

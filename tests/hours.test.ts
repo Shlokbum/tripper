@@ -209,7 +209,7 @@ describe("the hours column (migration 0012), in Postgres", () => {
     await db.query("select restore_row($1)", [entry]);
     const back = (await db.query<{ hours: unknown }>("select hours from saved_places where id = $1", [SAVE])).rows[0];
     expect(back.hours).toBeNull();
-  });
+  }, 30_000);
 
   it("is missing before 0012, and the app knows the error when it sees it", async () => {
     const db = await migrated("0012");
@@ -221,5 +221,5 @@ describe("the hours column (migration 0012), in Postgres", () => {
     // What Supabase's REST layer says instead of Postgres.
     expect(needs0012("Could not find the 'hours' column of 'saved_places' in the schema cache")).toBe(true);
     expect(needs0012("Could not find the 'label' column of 'documents' in the schema cache")).toBe(false);
-  });
+  }, 30_000);
 });

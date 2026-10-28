@@ -4,12 +4,13 @@ What to build from [the post-trip interview](2026-10-07-post-trip-interview.md),
 in what order, and what each piece costs. Every item traces to something that
 happened on the trip; nothing here comes from a wishlist.
 
-**Status:** Phases 0 and 1 built on 2026-10-08 (not yet released). The rest is
-proposed.
+**Status:** Phases 0 and 1 released on 2026-10-08. Phases 2, 3 and 4 built the
+same day. "A second trip" waits for a date.
 
 **Decided on 2026-10-08:** the next trip has no date, so "a second trip" waits.
 For cash, logging what you paid plus what friends tell you is enough; friends
-need no way in of their own. The Bolt/Grab reorder was dropped: not needed. A visual version with the screens is
+need no way in of their own. The food card leaves out meat, fish and seafood,
+and fish sauce, oyster sauce and shrimp paste; eggs and dairy are fine. The Bolt/Grab reorder was dropped: not needed. A visual version with the screens is
 in [2026-10-07-post-trip-plan.html](2026-10-07-post-trip-plan.html). Each phase gets its design-system
 previews first and a go-ahead before code, as usual.
 

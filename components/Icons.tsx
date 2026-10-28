@@ -29,6 +29,8 @@ const ICONS = {
   activity: [2, <><path d="M12 2.5l2.4 6.1 6.1 2.4-6.1 2.4L12 19.5l-2.4-6.1L3.5 11l6.1-2.4z"/></>],
   search: [2, <><circle cx="11" cy="11" r="6.5"/><path d="M16 16l4.5 4.5"/></>],
   list: [2, <><path d="M8 6.5h12"/><path d="M8 12h12"/><path d="M8 17.5h12"/><path d="M4 6.5h.01M4 12h.01M4 17.5h.01"/></>],
+  close: [2.2, <><path d="M6 6l12 12M18 6L6 18"/></>],
+  cash: [2, <><rect x="2.5" y="6" width="19" height="12" rx="2"/><circle cx="12" cy="12" r="2.6"/><path d="M6 9.5h.01M18 14.5h.01"/></>],
   clock: [2, <><circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2"/></>],
   locate: [2, <><circle cx="12" cy="12" r="4"/><path d="M12 2.5v3M12 18.5v3M2.5 12h3M18.5 12h3"/></>],
   passport: [2, <><rect x="5" y="2.5" width="14" height="19" rx="2"/><circle cx="12" cy="10" r="3.2"/><path d="M8.5 16.5h7"/></>],

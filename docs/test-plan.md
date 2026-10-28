@@ -1,6 +1,6 @@
 # Test plan
 
-**Last run:** 2026-10-08 · 315 unit tests in 19 files, all passing under six
+**Last run:** 2026-10-08 · 343 unit tests in 21 files, all passing under six
 timezones · 47 live checks (24 pass, 20 skipped without a test user, 3 waiting on
 release and migration 0012 — see below).
 
@@ -38,7 +38,7 @@ clock, and migrations run for real in Postgres.
 
 ---
 
-## Unit suite — 315 tests
+## Unit suite — 343 tests
 
 | File | Tests | What it holds |
 | --- | ---: | --- |
@@ -48,10 +48,10 @@ clock, and migrations run for real in Postgres.
 | `days` | 25 | The trip as days: a day belongs to where you sleep |
 | `legacy` | 11 | Data older versions wrote, brought up to date on load |
 | `hop` | 13 | The ticket screen's logic |
-| `docs` | 18 | Which document belongs where; the desk assembles, never copies |
-| `store` | 28 | The local store round-trips every field, survives blocked storage |
+| `docs` | 19 | Which document belongs where; the desk assembles, never copies; show mode's order |
+| `store` | 30 | The local store round-trips every field, saves and cash included, survives blocked storage |
 | `store-network` | 9 | A failed read throws; it never comes back empty |
-| `offline` | 17 | The phone's copy, opening from it, unsaved edits kept |
+| `offline` | 18 | The phone's copy, opening from it, unsaved edits and unsent cash kept |
 | `history` | 14 | Migration 0010 in PGlite: every change recorded, restorable, sealed from the app |
 | `enrich` | 10 | Filling stays and saves from their Google listing, empty fields only |
 | `hours` | 26 | Opening hours: today's line on the place's clock, overnight bars, 24-hour places, Google's shape, migration 0012 in Postgres |
@@ -61,6 +61,8 @@ clock, and migrations run for real in Postgres.
 | `maps` | 7 | Google Maps links |
 | `rides` | 11 | Ride apps per country, intent links that can't dead-end |
 | `share` | 18 | A list or a save as one WhatsApp message |
+| `cash` | 21 | Shares to the satang that always add up, one batch per payer, the day in the trip's timezone, renames, migration 0013 in Postgres |
+| `foodCard` | 3 | The no-meat card: Thai with English, only where there's one |
 
 **Timezones:** `test:tz` runs the suite under UTC, Asia/Kolkata, Asia/Bangkok,
 Pacific/Auckland and America/Los_Angeles, on top of the machine's own.
@@ -69,8 +71,7 @@ Pacific/Auckland and America/Los_Angeles, on top of the machine's own.
 
 ## Live checks — 47
 
-**Supabase:** every table has every column the app writes (`saved_places.hours`
-fails until migration 0012 runs); row security hides and refuses another user's
+**Supabase:** every table has every column the app writes; row security hides and refuses another user's
 rows.
 
 **Places, on local (port 3000) and deployed:**

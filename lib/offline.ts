@@ -14,8 +14,9 @@
 
 import { normalizeLegFills, type TripState } from "./store";
 import { formatShort, toIso } from "./dates";
+import { normalizeCash } from "./cash";
 import { normalizeSave } from "./saves";
-import type { SavedPlace, TripDoc } from "./types";
+import type { CashSpend, SavedPlace, TripDoc } from "./types";
 
 const KEY = "tripper.mirror.v1";
 
@@ -30,6 +31,11 @@ export interface Mirror extends TripState {
   savesUnsaved: boolean;
   /** Saved places removed here, still on the server. */
   dropped: SavedPlace[];
+  cash: CashSpend[];
+  /** Cash logged or changed here and not sent — the islands are where you'd log it. */
+  cashUnsaved: boolean;
+  /** Spends removed here, still on the server. */
+  droppedCash: CashSpend[];
 }
 
 /** Everything a load brings back from the server. */
@@ -37,14 +43,18 @@ export interface Loaded {
   state: TripState;
   docs: TripDoc[];
   saves: SavedPlace[];
+  cash: CashSpend[];
 }
 
 const BLANK: Mirror = {
-  trip: null, stays: [], legFills: {}, docs: [], saves: [],
+  trip: null, stays: [], legFills: {}, docs: [], saves: [], cash: [],
   syncedAt: null, tripUnsaved: false, savesUnsaved: false, dropped: [],
+  cashUnsaved: false, droppedCash: [],
 };
 
 const list = <T>(v: unknown): T[] => (Array.isArray(v) ? (v as T[]) : []);
+const spends = (v: unknown): CashSpend[] =>
+  list(v).map(normalizeCash).filter((c): c is CashSpend => c !== null);
 
 /** The copy on this phone, or null. Never trusts the stored shape. */
 export function readMirror(): Mirror | null {
@@ -64,6 +74,9 @@ export function readMirror(): Mirror | null {
       tripUnsaved: m.tripUnsaved === true,
       savesUnsaved: m.savesUnsaved === true,
       dropped: list(m.dropped),
+      cash: spends(m.cash),
+      cashUnsaved: m.cashUnsaved === true,
+      droppedCash: spends(m.droppedCash),
     };
   } catch {
     return null;
@@ -86,7 +99,7 @@ export function clearMirror(): void {
 }
 
 export const hasUnsaved = (m: Mirror | null) =>
-  Boolean(m && (m.tripUnsaved || m.savesUnsaved || m.dropped.length));
+  Boolean(m && (m.tripUnsaved || m.savesUnsaved || m.dropped.length || m.cashUnsaved || m.droppedCash.length));
 
 export class TimeoutError extends Error {
   constructor() { super("The network took too long"); this.name = "TimeoutError"; }
@@ -130,6 +143,7 @@ const fromMirror = (m: Mirror): Loaded => ({
   state: { trip: m.trip, stays: m.stays, legFills: m.legFills },
   docs: m.docs,
   saves: m.saves,
+  cash: m.cash,
 });
 
 /**

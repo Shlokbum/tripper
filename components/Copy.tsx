@@ -7,7 +7,7 @@
 import { useEffect, useRef, useState } from "react";
 import { Icon } from "./Icons";
 
-function useCopy(value: string) {
+export function useCopy(value: string) {
   const [copied, setCopied] = useState(false);
   const timer = useRef<ReturnType<typeof setTimeout>>();
   useEffect(() => () => clearTimeout(timer.current), []);

@@ -14,7 +14,7 @@ Top to bottom, always in this order:
 
 1. **Poster** (`size-poster`, 372px) — the scene, the day pager (`Day 5 of 10` and the dots, nothing else), then the date spelled out — `TUESDAY 29 SEPTEMBER` — the place name in `place`, and the via line on a travel day. The date sits with the name because that is what you read: the pager counts, the words say when and where.
 2. **Sheet** — `surface`, `radius-sheet` on its top corners, rising `space-24` over the poster, padded `space-20` at the sides and `space-12` at the top, with a 40×4 grabber in `line`. Sections sit `space-14` apart.
-3. **Tab bar** — `size-tab`, three tabs: **Now · Trip · Tickets**.
+3. **Tab bar** — `size-tab`, three tabs: **Now · Trip · Tickets & docs**.
 
 What goes in the sheet depends on the day:
 
@@ -22,6 +22,8 @@ What goes in the sheet depends on the day:
 | --- | --- |
 | Travel day | TODAY'S JOURNEY (every hop, in order) → tonight's stay |
 | Rest day | a `calm` block ("No travel today") → tonight's stay → TOMORROW, if tomorrow moves |
+
+Every day ends with its **cash**: what went on cash that day, and a + to log more (see **CashRow**).
 | Last day | TODAY'S JOURNEY (the flight home) → nothing else; the poster is home |
 | Before the trip | the first leg → the first night |
 
@@ -84,14 +86,26 @@ The map answers four questions: what's near what (to group an outing), what's ne
 
 ## Documents
 
-Every document on the trip lives on one screen, organised by **when you'll need it** rather than what kind of file it is. A document belongs to exactly one thing — a hop (an e-ticket, a boarding pass), a stay (its booking confirmation) or the trip itself (a passport, the arrival card, insurance) — and is stored once.
+Every document on the trip lives in the **Tickets & docs** tab, under the tickets — the tab you reach for when someone asks to see something — organised by **when you'll need it** rather than what kind of file it is. A document belongs to exactly one thing — a hop (an e-ticket, a boarding pass), a stay (its booking confirmation) or the trip itself (a passport, the arrival card, insurance) — and is stored once.
 
-- **At immigration comes first**, set apart in a calm panel: a passport and an arrival card per traveller, the onward ticket, the first night's booking. It **stores nothing** — it points at documents that belong elsewhere, so the e-ticket on the flight home shows here without being uploaded twice.
+- **Tickets stay first, exactly as they were**; nothing you glance at moves behind a tap.
+- **At the desk** comes next, set apart in a calm panel — check-in and immigration ask for the same set: a passport and an arrival card per traveller, the onward ticket, the first night's booking. **Show all** pages through them for the person across the counter, with no Remove in reach. It **stores nothing** — it points at documents that belong elsewhere, so the e-ticket on the flight home shows here without being uploaded twice.
 - **Empty says where to get it**, never that you're missing it. The icon is the document's kind even when empty.
 - Per-person documents are per **traveller**; a solo trip never says "you".
-- Two doors: a row on the Trip tab, and *At immigration* on the day you land.
+- Two doors: the tab, and *At the desk* on the day you land.
 
-See **Documents**.
+See **Documents** and **ShowMode**.
+
+## Cash
+
+Cards go into the group's bill-splitting app on their own; **cash is what nobody remembers**. Tripper captures it and hands it over — it never splits, settles or budgets.
+
+- **Logging is two taps and an amount**, from the foot of any day, with no signal needed: amount first, keypad up; what it was, one tap from the recent ones; paid by you and for everyone unless you say otherwise.
+- **The hand-off is one expense per payer**, with each person's exact share, worked out to the smallest coin so it always adds up. Splitwise's free plan caps expenses a day; this is the fewest there can be. Done marks them entered.
+- Names are the join: who paid and who it was for are the trip's travellers. Renaming one carries their spends.
+- No cards, budgets, charts or currency conversion.
+
+See **CashRow**, **CashSheet** and **CashScreen**.
 
 ## Going to a day
 
@@ -133,7 +147,7 @@ The README's first line is a pier with patchy signal. The app is built for it.
 The design was chosen from three directions. They no longer compete; each has one job.
 
 - **Place** (the poster and sheet) is the **Now** tab.
-- **Ticket** (perforated stubs, big endpoints) is how a hop **with details** is drawn — inside a day, and as the whole **Tickets** tab.
+- **Ticket** (perforated stubs, big endpoints) is how a hop **with details** is drawn — inside a day, and at the top of the **Tickets & docs** tab.
 - **Route** (a vertical transit line, solid for stays, dotted for movement, with a you-are-here marker) is the **Trip** tab. On it, stays are solid rules and transit is always dotted — booked or not. Only the colour changes.
 
 ## Content
