@@ -1,6 +1,6 @@
 # 2026-12-11 — A guest demo: options and a recommendation
 
-**Status:** proposed. Nothing here is built.
+**Status:** decided 2026-12-11: option A, seeded from a scrubbed copy of the real trip. Being built; see [the decision](#decided-2026-12-11) at the end.
 
 ## The goal
 
@@ -127,3 +127,49 @@ live hotel search or sync in the demo, is acceptable for a two-minute look.
 - whether the website's "Try it" link should point at the demo or at the live
   app's sign-in;
 - whether `video/` is committed first, since the seed moves out of it.
+
+## Decided 2026-12-11
+
+**Option A, with the real trip instead of a made-up one.** The demo is a
+cleaned copy of the Thailand trip, frozen into the code. It is never a view
+into the owner's account: the demo deployment has no database credentials, so
+nothing a visitor does can reach the real trip or its documents. There is no
+guest login and no one-click login, because a login would sit next to the
+passports.
+
+**What the demo shows, from the real trip:** the destinations and their order,
+the dates (shifted, below), every stay and its hotel, every transit leg with
+its carrier, flight or service number and times, and the saved places with
+their notes, categories, opening hours and ticks.
+
+**What it never shows:**
+
+| Real data | In the demo |
+| --- | --- |
+| Documents: passports, tickets, bookings, files | Grey placeholders marked "DEMO", drawn in the browser, so show mode still works |
+| Booking references, PNRs, confirmation codes, manage-booking links | Left out |
+| Seats | Left out: they pair a name with a place |
+| Phone numbers: a stay's, an operator's | Left out: a villa's number can be its host's own |
+| The friends' names | Made-up names; the owner's own name stays |
+| Cash entries | Sample spends: real amounts and who paid for whom are personal |
+| Stay notes, hop notes, save notes | Kept only after the owner reads each one |
+
+**How the data gets there.** The owner runs one read-only query in the
+Supabase SQL editor (`scripts/demo-export.sql`). It selects only the columns
+above: no documents, cash, booking references, seats, phones or names leave
+the database. The result is saved to `private/demo-export.json`, which is
+gitignored. `node scripts/demo-trip.mjs` turns it into `lib/demoTrip.json`,
+and the owner reviews that file line by line before it is committed.
+
+**Dates.** The trip ended on 4 October, and a demo that opens on "trip's over"
+shows nothing. The seed shifts every date so the visitor opens on the first
+full Bangkok day, whatever day they visit. A copy left in a browser re-seeds
+the next day, so it never drifts out of the trip.
+
+**Storage.** A separate deployment is a separate origin, and browsers keep
+each origin's storage apart, so the demo's copy can never mix with a real
+trip on the same phone. No key namespacing is needed.
+
+**The demo build switch** is `NEXT_PUBLIC_DEMO=1`. It forces browser storage
+whatever else is set, closes the Places routes outright (so a Places key set
+there by mistake is never spent), seeds the trip and shows the demo bar.

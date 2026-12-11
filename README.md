@@ -40,6 +40,17 @@ Opens on http://localhost:3000 with no account and no database: the trip lives
 in browser storage. With no keys set at all, the app also falls back to browser
 storage, and the hotel field is plain text.
 
+The demo build is the same app with the Thailand trip already in it:
+
+```bash
+NEXT_PUBLIC_DEMO=1 npm run dev
+```
+
+It runs on browser storage whatever keys are set, never spends the Places key,
+and opens mid-trip on today's date. The trip is `lib/demoTrip.json`, made from
+the real one by `scripts/demo-export.sql` and `scripts/demo-trip.mjs`; see
+[the demo plan](docs/discussions/2026-12-11-guest-demo-plan.md).
+
 ```bash
 npm test          # unit suite
 npm run test:tz   # the same suite under five more timezones

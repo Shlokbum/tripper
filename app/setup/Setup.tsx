@@ -7,6 +7,7 @@ import {
   sortStays, type Leg, type LegFills,
 } from "@/lib/chain";
 import { getStore, newId, type TripState } from "@/lib/store";
+import { isDemo, prepareDemo, resetDemo } from "@/lib/demo";
 import {
   asOf, hasUnsaved, isNetworkError, openTrip, readMirror, withTimeout, writeMirror,
   type Loaded, type Opened,
@@ -217,6 +218,7 @@ export default function Setup() {
   // Always on Now, never where you left off: what is useful depends on the
   // moment, not on what you were last doing.
   const open = useCallback(async () => {
+    await prepareDemo();   // the demo build only: puts the demo trip in this browser
     const mirror = keeps ? readMirror() : null;
     let opened: Opened;
     try {
@@ -1100,6 +1102,12 @@ function Shell({ step, save, tab, onTab, bare, migration, children }: {
 
   return (
     <main className="shell">
+      {isDemo && (
+        <div className="demonote" role="note">
+          <span>Demo · a real trip, private details removed</span>
+          <button type="button" onClick={resetDemo}>Reset</button>
+        </div>
+      )}
       {!bare && (
         <div className="topbar">
           <span className="brandmark">Tripper</span>

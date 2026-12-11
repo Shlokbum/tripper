@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
 import { fromGoogle } from "@/lib/hours";
-import { signedIn } from "@/lib/serverAuth";
+import { placesKey, signedIn } from "@/lib/serverAuth";
 
 // A place's details, in two shapes.
 //
@@ -39,7 +39,7 @@ async function fetchPlace(placeId: string, key: string, languageCode: string, fi
 }
 
 export async function POST(request: Request) {
-  const key = process.env.GOOGLE_PLACES_API_KEY;
+  const key = placesKey();
   if (!key) return NextResponse.json({ configured: false });
   if (!(await signedIn(request))) return NextResponse.json({ error: "sign in first" }, { status: 401 });
 

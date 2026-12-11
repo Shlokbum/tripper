@@ -1,0 +1,725 @@
+{
+  "source": "Placeholder: the route from the launch video. Replaced by scripts/demo-trip.mjs from the real trip.",
+  "openOn": "2026-10-02",
+  "trip": {
+    "name": "Thailand",
+    "countryCode": "TH",
+    "startDate": "2026-09-25",
+    "endDate": "2026-10-04",
+    "timezone": "Asia/Bangkok",
+    "originCity": "Bangalore"
+  },
+  "travellers": 4,
+  "stays": [
+    {
+      "id": "s1",
+      "kind": "stay",
+      "placeName": "Surat Thani",
+      "arriveDate": "2026-09-25",
+      "departDate": "2026-09-26",
+      "hotelName": "Blu Monkey Hub",
+      "lat": 9.137,
+      "lng": 99.329
+    },
+    {
+      "id": "s2",
+      "kind": "stay",
+      "placeName": "Koh Phangan",
+      "arriveDate": "2026-09-26",
+      "departDate": "2026-09-28",
+      "hotelName": "Villa Archie",
+      "lat": 9.676,
+      "lng": 100.067,
+      "notes": "Taxi stops at the junction. Walk up the steps on the left."
+    },
+    {
+      "id": "s3",
+      "kind": "stay",
+      "placeName": "Phuket",
+      "arriveDate": "2026-09-28",
+      "departDate": "2026-09-29",
+      "hotelName": "Sea Breeze Hotel",
+      "lat": 7.896,
+      "lng": 98.296
+    },
+    {
+      "id": "s4",
+      "kind": "stay",
+      "placeName": "Koh Phi Phi",
+      "arriveDate": "2026-09-29",
+      "departDate": "2026-09-30",
+      "hotelName": "Bayview Phi Phi",
+      "lat": 7.74,
+      "lng": 98.774
+    },
+    {
+      "id": "s5",
+      "kind": "stay",
+      "placeName": "Pattaya",
+      "arriveDate": "2026-09-30",
+      "departDate": "2026-10-01",
+      "hotelName": "Beach Road Stay",
+      "lat": 12.93,
+      "lng": 100.88
+    },
+    {
+      "id": "s6",
+      "kind": "stay",
+      "placeName": "Bangkok",
+      "arriveDate": "2026-10-01",
+      "departDate": "2026-10-04",
+      "hotelName": "Riva Surya",
+      "lat": 13.7628,
+      "lng": 100.4936
+    }
+  ],
+  "legFills": {
+    "origin>s1": [
+      {
+        "id": "h1",
+        "mode": "Flight",
+        "isBooked": true,
+        "carrier": "IndiGo",
+        "reference": "6E 1049",
+        "fromPoint": "Bangalore",
+        "toPoint": "Surat Thani",
+        "departTime": "06:10",
+        "arriveTime": "12:40"
+      }
+    ],
+    "s1>s2": [
+      {
+        "id": "h2",
+        "mode": "Ferry",
+        "isBooked": true,
+        "carrier": "Lomprayah",
+        "fromPoint": "Donsak Pier",
+        "toPoint": "Thong Sala",
+        "departTime": "08:00",
+        "arriveTime": "10:45"
+      }
+    ],
+    "s2>s3": [
+      {
+        "id": "h3",
+        "mode": "Ferry",
+        "isBooked": true,
+        "carrier": "Lomprayah",
+        "departTime": "09:00",
+        "arriveTime": "12:00"
+      },
+      {
+        "id": "h4",
+        "mode": "Van",
+        "isBooked": true
+      }
+    ],
+    "s3>s4": [
+      {
+        "id": "h5",
+        "mode": "Ferry",
+        "isBooked": true,
+        "carrier": "Phi Phi Cruiser",
+        "departTime": "11:00",
+        "arriveTime": "13:00"
+      }
+    ],
+    "s4>s5": [
+      {
+        "id": "h6",
+        "mode": "Ferry",
+        "isBooked": true
+      },
+      {
+        "id": "h7",
+        "mode": "Flight",
+        "isBooked": true,
+        "carrier": "Thai AirAsia",
+        "reference": "FD 3026",
+        "fromPoint": "Phuket",
+        "toPoint": "Bangkok",
+        "departTime": "15:20",
+        "arriveTime": "16:45"
+      }
+    ],
+    "s5>s6": [
+      {
+        "id": "h8",
+        "mode": "Taxi",
+        "isBooked": true
+      }
+    ],
+    "s6>origin": [
+      {
+        "id": "h9",
+        "mode": "Flight",
+        "isBooked": true,
+        "carrier": "IndiGo",
+        "reference": "6E 1050",
+        "fromPoint": "Bangkok",
+        "toPoint": "Bangalore",
+        "departTime": "21:40",
+        "arriveTime": "00:35"
+      }
+    ]
+  },
+  "saves": [
+    {
+      "area": "Bangkok",
+      "name": "Grand Palace",
+      "category": "sights",
+      "note": "Go early. Long trousers, no shorts.",
+      "lat": 13.75,
+      "lng": 100.4913,
+      "hours": {
+        "periods": [
+          {
+            "open": {
+              "day": 0,
+              "hour": 8,
+              "minute": 30
+            },
+            "close": {
+              "day": 0,
+              "hour": 15,
+              "minute": 30
+            }
+          },
+          {
+            "open": {
+              "day": 1,
+              "hour": 8,
+              "minute": 30
+            },
+            "close": {
+              "day": 1,
+              "hour": 15,
+              "minute": 30
+            }
+          },
+          {
+            "open": {
+              "day": 2,
+              "hour": 8,
+              "minute": 30
+            },
+            "close": {
+              "day": 2,
+              "hour": 15,
+              "minute": 30
+            }
+          },
+          {
+            "open": {
+              "day": 3,
+              "hour": 8,
+              "minute": 30
+            },
+            "close": {
+              "day": 3,
+              "hour": 15,
+              "minute": 30
+            }
+          },
+          {
+            "open": {
+              "day": 4,
+              "hour": 8,
+              "minute": 30
+            },
+            "close": {
+              "day": 4,
+              "hour": 15,
+              "minute": 30
+            }
+          },
+          {
+            "open": {
+              "day": 5,
+              "hour": 8,
+              "minute": 30
+            },
+            "close": {
+              "day": 5,
+              "hour": 15,
+              "minute": 30
+            }
+          },
+          {
+            "open": {
+              "day": 6,
+              "hour": 8,
+              "minute": 30
+            },
+            "close": {
+              "day": 6,
+              "hour": 15,
+              "minute": 30
+            }
+          }
+        ]
+      }
+    },
+    {
+      "area": "Bangkok",
+      "name": "Wat Pho",
+      "category": "sights",
+      "note": "The reclining Buddha",
+      "lat": 13.7465,
+      "lng": 100.4927,
+      "hours": {
+        "periods": [
+          {
+            "open": {
+              "day": 0,
+              "hour": 8,
+              "minute": 0
+            },
+            "close": {
+              "day": 0,
+              "hour": 19,
+              "minute": 30
+            }
+          },
+          {
+            "open": {
+              "day": 1,
+              "hour": 8,
+              "minute": 0
+            },
+            "close": {
+              "day": 1,
+              "hour": 19,
+              "minute": 30
+            }
+          },
+          {
+            "open": {
+              "day": 2,
+              "hour": 8,
+              "minute": 0
+            },
+            "close": {
+              "day": 2,
+              "hour": 19,
+              "minute": 30
+            }
+          },
+          {
+            "open": {
+              "day": 3,
+              "hour": 8,
+              "minute": 0
+            },
+            "close": {
+              "day": 3,
+              "hour": 19,
+              "minute": 30
+            }
+          },
+          {
+            "open": {
+              "day": 4,
+              "hour": 8,
+              "minute": 0
+            },
+            "close": {
+              "day": 4,
+              "hour": 19,
+              "minute": 30
+            }
+          },
+          {
+            "open": {
+              "day": 5,
+              "hour": 8,
+              "minute": 0
+            },
+            "close": {
+              "day": 5,
+              "hour": 19,
+              "minute": 30
+            }
+          },
+          {
+            "open": {
+              "day": 6,
+              "hour": 8,
+              "minute": 0
+            },
+            "close": {
+              "day": 6,
+              "hour": 19,
+              "minute": 30
+            }
+          }
+        ]
+      }
+    },
+    {
+      "area": "Bangkok",
+      "name": "Wat Arun",
+      "category": "sights",
+      "note": "Across the river by boat",
+      "lat": 13.7437,
+      "lng": 100.4888,
+      "hours": {
+        "periods": [
+          {
+            "open": {
+              "day": 0,
+              "hour": 8,
+              "minute": 0
+            },
+            "close": {
+              "day": 0,
+              "hour": 18,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 1,
+              "hour": 8,
+              "minute": 0
+            },
+            "close": {
+              "day": 1,
+              "hour": 18,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 2,
+              "hour": 8,
+              "minute": 0
+            },
+            "close": {
+              "day": 2,
+              "hour": 18,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 3,
+              "hour": 8,
+              "minute": 0
+            },
+            "close": {
+              "day": 3,
+              "hour": 18,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 4,
+              "hour": 8,
+              "minute": 0
+            },
+            "close": {
+              "day": 4,
+              "hour": 18,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 5,
+              "hour": 8,
+              "minute": 0
+            },
+            "close": {
+              "day": 5,
+              "hour": 18,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 6,
+              "hour": 8,
+              "minute": 0
+            },
+            "close": {
+              "day": 6,
+              "hour": 18,
+              "minute": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "area": "Bangkok",
+      "name": "Jay Fai",
+      "category": "food",
+      "note": "Crab omelette. Queue early.",
+      "lat": 13.7527,
+      "lng": 100.5048,
+      "hours": {
+        "periods": [
+          {
+            "open": {
+              "day": 3,
+              "hour": 9,
+              "minute": 0
+            },
+            "close": {
+              "day": 3,
+              "hour": 19,
+              "minute": 30
+            }
+          },
+          {
+            "open": {
+              "day": 4,
+              "hour": 9,
+              "minute": 0
+            },
+            "close": {
+              "day": 4,
+              "hour": 19,
+              "minute": 30
+            }
+          },
+          {
+            "open": {
+              "day": 5,
+              "hour": 9,
+              "minute": 0
+            },
+            "close": {
+              "day": 5,
+              "hour": 19,
+              "minute": 30
+            }
+          },
+          {
+            "open": {
+              "day": 6,
+              "hour": 9,
+              "minute": 0
+            },
+            "close": {
+              "day": 6,
+              "hour": 19,
+              "minute": 30
+            }
+          }
+        ]
+      }
+    },
+    {
+      "area": "Bangkok",
+      "name": "Chinatown",
+      "category": "food",
+      "note": "Yaowarat at night",
+      "lat": 13.74,
+      "lng": 100.51,
+      "hours": {
+        "periods": [
+          {
+            "open": {
+              "day": 0,
+              "hour": 17,
+              "minute": 0
+            },
+            "close": {
+              "day": 0,
+              "hour": 23,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 1,
+              "hour": 17,
+              "minute": 0
+            },
+            "close": {
+              "day": 1,
+              "hour": 23,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 2,
+              "hour": 17,
+              "minute": 0
+            },
+            "close": {
+              "day": 2,
+              "hour": 23,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 3,
+              "hour": 17,
+              "minute": 0
+            },
+            "close": {
+              "day": 3,
+              "hour": 23,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 4,
+              "hour": 17,
+              "minute": 0
+            },
+            "close": {
+              "day": 4,
+              "hour": 23,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 5,
+              "hour": 17,
+              "minute": 0
+            },
+            "close": {
+              "day": 5,
+              "hour": 23,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 6,
+              "hour": 17,
+              "minute": 0
+            },
+            "close": {
+              "day": 6,
+              "hour": 23,
+              "minute": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "area": "Bangkok",
+      "name": "Sky Bar",
+      "category": "entertainment",
+      "note": "Sunset drinks",
+      "lat": 13.7216,
+      "lng": 100.5172,
+      "hours": {
+        "periods": [
+          {
+            "open": {
+              "day": 0,
+              "hour": 17,
+              "minute": 0
+            },
+            "close": {
+              "day": 1,
+              "hour": 0,
+              "minute": 30
+            }
+          },
+          {
+            "open": {
+              "day": 1,
+              "hour": 17,
+              "minute": 0
+            },
+            "close": {
+              "day": 2,
+              "hour": 0,
+              "minute": 30
+            }
+          },
+          {
+            "open": {
+              "day": 2,
+              "hour": 17,
+              "minute": 0
+            },
+            "close": {
+              "day": 3,
+              "hour": 0,
+              "minute": 30
+            }
+          },
+          {
+            "open": {
+              "day": 3,
+              "hour": 17,
+              "minute": 0
+            },
+            "close": {
+              "day": 4,
+              "hour": 0,
+              "minute": 30
+            }
+          },
+          {
+            "open": {
+              "day": 4,
+              "hour": 17,
+              "minute": 0
+            },
+            "close": {
+              "day": 5,
+              "hour": 0,
+              "minute": 30
+            }
+          },
+          {
+            "open": {
+              "day": 5,
+              "hour": 17,
+              "minute": 0
+            },
+            "close": {
+              "day": 6,
+              "hour": 0,
+              "minute": 30
+            }
+          },
+          {
+            "open": {
+              "day": 6,
+              "hour": 17,
+              "minute": 0
+            },
+            "close": {
+              "day": 0,
+              "hour": 0,
+              "minute": 30
+            }
+          }
+        ]
+      },
+      "visitedAt": "2026-10-01T19:40:00+07:00"
+    },
+    {
+      "area": "Koh Phangan",
+      "name": "Full Moon Party",
+      "category": "entertainment",
+      "note": "Haad Rin beach, from 8 pm",
+      "lat": 9.676,
+      "lng": 100.062
+    },
+    {
+      "area": "Koh Phangan",
+      "name": "Bottle Beach",
+      "category": "outdoors",
+      "note": "Longtail from Chaloklum",
+      "lat": 9.795,
+      "lng": 100.054
+    }
+  ]
+}
