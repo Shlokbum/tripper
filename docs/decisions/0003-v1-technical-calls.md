@@ -1,7 +1,7 @@
 # 0003. Four technical calls for v1
 
 - **Date:** 2026-09-21
-- **Status:** accepted (owner may veto any of these before build starts)
+- **Status:** accepted; decision 1 (read-only offline) superseded by [0004](0004-offline-edits.md)
 
 ## Context
 

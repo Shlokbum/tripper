@@ -1,8 +1,10 @@
 # Project brief
 
-> Status: **draft — to be filled in during our next session.**
-> This is the source of truth for scope. When it disagrees with anything else
-> in the repo, this file wins.
+> **Superseded.** This empty template was the first file in the repo
+> (21 Sep 2026). It was never filled in: the same day, the shaping work went into
+> the [feature brief](feature-brief.html) and then the
+> [product definition](product-definition.md), which is the source of truth for
+> scope. Kept as a record.
 
 ## The trip
 
