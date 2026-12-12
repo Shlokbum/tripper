@@ -3,7 +3,10 @@
 **A phone-first trip app for use-time: the moment you're at a pier needing one
 fact, not the desk session where you plan.**
 
-[▶ 36-second demo](https://shlokbum.com/projects/tripper) ·
+**[Try it on your phone →](https://tripper-demo.vercel.app)** the real
+Thailand trip, with private details removed. No sign-up.
+
+[▶ 36-second video](https://shlokbum.com/projects/tripper) ·
 [Live app](https://tripper-sandy.vercel.app) (sign-in required) ·
 [Product definition](docs/product-definition.md) ·
 [All docs](docs/README.md) ·
@@ -144,12 +147,11 @@ flowchart LR
 
 **In use.** The Thailand trip is done. Everything the post-trip interview found
 has shipped except a second trip, which waits for a date.
+A [demo](https://tripper-demo.vercel.app) runs the real trip with its private
+details removed ([how](docs/discussions/2026-12-11-guest-demo-plan.md)).
 
 Next:
 
-- **A guest demo**, so an interviewer can try it with no sign-up and no real
-  data ([plan](docs/discussions/2026-12-11-guest-demo-plan.md); proposed, not
-  built).
 - **Making it work for a second trip** without rebuilding anything trip-specific.
 - **Two checks still open:** the Thai on the no-meat card needs a native
   speaker, and Grab's deep link hasn't been tried on a real phone (Bolt's has).
@@ -164,3 +166,7 @@ npm test                                # unit suite
 
 Then open http://localhost:3000. Connecting Supabase and Google is covered in
 the [developer README](README.md).
+
+---
+
+© 2026 Shlok Bum. All rights reserved.
