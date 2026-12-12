@@ -170,3 +170,66 @@ describe("scripts/demo-trip.mjs, from an export to the demo trip", () => {
     expect(log).toContain("Dropped 1 hop");
   });
 });
+
+describe("the demo's first-visit guide", () => {
+  const store = new Map<string, string>();
+  const reload = vi.fn();
+  const fakeWindow = {
+    localStorage: {
+      getItem: (k: string) => store.get(k) ?? null,
+      setItem: (k: string, v: string) => void store.set(k, v),
+      removeItem: (k: string) => void store.delete(k),
+    },
+    location: { reload },
+  };
+  afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); vi.resetModules(); store.clear(); reload.mockReset(); });
+
+  it("never shows outside the demo build", async () => {
+    vi.stubGlobal("window", fakeWindow);
+    const { readGuide } = await import("../lib/demo");
+    expect(readGuide()).toEqual({ closed: true });
+  });
+
+  it("shows on a first visit, ticks what's tried, and stays closed once closed", async () => {
+    vi.stubEnv("NEXT_PUBLIC_DEMO", "1");
+    vi.stubGlobal("window", fakeWindow);
+    vi.resetModules();
+    const { readGuide, triedGuide, closeGuide } = await import("../lib/demo");
+    expect(readGuide()).toEqual({});
+    triedGuide("map"); triedGuide("map"); triedGuide("trip");
+    expect(readGuide()).toEqual({ tried: ["map", "trip"] });
+    closeGuide();
+    expect(readGuide()).toEqual({ tried: ["map", "trip"], closed: true });
+  });
+
+  it("comes back after Reset", async () => {
+    vi.stubEnv("NEXT_PUBLIC_DEMO", "1");
+    vi.stubGlobal("window", fakeWindow);
+    vi.resetModules();
+    const { readGuide, closeGuide, resetDemo } = await import("../lib/demo");
+    closeGuide();
+    resetDemo();
+    expect(reload).toHaveBeenCalled();
+    expect(readGuide()).toEqual({});
+  });
+});
+
+describe("the demo trip, read by an outsider", () => {
+  it("calls home what its flights call it", () => {
+    const flights = Object.values(DEMO_TRIP.legFills).flat().filter((h) => h.mode === "Flight");
+    const home = DEMO_TRIP.trip.originCity;
+    const first = DEMO_TRIP.legFills[`origin>${sortStays(DEMO_TRIP.stays)[0].id}`]?.find((h) => h.mode === "Flight");
+    expect(first?.fromPoint ?? home).toBe(home);
+    for (const f of flights) for (const end of [f.fromPoint, f.toPoint]) {
+      if (end && /bangalore|bengaluru/i.test(end)) expect(end).toBe(home);
+    }
+  });
+
+  it("has no save named with a raw Google listing", () => {
+    // "BRADBURY・Bradbury / World's Noisiest Massage / Massage Shop" read as a bug.
+    for (const s of DEMO_TRIP.saves) {
+      expect(s.name.length).toBeLessThanOrEqual(45);
+      expect(s.name).not.toMatch(/[฀-๿]|・| \/ /);
+    }
+  });
+});

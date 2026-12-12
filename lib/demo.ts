@@ -23,7 +23,7 @@ export const isDemo = process.env.NEXT_PUBLIC_DEMO === "1";
 export const DEMO_TRAVELLERS = ["Shlok", "Rishabh", "Rohan", "Kabir"];
 
 /** Bump when the seed changes, so browsers holding the old one re-seed. */
-const SEED_VERSION = 2;
+const SEED_VERSION = 3;
 const ANCHOR_KEY = "tripper.demo.v1";
 const TRIP_ID = "demo";
 
@@ -192,6 +192,36 @@ export async function prepareDemo(): Promise<void> {
 
 /** Throws away the visitor's changes and starts again. */
 export function resetDemo(): void {
-  try { window.localStorage.removeItem(ANCHOR_KEY); } catch { /* ignore */ }
+  try {
+    window.localStorage.removeItem(ANCHOR_KEY);
+    window.localStorage.removeItem(GUIDE_KEY);   // Reset brings the guide back
+  } catch { /* ignore */ }
   window.location.reload();
+}
+
+/* ---------- the first-visit guide ---------- */
+
+/** What the guide offers to show. */
+export type GuideStep = "map" | "show" | "trip";
+
+/** Closed for good, or which steps have been tried. Absent: a first visit. */
+export interface GuideState { closed?: boolean; tried?: GuideStep[] }
+
+const GUIDE_KEY = "tripper.demo.guide.v1";
+
+export function readGuide(): GuideState {
+  if (!isDemo || typeof window === "undefined") return { closed: true };
+  try { return JSON.parse(window.localStorage.getItem(GUIDE_KEY) ?? "{}") ?? {}; } catch { return {}; }
+}
+
+function writeGuide(g: GuideState): GuideState {
+  try { window.localStorage.setItem(GUIDE_KEY, JSON.stringify(g)); } catch { /* the guide just comes back */ }
+  return g;
+}
+
+export const closeGuide = (): GuideState => writeGuide({ ...readGuide(), closed: true });
+
+export function triedGuide(step: GuideStep): GuideState {
+  const g = readGuide();
+  return writeGuide({ ...g, tried: [...new Set([...(g.tried ?? []), step])] });
 }

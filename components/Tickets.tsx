@@ -9,11 +9,19 @@
 
 import type { Leg } from "@/lib/chain";
 import { dayName, formatShort } from "@/lib/dates";
-import { hasDetails, hopEnds } from "@/lib/days";
+import { hasDetails, hopEnds, legHeading } from "@/lib/days";
+import { isDemo } from "@/lib/demo";
 import type { Shown, Target } from "@/lib/docs";
 import type { Stay, Trip, TripDoc } from "@/lib/types";
 import DocSections from "./Documents";
 import { Ticket } from "./Now";
+
+/**
+ * A leg's heading. In the demo it says how ("Flight to Phuket, then taxi to
+ * Surat Thani"), because only the hops with details show below it. The real
+ * app keeps the places until its owner decides to change it there too.
+ */
+const heading = (leg: Leg) => (isDemo ? legHeading(leg) : `${leg.fromPlace} → ${leg.toPlace}`);
 
 export default function Tickets({ trip, stays, legs, docs, onOpenHop, onOpenLeg, onAdd, onView, onShowDesk, onShowFood }: {
   trip: Trip | null;
@@ -52,7 +60,7 @@ export default function Tickets({ trip, stays, legs, docs, onOpenHop, onOpenLeg,
         groups.map(({ leg, tickets }) => (
           <section key={leg.key} className="ticket-group">
             <span className="tp-label">
-              {dayName(leg.travelDate)} {formatShort(leg.travelDate)} · {leg.fromPlace} → {leg.toPlace}
+              {dayName(leg.travelDate)} {formatShort(leg.travelDate)} · {heading(leg)}
             </span>
             {tickets.map((t) => (
               <Ticket key={t.hop.id} hop={t.hop} from={t.from} to={t.to} onClick={() => onOpenHop(t.hop.id)} />

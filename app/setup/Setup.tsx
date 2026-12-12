@@ -7,7 +7,8 @@ import {
   sortStays, type Leg, type LegFills,
 } from "@/lib/chain";
 import { getStore, newId, type TripState } from "@/lib/store";
-import { isDemo, prepareDemo, resetDemo } from "@/lib/demo";
+import { closeGuide, isDemo, prepareDemo, readGuide, resetDemo, triedGuide, type GuideState } from "@/lib/demo";
+import DemoGuide from "@/components/DemoGuide";
 import {
   asOf, hasUnsaved, isNetworkError, openTrip, readMirror, withTimeout, writeMirror,
   type Loaded, type Opened,
@@ -27,7 +28,7 @@ import SaveForm from "@/components/SaveForm";
 import GoSheet from "@/components/GoSheet";
 import DayPicker from "@/components/DayPicker";
 import { Icon } from "@/components/Icons";
-import { immigration, immigrationLine, type Shown, type Target } from "@/lib/docs";
+import { immigration, immigrationLine, showSequence, type Shown, type Target } from "@/lib/docs";
 import type { Destination } from "@/lib/rides";
 import { findHop, nextStep, parseTravellers } from "@/lib/hop";
 import { localToday } from "@/lib/now";
@@ -99,6 +100,11 @@ export default function Setup() {
   const [cashing, setCashing] = useState<{ day: string; existing?: CashSpend } | null>(null);
   /** The place whose saved list is open, and the save being added or edited. */
   const [savedArea, setSavedArea] = useState<string | null>(null);
+  /** Which view a place's list opens on: the list, or the map when the demo's guide asks. */
+  const [savedStart, setSavedStart] = useState<"list" | "map">("list");
+  /** The demo's first-visit guide. Null outside the demo, and until read from the phone. */
+  const [guide, setGuide] = useState<GuideState | null>(null);
+  useEffect(() => { if (isDemo) setGuide(readGuide()); }, []);
   const [editingSave, setEditingSave] = useState<SavedPlace | null>(null);
   /** Where the Map button was tapped. An overlay, so it sits over any screen. */
   const [going, setGoing] = useState<Destination | null>(null);
@@ -505,8 +511,8 @@ export default function Setup() {
     leaveSub(() => { setPickingDay(false); setDayIdx(i); });
   }, [leaveSub]);
 
-  const openSaved = useCallback((place: string) => {
-    setSavedArea(place); enterSub("saved");
+  const openSaved = useCallback((place: string, on: "list" | "map" = "list") => {
+    setSavedStart(on); setSavedArea(place); enterSub("saved");
   }, [enterSub]);
 
   /** Add to the open place, or edit one of its saves. Same form either way. */
@@ -812,6 +818,20 @@ export default function Setup() {
           }}
           cash={cashDoor}
         />
+        {guide && !guide.closed && !pickingDay && !going && !cashing && (
+          <DemoGuide
+            day={index + 1} days={days.length} people={trip?.travellers?.length ?? 1}
+            place={guidePlace(saves, days[index]?.place)}
+            tried={guide.tried ?? []}
+            onStep={(step) => {
+              setGuide(triedGuide(step));
+              if (step === "map") openSaved(guidePlace(saves, days[index]?.place), "map");
+              if (step === "show") showDesk(showSequence(immigration(trip, stays, legs, docs).slots));
+              if (step === "trip") onTab("trip");
+            }}
+            onClose={() => setGuide(closeGuide())}
+          />
+        )}
         {pickingDay && (
           <DayPicker
             days={days} index={index} todayIndex={todayIndex}
@@ -960,6 +980,7 @@ export default function Setup() {
       <Shell step="" bare save={status} migration={store.pendingMigration}>
         <SavedScreen
           place={savedArea}
+          startOn={savedStart}
           meta={meta || undefined}
           when={stay ? formatRange(stay.arriveDate, stay.departDate) : undefined}
           hotel={stay?.hotelName && hasPoint(stay) ? { name: stay.hotelName, lat: stay.lat, lng: stay.lng } : null}
@@ -1139,6 +1160,14 @@ function Shell({ step, save, tab, onTab, bare, migration, children }: {
       )}
     </main>
   );
+}
+
+/** Where the demo guide's map step opens: today's place if it has saves, else the place with most. */
+function guidePlace(saves: SavedPlace[], here?: string): string {
+  const count = new Map<string, number>();
+  for (const s of saves) count.set(s.area, (count.get(s.area) ?? 0) + 1);
+  if (here && count.get(here)) return here;
+  return [...count.entries()].sort((a, b) => b[1] - a[1])[0]?.[0] ?? here ?? "";
 }
 
 /* ---------- step 1 ---------- */
