@@ -52,15 +52,15 @@ describe("flight status", () => {
 
 describe("travellers", () => {
   it("splits, trims and drops duplicates and blanks", () => {
-    expect(parseTravellers("Shlok, Aditi ,, Rohan, shlok")).toEqual(["Shlok", "Aditi", "Rohan"]);
+    expect(parseTravellers("Shlok, Rishabh ,, Rohan, shlok")).toEqual(["Shlok", "Rishabh", "Rohan"]);
     expect(parseTravellers("")).toEqual([]);
   });
 });
 
 describe("boarding passes", () => {
   it("gives every traveller a slot, filled where a pass carries their name", () => {
-    const slots = boardingSlots([doc("1", "boarding", "aditi")], ["Shlok", "Aditi"]);
-    expect(slots).toEqual([{ traveller: "Shlok", doc: undefined }, { traveller: "Aditi", doc: doc("1", "boarding", "aditi") }]);
+    const slots = boardingSlots([doc("1", "boarding", "rishabh")], ["Shlok", "Rishabh"]);
+    expect(slots).toEqual([{ traveller: "Shlok", doc: undefined }, { traveller: "Rishabh", doc: doc("1", "boarding", "rishabh") }]);
   });
   it("never hides a pass that matches no one", () => {
     const slots = boardingSlots([doc("1", "boarding", "Someone"), doc("2", "boarding")], ["Shlok"]);

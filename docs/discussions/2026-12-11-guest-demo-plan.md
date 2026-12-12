@@ -150,7 +150,7 @@ their notes, categories, opening hours and ticks.
 | Booking references, PNRs, confirmation codes, manage-booking links | Left out |
 | Seats | Left out: they pair a name with a place |
 | Phone numbers: a stay's, an operator's | Left out: a villa's number can be its host's own |
-| The friends' names | Made-up names; the owner's own name stays |
+| The friends' names | Made-up names (Rishabh, Rohan, Kabir); the owner's own name stays |
 | Cash entries | Sample spends: real amounts and who paid for whom are personal |
 | Stay notes, hop notes, save notes | Kept only after the owner reads each one |
 

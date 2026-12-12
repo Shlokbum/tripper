@@ -968,7 +968,7 @@ write("TicketScreen", '<!-- @dsCard group="Screens" height=1240 width=390 subtit
   + doc_filled("E-ticket", "PDF · 3 pages")
   + '<div class="tp-label-row"><span class="tp-label">Boarding passes</span><span class="tp-count">1 of 4</span></div>'
   + doc_filled("Shlok", "Boarding pass · image")
-  + doc_empty("Aditi", "Add a boarding pass — PDF or screenshot")
+  + doc_empty("Rishabh", "Add a boarding pass — PDF or screenshot")
   + doc_empty("Rohan", "Add a boarding pass — PDF or screenshot")
   + doc_empty("Meera", "Add a boarding pass — PDF or screenshot")
   + '<div class="tp-rule" aria-hidden="true"></div>'
@@ -1002,7 +1002,7 @@ It's ordered by the moments you open it:
 write("DocumentSlot", '<!-- @dsCard group="Transit" height=170 width=390 subtitle="Filled, and waiting for a file" -->',
   '<div style="display:flex;flex-direction:column;gap:10px;">'
   + doc_filled("Shlok", "Boarding pass · image")
-  + doc_empty("Aditi", "Add a boarding pass — PDF or screenshot") + '</div>',
+  + doc_empty("Rishabh", "Add a boarding pass — PDF or screenshot") + '</div>',
   """# DocumentSlot
 
 A place for one file: an e-ticket, a boarding pass, a ferry ticket photo.
@@ -1070,7 +1070,7 @@ One thing you want to do in a place: a restaurant from a friend, a temple from a
 """)
 
 
-CASH_FOUR = ["Shlok", "Aditi", "Rohan", "Kabir"]
+CASH_FOUR = ["Shlok", "Rishabh", "Rohan", "Kabir"]
 
 def chips_row(names, pressed=(), tick=False):
     return '<div class="tp-chips">' + "".join(
@@ -1141,7 +1141,7 @@ write("CashScreen", '<!-- @dsCard group="Cash" height=1080 width=390 subtitle="I
   + '<div class="tp-perf" aria-hidden="true"></div><div class="tp-batch-shares">'
   + '<span class="tp-meta">In Splitwise: split by exact amounts</span>'
   + "".join(f'<div class="tp-fact"><span>{n}</span><b>{a}</b></div>' for n, a in
-            [("Shlok", "฿880"), ("Aditi", "฿720"), ("Rohan", "฿600"), ("Kabir", "฿600")])
+            [("Shlok", "฿880"), ("Rishabh", "฿720"), ("Rohan", "฿600"), ("Kabir", "฿600")])
   + '</div><div class="tp-batch-acts">'
   + f'<button type="button" class="tp-act">{icon("copy",16)}Copy details</button>'
   + f'<a class="tp-act" href="#">{icon("link",16)}Open Splitwise</a></div>'
@@ -1322,9 +1322,9 @@ write("Documents", '<!-- @dsCard group="Screens" height=1640 width=390 subtitle=
     f'<button type="button" class="tp-showall">{icon("passport",15)}Show all</button></div>'
   + '<span class="tp-count">Check-in and immigration &middot; Phuket &middot; Fri 25 Sep</span>'
   + doc_row("passport", "Passport &middot; Shlok", "passport-photo-page.jpg")
-  + doc_row("passport", "Passport &middot; Aditi", "The photo page, as a photo or a PDF", filled=False)
+  + doc_row("passport", "Passport &middot; Rishabh", "The photo page, as a photo or a PDF", filled=False)
   + doc_row("arrival", "Arrival card (TDAC) &middot; Shlok", "tdac-confirmation.pdf")
-  + doc_row("arrival", "Arrival card (TDAC) &middot; Aditi",
+  + doc_row("arrival", "Arrival card (TDAC) &middot; Rishabh",
             "Filed online within 3 days of landing, at tdac.immigration.go.th", filled=False)
   + doc_row("flight", "Onward ticket", "IndiGo &middot; Bangkok &rarr; Bangalore")
   + doc_row("bed", "First night", "Blu Monkey Hub")
@@ -1401,7 +1401,7 @@ write("ShowMode", '<!-- @dsCard group="Screens" height=700 width=390 subtitle="T
   + '<div style="width:100%;aspect-ratio:1.42;border:1px solid var(--line);border-radius:var(--radius-dot);background:#FFFFFF;'
     'display:flex;align-items:center;justify-content:center;color:var(--ink-muted);font-size:13px">The photo page you uploaded</div></div>'
   + '<div class="tp-showfoot"><div class="tp-showdots" aria-hidden="true"><i class="on"></i><i></i><i></i><i></i><i></i><i></i></div>'
-  + f'<button type="button" class="tp-primary tp-shownext">Next: Passport &middot; Aditi{icon("next",18)}</button></div>'
+  + f'<button type="button" class="tp-primary tp-shownext">Next: Passport &middot; Rishabh{icon("next",18)}</button></div>'
   + '</div>',
   """# ShowMode
 
@@ -1410,7 +1410,7 @@ The document viewer, paging through a set — the desk's passports, arrival card
 **Provide:** the set, in order, and where you are in it.
 
 - The header names the document and where it sits: *At the desk · 1 of 6*. The back button is a close: one tap ends it, as does the phone's back gesture.
-- **Next names what's next**, big enough for a stranger to press: *Next: Passport · Aditi*. On the last one it reads *Done*. A swipe either way pages too.
+- **Next names what's next**, big enough for a stranger to press: *Next: Passport · Rishabh*. On the last one it reads *Done*. A swipe either way pages too.
 - **No Remove in show mode.** Someone else is holding the phone; nothing they can tap deletes anything.
 - Empty slots are skipped. The screen stays on, as it does for any file.
 """, pad=False)

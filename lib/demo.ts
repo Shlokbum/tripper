@@ -19,8 +19,8 @@ import type { CashSpend, DocKind, SavedPlace, Stay, Trip } from "./types";
 
 export const isDemo = process.env.NEXT_PUBLIC_DEMO === "1";
 
-/** Made up. The owner's own name is public on the case study; the friends' are not. */
-export const DEMO_TRAVELLERS = ["Shlok", "Meera", "Dev", "Tara"];
+/** The owner, and three made-up friends: the same four as the launch video. */
+export const DEMO_TRAVELLERS = ["Shlok", "Rishabh", "Rohan", "Kabir"];
 
 /** Bump when the seed changes, so browsers holding the old one re-seed. */
 const SEED_VERSION = 1;
