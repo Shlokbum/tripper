@@ -87,6 +87,18 @@ describe("what the demo trip must never carry", () => {
     return out;
   }
 
+  it("has no phone number written into a note", () => {
+    // A host's WhatsApp number came through once, inside a stay's directions.
+    const strings: string[] = [];
+    const walk = (v: unknown) => {
+      if (typeof v === "string") strings.push(v);
+      else if (Array.isArray(v)) v.forEach(walk);
+      else if (v && typeof v === "object") Object.values(v).forEach(walk);
+    };
+    walk(DEMO_TRIP);
+    expect(strings.filter((t) => /\+\d[\d\s-]{7,}\d/.test(t))).toEqual([]);
+  });
+
   it("has no booking references, phones, seats, gates, names or file paths", () => {
     const { travellers: _count, ...rest } = DEMO_TRIP;
     expect(typeof _count).toBe("number");   // how many, never who

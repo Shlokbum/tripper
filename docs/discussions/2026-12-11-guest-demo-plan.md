@@ -163,6 +163,11 @@ and the owner reviews that file line by line before it is committed. `scripts/de
 with the real Places key, and stores it in the same file, so the demo's map
 shows stations without ever spending the key itself.
 
+The owner's review edits (a host's name and number taken out of the
+villa's directions, two save notes reworded) are made in `lib/demoTrip.json`
+itself. Running the export again overwrites them, so a new export means a new
+review; a test fails if a phone number appears anywhere in the file.
+
 **Dates.** The trip ended on 4 October, and a demo that opens on "trip's over"
 shows nothing. The seed shifts every date so the visitor opens on the first
 full Bangkok day, whatever day they visit. A copy left in a browser re-seeds

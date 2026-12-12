@@ -34,6 +34,9 @@ const t = data.trip;
 const segs = data.segments ?? [];
 const has = (v) => v !== null && v !== undefined && v !== "";
 const pick = (o) => Object.fromEntries(Object.entries(o).filter(([, v]) => has(v)));
+// A line break can arrive as the two characters \ and n (the grid's copy
+// escapes it); a note should read as lines either way.
+const text = (v) => (typeof v === "string" ? v.replace(/\\n/g, "\n").trim() : v);
 
 // Stays, by arrival, renumbered s1, s2 …
 const rawStays = segs.filter((s) => s.kind === "stay")
@@ -43,7 +46,7 @@ const stays = rawStays.map((s) => pick({
   id: stayId.get(s.id), kind: "stay",
   placeName: s.place_name, arriveDate: s.arrive_date, departDate: s.depart_date,
   hotelName: s.hotel_name, hotelPlaceId: s.hotel_place_id, lat: s.lat, lng: s.lng,
-  addressLatin: s.address_latin, addressLocal: s.address_local, notes: s.notes,
+  addressLatin: s.address_latin, addressLocal: s.address_local, notes: text(s.notes),
 }));
 
 // Hops, under re-keyed legs. A key naming a stay that's gone is an orphan: dropped.
@@ -63,12 +66,12 @@ for (const s of segs.filter((s) => s.kind !== "stay" && s.leg_key)
     fromPoint: s.from_point, toPoint: s.to_point,
     departTime: s.depart_time, arriveTime: s.arrive_time,
     fromTerminal: s.from_terminal, toTerminal: s.to_terminal,
-    baggage: s.baggage, notes: s.notes,
+    baggage: s.baggage, notes: text(s.notes),
   }));
 }
 
 const saves = (data.saves ?? []).map((p) => pick({
-  area: p.area, name: p.name, category: p.category, note: p.note,
+  area: p.area, name: p.name, category: p.category, note: text(p.note),
   placeId: p.place_id, addressLatin: p.address_latin, lat: p.lat, lng: p.lng,
   hours: p.hours, visitedAt: p.visited_at,
 }));

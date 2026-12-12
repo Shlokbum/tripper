@@ -101,7 +101,7 @@ references and placeholder documents.
 
 **Quality:**
 
-- 353 unit tests in 22 files, run under six timezones, plus live checks against
+- 354 unit tests in 22 files, run under six timezones, plus live checks against
   Supabase, Google Places and the deployed app.
 - Every bug that reached the app became a written rule in [CLAUDE.md](CLAUDE.md).
 - Two days before the trip, a mis-tap deleted a real stay. It was recovered.

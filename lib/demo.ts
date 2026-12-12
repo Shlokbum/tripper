@@ -23,7 +23,7 @@ export const isDemo = process.env.NEXT_PUBLIC_DEMO === "1";
 export const DEMO_TRAVELLERS = ["Shlok", "Rishabh", "Rohan", "Kabir"];
 
 /** Bump when the seed changes, so browsers holding the old one re-seed. */
-const SEED_VERSION = 1;
+const SEED_VERSION = 2;
 const ANCHOR_KEY = "tripper.demo.v1";
 const TRIP_ID = "demo";
 
