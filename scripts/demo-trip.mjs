@@ -3,6 +3,7 @@
 //   1. Run scripts/demo-export.sql in the Supabase SQL editor.
 //   2. Save the cell it returns as private/demo-export.json (gitignored).
 //   3. node scripts/demo-trip.mjs            (or: node scripts/demo-trip.mjs <in> <out>)
+//   4. node --env-file=.env.local scripts/demo-stations.mjs   (the map's stations)
 //
 // Writes lib/demoTrip.json and prints every note and address in it, for the
 // owner to read before it's committed. The query already leaves out documents,
@@ -16,6 +17,13 @@ const IN = process.argv[2] ?? new URL("../private/demo-export.json", import.meta
 const OUT = process.argv[3] ?? new URL("../lib/demoTrip.json", import.meta.url);
 
 let raw = readFileSync(IN, "utf8").trim();
+// Copied from the SQL editor's grid, it arrives as a Markdown table: a header,
+// a rule, then the cell, with its line breaks as <br> and pipes escaped.
+if (raw.startsWith("|")) {
+  const cell = raw.split("\n").map((l) => l.trim()).find((l) => /^\|\s*[{"[]/.test(l));
+  if (!cell) throw new Error("No JSON cell in the pasted table");
+  raw = cell.replace(/^\|\s*/, "").replace(/\s*\|$/, "").replace(/<br\s*\/?>/g, "\n").replace(/\\\|/g, "|");
+}
 // The SQL editor may hand the cell back quoted, or as a one-row table.
 if (raw.startsWith('"')) raw = JSON.parse(raw);
 let data = JSON.parse(raw);
@@ -79,7 +87,8 @@ const demo = {
     name: t.name, countryCode: t.country_code, startDate: t.start_date, endDate: t.end_date,
     timezone: t.timezone, originCity: t.origin_city,
   }),
-  travellers: typeof t.travellers === "number" ? t.travellers : 4,
+  // The real trip may name nobody; the demo shows the four who went.
+  travellers: typeof t.travellers === "number" && t.travellers > 0 ? t.travellers : 4,
   stays, legFills, saves,
 };
 writeFileSync(OUT, JSON.stringify(demo, null, 2) + "\n");

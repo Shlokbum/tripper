@@ -35,6 +35,8 @@ interface DemoTrip {
   stays: Stay[];
   legFills: LegFills;
   saves: Omit<SavedPlace, "id" | "tripId" | "createdAt">[];
+  /** Each save's nearest station, looked up once by scripts/demo-stations.mjs. Keyed as SavedMap keys them. */
+  stations?: Record<string, { name: string; lat: number; lng: number } | null>;
 }
 
 export const DEMO_TRIP = raw as unknown as DemoTrip;
@@ -182,6 +184,8 @@ export async function prepareDemo(): Promise<void> {
     ls.setItem("tripper.saves.v1", JSON.stringify(seed.saves));
     ls.setItem("tripper.cash.v1", JSON.stringify(seed.cash));
     ls.setItem("tripper.docs.v1", JSON.stringify(rows));
+    // The demo never spends the Places key, so the map's stations come with it.
+    if (DEMO_TRIP.stations) ls.setItem("tripper.stations.v1", JSON.stringify(DEMO_TRIP.stations));
     ls.setItem(ANCHOR_KEY, anchor);
   } catch { /* private mode: the app opens on setup, which still works */ }
 }

@@ -159,7 +159,9 @@ Supabase SQL editor (`scripts/demo-export.sql`). It selects only the columns
 above: no documents, cash, booking references, seats, phones or names leave
 the database. The result is saved to `private/demo-export.json`, which is
 gitignored. `node scripts/demo-trip.mjs` turns it into `lib/demoTrip.json`,
-and the owner reviews that file line by line before it is committed.
+and the owner reviews that file line by line before it is committed. `scripts/demo-stations.mjs` then looks up each save's nearest station once,
+with the real Places key, and stores it in the same file, so the demo's map
+shows stations without ever spending the key itself.
 
 **Dates.** The trip ended on 4 October, and a demo that opens on "trip's over"
 shows nothing. The seed shifts every date so the visitor opens on the first
