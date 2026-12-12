@@ -1,6 +1,6 @@
 # Test plan
 
-**Last run:** 2026-12-12 · 363 unit tests in 22 files, all passing under six
+**Last run:** 2026-12-12 · 360 unit tests in 22 files, all passing under six
 timezones; type-check clean · live checks: 26 pass, 0 fail, 24 skipped (the
 signed-in Places checks need a test user in `.env.local`, and the local ones a
 server on port 3000 — see below).
@@ -39,7 +39,7 @@ clock, and migrations run for real in Postgres.
 
 ---
 
-## Unit suite — 363 tests
+## Unit suite — 360 tests
 
 | File | Tests | What it holds |
 | --- | ---: | --- |
@@ -64,7 +64,7 @@ clock, and migrations run for real in Postgres.
 | `share` | 18 | A list or a save as one WhatsApp message |
 | `cash` | 21 | Shares to the satang that always add up, one batch per payer, the day in the trip's timezone, renames, migration 0013 in Postgres |
 | `foodCard` | 3 | The no-meat card: Thai with English, only where there's one |
-| `demo` | 16 | The demo trip opens mid-trip on any date, carries no booking refs, phones (not even inside a note), seats or names, its export script scrubs and drops orphans, and the demo build never reaches Supabase or spends the Places key. Its first-visit guide never shows outside the demo, stays closed once closed and comes back on Reset; home is named as its flights name it, and no save carries a raw Google listing |
+| `demo` | 13 | The demo trip opens mid-trip on any date, carries no booking refs, phones (not even inside a note), seats or names, its export script scrubs and drops orphans, and the demo build never reaches Supabase or spends the Places key.. Home is named as its flights name it, and no save carries a raw Google listing |
 
 **Timezones:** `test:tz` runs the suite under UTC, Asia/Kolkata, Asia/Bangkok,
 Pacific/Auckland and America/Los_Angeles, on top of the machine's own.

@@ -67,7 +67,7 @@ spine) and 0003 (offline, auth, places, documents) before changing the model.
   you'll need it, under the tickets), `Cash.tsx` (logging cash, and the hand-off
   to Splitwise), `FoodCard.tsx` (the no-meat card), `TicketScreen.tsx` (one hop),
   `DocViewer.tsx` (a file, full screen), `Saved.tsx` and `SaveForm.tsx` (a
-  place's list), `Tickets.tsx`, `DemoGuide.tsx` (the demo's first-visit card), `Icons.tsx` (generated).
+  place's list), `Tickets.tsx`, `Icons.tsx` (generated).
 - `lib/` — framework-free logic: `chain.ts`, `days.ts` (the trip as days),
   `scenes.ts` (reads `scenes.json`), `hop.ts` (the ticket screen's logic),
   `saves.ts` (saved places, keyed to a place), `rides.ts` (Maps and the ride

@@ -23,7 +23,7 @@ import { Icon, type IconName } from "./Icons";
 import SavedMap, { type Hotel } from "./SavedMap";
 import { ShareButton } from "./Share";
 
-export default function SavedScreen({ place, meta, when, hotel, center, timezone, saves, startOn = "list", onBack, onAdd, onEdit, onToggle, onGo }: {
+export default function SavedScreen({ place, meta, when, hotel, center, timezone, saves, onBack, onAdd, onEdit, onToggle, onGo }: {
   place: string;
   /** "1–4 Oct · 3 nights · Riva Surya" — where this place sits in the trip. */
   meta?: string;
@@ -36,8 +36,6 @@ export default function SavedScreen({ place, meta, when, hotel, center, timezone
   /** The trip's: opening hours are read on the place's own clock. */
   timezone: string;
   saves: SavedPlace[];
-  /** Which view it opens on. The list, unless the demo's guide asked for the map. */
-  startOn?: "list" | "map";
   onBack: () => void;
   onAdd: () => void;
   onEdit: (s: SavedPlace) => void;
@@ -56,7 +54,7 @@ export default function SavedScreen({ place, meta, when, hotel, center, timezone
   const pick = (k: SaveFilter | null) => setChosen((cur) => (k === null || cur === k ? null : k));
   const [open, setOpen] = useState<string | null>(null);
   const toggleOpen = (id: string) => setOpen((cur) => (cur === id ? null : id));
-  const [view, setView] = useState<"list" | "map">(startOn);
+  const [view, setView] = useState<"list" | "map">("list");
   const everything = [...groups.toGo, ...groups.been];
   // No key, no map: the switch only appears once the deploy has one.
   const mappable = Boolean(process.env.NEXT_PUBLIC_GOOGLE_MAPS_KEY) && Boolean(center)

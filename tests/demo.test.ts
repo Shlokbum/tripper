@@ -171,49 +171,6 @@ describe("scripts/demo-trip.mjs, from an export to the demo trip", () => {
   });
 });
 
-describe("the demo's first-visit guide", () => {
-  const store = new Map<string, string>();
-  const reload = vi.fn();
-  const fakeWindow = {
-    localStorage: {
-      getItem: (k: string) => store.get(k) ?? null,
-      setItem: (k: string, v: string) => void store.set(k, v),
-      removeItem: (k: string) => void store.delete(k),
-    },
-    location: { reload },
-  };
-  afterEach(() => { vi.unstubAllEnvs(); vi.unstubAllGlobals(); vi.resetModules(); store.clear(); reload.mockReset(); });
-
-  it("never shows outside the demo build", async () => {
-    vi.stubGlobal("window", fakeWindow);
-    const { readGuide } = await import("../lib/demo");
-    expect(readGuide()).toEqual({ closed: true });
-  });
-
-  it("shows on a first visit, ticks what's tried, and stays closed once closed", async () => {
-    vi.stubEnv("NEXT_PUBLIC_DEMO", "1");
-    vi.stubGlobal("window", fakeWindow);
-    vi.resetModules();
-    const { readGuide, triedGuide, closeGuide } = await import("../lib/demo");
-    expect(readGuide()).toEqual({});
-    triedGuide("map"); triedGuide("map"); triedGuide("trip");
-    expect(readGuide()).toEqual({ tried: ["map", "trip"] });
-    closeGuide();
-    expect(readGuide()).toEqual({ tried: ["map", "trip"], closed: true });
-  });
-
-  it("comes back after Reset", async () => {
-    vi.stubEnv("NEXT_PUBLIC_DEMO", "1");
-    vi.stubGlobal("window", fakeWindow);
-    vi.resetModules();
-    const { readGuide, closeGuide, resetDemo } = await import("../lib/demo");
-    closeGuide();
-    resetDemo();
-    expect(reload).toHaveBeenCalled();
-    expect(readGuide()).toEqual({});
-  });
-});
-
 describe("the demo trip, read by an outsider", () => {
   it("calls home what its flights call it", () => {
     const flights = Object.values(DEMO_TRIP.legFills).flat().filter((h) => h.mode === "Flight");
