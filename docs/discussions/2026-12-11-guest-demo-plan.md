@@ -1,6 +1,6 @@
 # 2026-12-11 — A guest demo: options and a recommendation
 
-**Status:** decided 2026-12-11: option A, seeded from a scrubbed copy of the real trip. Being built; see [the decision](#decided-2026-12-11) at the end.
+**Status:** built and live at https://tripper-demo.vercel.app (2026-12-12): option A, seeded from a scrubbed copy of the real trip. See [the decision](#decided-2026-12-11) at the end.
 
 ## The goal
 

@@ -39,7 +39,7 @@ The `.html` files are standalone pages: download one and open it in a browser.
 | --- | --- | --- |
 | [discussions/2026-10-07-post-trip-interview.md](discussions/2026-10-07-post-trip-interview.md) | What happened on the trip, asked about behaviour rather than features, plus the app's change log | Record |
 | [discussions/2026-10-07-post-trip-plan.md](discussions/2026-10-07-post-trip-plan.md) | What to build from the interview, phased, each item traced to the trip ([visual version](discussions/2026-10-07-post-trip-plan.html)) | Record; phases 0–4 shipped |
-| [discussions/2026-12-11-guest-demo-plan.md](discussions/2026-12-11-guest-demo-plan.md) | How an interviewer could try Tripper without an account or real data: options and a recommendation | Proposed, not built |
+| [discussions/2026-12-11-guest-demo-plan.md](discussions/2026-12-11-guest-demo-plan.md) | How an interviewer tries Tripper without an account or real data: the options, the choice, and how the demo trip is made | Current: built, live at tripper-demo.vercel.app |
 
 ## Conventions
 

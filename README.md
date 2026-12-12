@@ -7,6 +7,9 @@ Thailand trip with four friends.
 > **Here to see the product, not to run the code?** Start with the
 > **[case study](CASE_STUDY.md)**: the problem, how it was used, the features,
 > and how it was run as a product. It's a two-minute read.
+>
+> **[Try the demo](https://tripper-demo.vercel.app)**: the real trip, private
+> details removed, on any phone, with no sign-up.
 
 ## Status
 
@@ -86,3 +89,7 @@ See `.env.example`.
   gets an ADR in `docs/decisions/`.
 - Booking references, passport numbers, home addresses and keys never go in the
   repo. `.env.local` and `private/` are gitignored.
+
+## Licence
+
+© 2026 Shlok Bum. All rights reserved. Not licensed for reuse.
