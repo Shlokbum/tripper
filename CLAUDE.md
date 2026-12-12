@@ -80,8 +80,12 @@ spine) and 0003 (offline, auth, places, documents) before changing the model.
   `serverAuth.ts` (Places routes, signed in),
   `offline.ts` (the trip kept on the phone, and opening from it), `sw.ts`
   (switching on `public/sw.js`, which keeps the app's code),
+  `demo.ts` (the demo build: seeds `demoTrip.json`, dates moved to today),
   `dates.ts`, `store.ts`, `auth.ts`.
 - `tests/` — vitest unit suites plus `live.mjs` for real infrastructure.
+- `scripts/` — the demo trip: `demo-export.sql` (run by hand), `demo-trip.mjs`,
+  `demo-stations.mjs`. A new export needs the owner's review before commit.
+- `video/` — the launch video: `capture.mjs` takes the stills, Remotion edits.
 - `supabase/migrations/` — run these by hand in the Supabase SQL editor.
 - `design/system/` — the design system: brand book, tokens, components.
 - `docs/` — brief, product definition, ADRs, discussion notes, test plan.
@@ -91,6 +95,7 @@ spine) and 0003 (offline, auth, places, documents) before changing the model.
 ```bash
 npm run dev                          # needs .env.local
 NEXT_PUBLIC_STORAGE=local npm run dev  # no database, no sign-in
+NEXT_PUBLIC_DEMO=1 npm run dev         # the demo: the real trip, cleaned
 npm test          # unit
 npm run test:tz   # unit, across six timezones
 npm run test:live # Supabase, Places, the deployed app
@@ -215,7 +220,11 @@ way. A restored document opens because its file was never deleted.
   "release it".
 - Supabase pauses a free project after a week without requests, and Tripper
   sits idle between trips. `vercel.json` has Vercel call `/api/keepalive` once
-  a day, which makes one query. Keep it; it's free on both sides.
+  a day, which makes one query, and `.github/workflows/keepalive.yml` calls it
+  every other day too, where each run can be seen (`gh run list -w keepalive`).
+  Keep both; they're free.
 - Never commit booking references, passport numbers, home addresses or API keys.
   `.env.local` and `private/` are gitignored.
-- The repo is **private**. Ask before making it public or adding collaborators.
+- The repo is **public** (since 2026-12-12), all rights reserved: no open-source
+  licence, because Tripper may launch as a product. Supabase sign-ups stay off
+  while it is. Ask before adding collaborators.

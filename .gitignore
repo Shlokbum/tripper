@@ -56,3 +56,5 @@ private/
 .next/
 next-env.d.ts
 .vercel
+video/frames/
+video/out/

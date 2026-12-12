@@ -1,0 +1,17 @@
+{
+  "name": "tripper-video",
+  "private": true,
+  "type": "module",
+  "description": "The Tripper launch video: real screens captured from the app, put together in Remotion. Separate from the app so none of this ships to Vercel.",
+  "scripts": {
+    "capture": "node capture.mjs"
+  },
+  "devDependencies": {
+    "@remotion/cli": "^4.0.541",
+    "@remotion/google-fonts": "^4.0.541",
+    "playwright-core": "^1.64.1",
+    "react": "^18.3.1",
+    "react-dom": "^18.3.1",
+    "remotion": "^4.0.541"
+  }
+}

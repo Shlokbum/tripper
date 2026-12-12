@@ -1,0 +1,28 @@
+# Keep the Supabase project awake: a second, independent ping.
+#
+# Vercel's daily cron (vercel.json) calls /api/keepalive, which makes one
+# database query. Supabase still sent an inactivity warning, and Vercel's cron
+# runs can't be seen from here — so GitHub calls the same route every two days
+# as well, and every run is listed under Actions (`gh run list -w keepalive`).
+# Free: Actions minutes cost nothing on a public repo. GitHub pauses a
+# scheduled workflow after 60 days with no repo activity; if it shows as
+# disabled under Actions, re-enable it there. Vercel's cron keeps running.
+#
+# If CRON_SECRET is ever set in Vercel, add it as a repo secret and send it as
+# a bearer token here, or the route will answer 401 and this will fail.
+
+name: keepalive
+
+on:
+  schedule:
+    - cron: "37 4 */2 * *"   # 10:07 in India, every other day
+  workflow_dispatch:
+
+jobs:
+  ping:
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    steps:
+      - name: Ask the app to touch the database
+        run: |
+          curl -fsS --retry 3 --retry-delay 30 https://tripper-sandy.vercel.app/api/keepalive
