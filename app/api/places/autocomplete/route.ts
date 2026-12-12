@@ -1,5 +1,5 @@
 import { NextResponse } from "next/server";
-import { signedIn } from "@/lib/serverAuth";
+import { placesKey, signedIn } from "@/lib/serverAuth";
 
 // Proxies Places Autocomplete so GOOGLE_PLACES_API_KEY never reaches the browser.
 // Returns an empty list when no key is configured, which makes the hotel field
@@ -7,7 +7,7 @@ import { signedIn } from "@/lib/serverAuth";
 // Places route: the URL is public, the allowance is yours.
 
 export async function POST(request: Request) {
-  const key = process.env.GOOGLE_PLACES_API_KEY;
+  const key = placesKey();
   if (!key) return NextResponse.json({ configured: false, suggestions: [] });
   if (!(await signedIn(request))) return NextResponse.json({ error: "sign in first" }, { status: 401 });
 

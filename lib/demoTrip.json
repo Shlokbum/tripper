@@ -1,0 +1,2791 @@
+{
+  "source": "Exported from the real trip, 2026-12-12",
+  "openOn": "2026-10-02",
+  "trip": {
+    "name": "Thailand",
+    "countryCode": "TH",
+    "startDate": "2026-09-25",
+    "endDate": "2026-10-04",
+    "timezone": "Asia/Bangkok",
+    "originCity": "Bangalore"
+  },
+  "travellers": 4,
+  "stays": [
+    {
+      "id": "s1",
+      "kind": "stay",
+      "placeName": "Surat Thani",
+      "arriveDate": "2026-09-25",
+      "departDate": "2026-09-26",
+      "hotelName": "Blu Monkey Hub & Hotel Suratthani",
+      "hotelPlaceId": "ChIJq8r5RmcGVDARBJtWYYRSyz0",
+      "lat": 9.137397,
+      "lng": 99.329187,
+      "addressLatin": "21, 9 Karunrat, Tambon Talat, Amphoe Mueang Surat Thani, Chang Wat Surat Thani 84000, Thailand",
+      "addressLocal": "21, 9 ถนนการุณราษฎร์ ตลาด อำเภอเมืองสุราษฎร์ธานี สุราษฎร์ธานี 84000 ประเทศไทย"
+    },
+    {
+      "id": "s2",
+      "kind": "stay",
+      "placeName": "Koh Phangan",
+      "arriveDate": "2026-09-26",
+      "departDate": "2026-09-28",
+      "hotelName": "Villa Archie",
+      "hotelPlaceId": "ChIJ2-AxYT__VDARhn5CC0KKcRg",
+      "lat": 9.7252267,
+      "lng": 99.9789605,
+      "addressLatin": "PXFH+WG2, Ko Pha-ngan, Ko Pha-ngan District, Surat Thani 84280, Thailand",
+      "addressLocal": "PXFH+WG2 ตำบลเกาะพะงัน อำเภอเกาะพะงัน สุราษฎร์ธานี 84280 ประเทศไทย",
+      "notes": "Start at Swenglish Bar: https://maps.app.goo.gl/mb2TP5uykWXAJskAA\nAfter passing the bar, turn right and continue straight ahead.\nLook for the sign with an arrow, then turn right again."
+    },
+    {
+      "id": "s3",
+      "kind": "stay",
+      "placeName": "Phuket",
+      "arriveDate": "2026-09-28",
+      "departDate": "2026-09-29"
+    },
+    {
+      "id": "s4",
+      "kind": "stay",
+      "placeName": "Koh Phi Phi",
+      "arriveDate": "2026-09-29",
+      "departDate": "2026-09-30",
+      "hotelName": "Bodega Party Hostel, Phi Phi Islands",
+      "hotelPlaceId": "ChIJXfrP-gvfUTARVCF7Dvc1yeo",
+      "lat": 7.7382608,
+      "lng": 98.776056,
+      "addressLatin": "308 Moo 7, Tambon Ao Nang, Amphoe Mueang Krabi, Chang Wat Krabi 81000, Thailand",
+      "addressLocal": "308 Moo 7, ตำบล อ่าวนาง อำเภอเมืองกระบี่ กระบี่ 81000 ประเทศไทย"
+    },
+    {
+      "id": "s5",
+      "kind": "stay",
+      "placeName": "Pattaya",
+      "arriveDate": "2026-09-30",
+      "departDate": "2026-10-01"
+    },
+    {
+      "id": "s6",
+      "kind": "stay",
+      "placeName": "Bangkok",
+      "arriveDate": "2026-10-01",
+      "departDate": "2026-10-04",
+      "hotelName": "Mad Monkey Bangkok",
+      "hotelPlaceId": "ChIJ5Srg2RSZ4jARICTop3S7fb0",
+      "lat": 13.7632208,
+      "lng": 100.4969936,
+      "addressLatin": "55 Thanon Phra Sumen, Khwaeng Chana Songkhram, Khet Phra Nakhon, Krung Thep Maha Nakhon 10200, Thailand",
+      "addressLocal": "55 ถนน พระสุเมรุ แขวงชนะสงคราม เขตพระนคร กรุงเทพมหานคร 10200 ประเทศไทย"
+    }
+  ],
+  "legFills": {
+    "s4>s5": [
+      {
+        "id": "h1",
+        "mode": "Ferry",
+        "isBooked": false
+      },
+      {
+        "id": "h8",
+        "mode": "Flight",
+        "isBooked": true,
+        "carrier": "Vietjet Air",
+        "reference": "VZ2301",
+        "fromPoint": "Phuket",
+        "toPoint": "Bangkok",
+        "departTime": "15:40",
+        "arriveTime": "17:10"
+      }
+    ],
+    "origin>s1": [
+      {
+        "id": "h2",
+        "mode": "Flight",
+        "isBooked": true,
+        "carrier": "Air India",
+        "reference": "AI-9237",
+        "fromPoint": "Bengaluru",
+        "toPoint": "Phuket",
+        "departTime": "09:35",
+        "arriveTime": "15:15"
+      },
+      {
+        "id": "h9",
+        "mode": "Taxi",
+        "isBooked": false
+      }
+    ],
+    "s1>s2": [
+      {
+        "id": "h3",
+        "mode": "Ferry",
+        "isBooked": false
+      }
+    ],
+    "s5>s6": [
+      {
+        "id": "h4",
+        "mode": "Bus",
+        "isBooked": false
+      }
+    ],
+    "s6>origin": [
+      {
+        "id": "h5",
+        "mode": "Flight",
+        "isBooked": true,
+        "carrier": "Air India",
+        "reference": "AI-2353",
+        "fromPoint": "Bangkok",
+        "toPoint": "Bengaluru",
+        "departTime": "14:45",
+        "arriveTime": "21:50"
+      }
+    ],
+    "s2>s3": [
+      {
+        "id": "h6",
+        "mode": "Ferry",
+        "isBooked": false
+      },
+      {
+        "id": "h10",
+        "mode": "Taxi",
+        "isBooked": false
+      }
+    ],
+    "s3>s4": [
+      {
+        "id": "h7",
+        "mode": "Ferry",
+        "isBooked": false
+      }
+    ]
+  },
+  "saves": [
+    {
+      "area": "Bangkok",
+      "name": "Museum of Contemporary Art (MOCA BANGKOK)",
+      "category": "sights",
+      "placeId": "ChIJR5NzOMOc4jAR-zcXjSL3h84",
+      "addressLatin": "499 Kamphaeng Phet 6 Rd, Khwaeng Lat Yao, Khet Chatuchak, Krung Thep Maha Nakhon 10900, Thailand",
+      "lat": 13.8523198,
+      "lng": 100.5630092,
+      "hours": {
+        "periods": [
+          {
+            "open": {
+              "day": 0,
+              "hour": 10,
+              "minute": 0
+            },
+            "close": {
+              "day": 0,
+              "hour": 18,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 2,
+              "hour": 10,
+              "minute": 0
+            },
+            "close": {
+              "day": 2,
+              "hour": 18,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 3,
+              "hour": 10,
+              "minute": 0
+            },
+            "close": {
+              "day": 3,
+              "hour": 18,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 4,
+              "hour": 10,
+              "minute": 0
+            },
+            "close": {
+              "day": 4,
+              "hour": 18,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 5,
+              "hour": 10,
+              "minute": 0
+            },
+            "close": {
+              "day": 5,
+              "hour": 18,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 6,
+              "hour": 10,
+              "minute": 0
+            },
+            "close": {
+              "day": 6,
+              "hour": 18,
+              "minute": 0
+            }
+          }
+        ]
+      },
+      "visitedAt": "2026-10-19T14:07:27.052+00:00"
+    },
+    {
+      "area": "Bangkok",
+      "name": "Chao Phraya Tourist Boat ICONSIAM Pier",
+      "category": "outdoors",
+      "note": "Tourist boating. 7PM daily",
+      "placeId": "ChIJNy6diRaZ4jARO_L6ul-RJsw",
+      "addressLatin": "ICONSIAM Pier 1 299 Soi Charoen Nakorn 5, ถ. เจริญนคร แขวงคลองต้นไทร คลองสาน กรุงเทพมหานคร 10600, Thailand",
+      "lat": 13.7260716,
+      "lng": 100.5116701,
+      "hours": {
+        "periods": [
+          {
+            "open": {
+              "day": 0,
+              "hour": 9,
+              "minute": 0
+            },
+            "close": {
+              "day": 0,
+              "hour": 19,
+              "minute": 15
+            }
+          },
+          {
+            "open": {
+              "day": 1,
+              "hour": 9,
+              "minute": 0
+            },
+            "close": {
+              "day": 1,
+              "hour": 19,
+              "minute": 15
+            }
+          },
+          {
+            "open": {
+              "day": 2,
+              "hour": 9,
+              "minute": 0
+            },
+            "close": {
+              "day": 2,
+              "hour": 19,
+              "minute": 15
+            }
+          },
+          {
+            "open": {
+              "day": 3,
+              "hour": 9,
+              "minute": 0
+            },
+            "close": {
+              "day": 3,
+              "hour": 19,
+              "minute": 15
+            }
+          },
+          {
+            "open": {
+              "day": 4,
+              "hour": 9,
+              "minute": 0
+            },
+            "close": {
+              "day": 4,
+              "hour": 19,
+              "minute": 15
+            }
+          },
+          {
+            "open": {
+              "day": 5,
+              "hour": 9,
+              "minute": 0
+            },
+            "close": {
+              "day": 5,
+              "hour": 19,
+              "minute": 15
+            }
+          },
+          {
+            "open": {
+              "day": 6,
+              "hour": 9,
+              "minute": 0
+            },
+            "close": {
+              "day": 6,
+              "hour": 19,
+              "minute": 15
+            }
+          }
+        ]
+      },
+      "visitedAt": "2026-10-01T16:04:33.783+00:00"
+    },
+    {
+      "area": "Bangkok",
+      "name": "BRADBURY・Bradbury / World’s Noisiest Massage / Massage Shop",
+      "category": "activity",
+      "note": "World's loudest massage parlour",
+      "placeId": "ChIJe4R5nG6f4jAR1yp4QT3bHDk",
+      "addressLatin": "1221/6 Sukhumvit 61, Khwaeng Khlong Tan Nuea, Watthana, Krung Thep Maha Nakhon 10110, Thailand",
+      "lat": 13.7213801,
+      "lng": 100.5828943,
+      "hours": {
+        "periods": [
+          {
+            "open": {
+              "day": 0,
+              "hour": 12,
+              "minute": 0
+            },
+            "close": {
+              "day": 1,
+              "hour": 0,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 1,
+              "hour": 12,
+              "minute": 0
+            },
+            "close": {
+              "day": 2,
+              "hour": 0,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 2,
+              "hour": 12,
+              "minute": 0
+            },
+            "close": {
+              "day": 3,
+              "hour": 0,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 3,
+              "hour": 12,
+              "minute": 0
+            },
+            "close": {
+              "day": 4,
+              "hour": 0,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 4,
+              "hour": 12,
+              "minute": 0
+            },
+            "close": {
+              "day": 5,
+              "hour": 0,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 5,
+              "hour": 12,
+              "minute": 0
+            },
+            "close": {
+              "day": 6,
+              "hour": 0,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 6,
+              "hour": 12,
+              "minute": 0
+            },
+            "close": {
+              "day": 0,
+              "hour": 0,
+              "minute": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "area": "Bangkok",
+      "name": "Ice Cream Samosorn",
+      "category": "food",
+      "note": "Mango sticky rice",
+      "placeId": "ChIJu5TIQACZ4jARm7yQyy1bKmg",
+      "addressLatin": "368 ซอย จุฬาฯ 1 Khwaeng Wang Mai, Pathum Wan, Krung Thep Maha Nakhon 10330, Thailand",
+      "lat": 13.7418005,
+      "lng": 100.5230508,
+      "hours": {
+        "periods": [
+          {
+            "open": {
+              "day": 0,
+              "hour": 16,
+              "minute": 0
+            },
+            "close": {
+              "day": 1,
+              "hour": 1,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 1,
+              "hour": 16,
+              "minute": 0
+            },
+            "close": {
+              "day": 2,
+              "hour": 0,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 2,
+              "hour": 16,
+              "minute": 0
+            },
+            "close": {
+              "day": 3,
+              "hour": 0,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 3,
+              "hour": 16,
+              "minute": 0
+            },
+            "close": {
+              "day": 4,
+              "hour": 0,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 4,
+              "hour": 16,
+              "minute": 0
+            },
+            "close": {
+              "day": 5,
+              "hour": 0,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 5,
+              "hour": 16,
+              "minute": 0
+            },
+            "close": {
+              "day": 6,
+              "hour": 1,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 6,
+              "hour": 16,
+              "minute": 0
+            },
+            "close": {
+              "day": 0,
+              "hour": 1,
+              "minute": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "area": "Bangkok",
+      "name": "SkyFlyers",
+      "category": "activity",
+      "note": "Swing ride",
+      "placeId": "ChIJs6oYbwCZ4jARZ7-hiM2Ofwc",
+      "addressLatin": "ที่อยู่ 2194, 2194/98, ถ. เจริญกรุง Khwaeng Wat Phraya Krai, Khet Bang Kho Laem, Krung Thep Maha Nakhon 10120, Thailand",
+      "lat": 13.7040651,
+      "lng": 100.5016644,
+      "hours": {
+        "periods": [
+          {
+            "open": {
+              "day": 0,
+              "hour": 13,
+              "minute": 0
+            },
+            "close": {
+              "day": 0,
+              "hour": 22,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 1,
+              "hour": 13,
+              "minute": 0
+            },
+            "close": {
+              "day": 1,
+              "hour": 22,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 2,
+              "hour": 13,
+              "minute": 0
+            },
+            "close": {
+              "day": 2,
+              "hour": 22,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 3,
+              "hour": 13,
+              "minute": 0
+            },
+            "close": {
+              "day": 3,
+              "hour": 22,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 4,
+              "hour": 13,
+              "minute": 0
+            },
+            "close": {
+              "day": 4,
+              "hour": 22,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 5,
+              "hour": 13,
+              "minute": 0
+            },
+            "close": {
+              "day": 5,
+              "hour": 22,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 6,
+              "hour": 13,
+              "minute": 0
+            },
+            "close": {
+              "day": 6,
+              "hour": 22,
+              "minute": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "area": "Bangkok",
+      "name": "Song Wat Road",
+      "category": "outdoors",
+      "note": "Lane with art and shopping",
+      "placeId": "EjBTb25nIFdhdCBSb2FkLCBTYW1waGFudGhhd29uZywgQmFuZ2tvaywgVGhhaWxhbmQiLiosChQKEgnzFHCJH5niMBFkIyrGYIWR3hIUChIJl3J-8iGZ4jAR4IriXbIAAQQ",
+      "addressLatin": "Song Wat Rd, Khwaeng Samphanthawong, Khet Samphanthawong, Krung Thep Maha Nakhon 10100, Thailand",
+      "lat": 13.7368015,
+      "lng": 100.5100241,
+      "hours": {
+        "periods": []
+      }
+    },
+    {
+      "area": "Bangkok",
+      "name": "Rajadamnern Muay Thai Stadium",
+      "category": "activity",
+      "note": "Muay thai fight",
+      "placeId": "ChIJEyraT0CZ4jAREz5xKJKTLDM",
+      "addressLatin": "8 Thanon Ratchadamnoen Nok, เเขวง วัดโสมนัส, Khet Pom Prap Sattru Phai, Krung Thep Maha Nakhon 10100, Thailand",
+      "lat": 13.7610766,
+      "lng": 100.5085129,
+      "hours": {
+        "periods": [
+          {
+            "open": {
+              "day": 0,
+              "hour": 17,
+              "minute": 0
+            },
+            "close": {
+              "day": 0,
+              "hour": 22,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 1,
+              "hour": 17,
+              "minute": 0
+            },
+            "close": {
+              "day": 1,
+              "hour": 22,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 2,
+              "hour": 17,
+              "minute": 0
+            },
+            "close": {
+              "day": 2,
+              "hour": 22,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 3,
+              "hour": 17,
+              "minute": 0
+            },
+            "close": {
+              "day": 3,
+              "hour": 22,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 4,
+              "hour": 17,
+              "minute": 0
+            },
+            "close": {
+              "day": 4,
+              "hour": 22,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 5,
+              "hour": 17,
+              "minute": 0
+            },
+            "close": {
+              "day": 5,
+              "hour": 22,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 6,
+              "hour": 17,
+              "minute": 0
+            },
+            "close": {
+              "day": 6,
+              "hour": 22,
+              "minute": 0
+            }
+          }
+        ]
+      },
+      "visitedAt": "2026-10-03T04:11:47.905+00:00"
+    },
+    {
+      "area": "Bangkok",
+      "name": "Old Town Bangkok",
+      "category": "sights",
+      "placeId": "ChIJ58VgZBCZ4jARrHccpUtdXBU",
+      "addressLatin": "125/8 Fuang Nakhon Rd, Khwaeng Wat Ratchabophit, Khet Phra Nakhon, Krung Thep Maha Nakhon 10200, Thailand",
+      "lat": 13.7483769,
+      "lng": 100.498276,
+      "hours": {
+        "periods": []
+      }
+    },
+    {
+      "area": "Bangkok",
+      "name": "Jurassic World: The Experience Bangkok",
+      "category": "activity",
+      "placeId": "ChIJqdO6PACZ4jARPsmRMJG9iWM",
+      "addressLatin": "เอเชียทีค เดอะ ริเวอร์ฟร้อนท์ เดสติเนชั่น 2194 ถ. เจริญกรุง Khwaeng Wat Phraya Krai, Khet Bang Kho Laem, Krung Thep Maha Nakhon 10120, Thailand",
+      "lat": 13.7043602,
+      "lng": 100.5021914,
+      "hours": {
+        "periods": [
+          {
+            "open": {
+              "day": 0,
+              "hour": 11,
+              "minute": 0
+            },
+            "close": {
+              "day": 0,
+              "hour": 22,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 1,
+              "hour": 11,
+              "minute": 0
+            },
+            "close": {
+              "day": 1,
+              "hour": 22,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 2,
+              "hour": 11,
+              "minute": 0
+            },
+            "close": {
+              "day": 2,
+              "hour": 22,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 3,
+              "hour": 11,
+              "minute": 0
+            },
+            "close": {
+              "day": 3,
+              "hour": 22,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 4,
+              "hour": 11,
+              "minute": 0
+            },
+            "close": {
+              "day": 4,
+              "hour": 22,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 5,
+              "hour": 11,
+              "minute": 0
+            },
+            "close": {
+              "day": 5,
+              "hour": 22,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 6,
+              "hour": 11,
+              "minute": 0
+            },
+            "close": {
+              "day": 6,
+              "hour": 22,
+              "minute": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "area": "Bangkok",
+      "name": "Japanese cream toast",
+      "category": "food"
+    },
+    {
+      "area": "Bangkok",
+      "name": "Topkart Bangkok",
+      "category": "activity",
+      "note": "Gokarting, at night",
+      "placeId": "ChIJj5416GGf4jAR9tfl4VRJ8j4",
+      "addressLatin": "1087/170 Thanon Phetchaburi, Khwaeng Makkasan, Khet Ratchathewi, Krung Thep Maha Nakhon 10400, Thailand",
+      "lat": 13.7498517,
+      "lng": 100.543752,
+      "hours": {
+        "periods": [
+          {
+            "open": {
+              "day": 0,
+              "hour": 10,
+              "minute": 0
+            },
+            "close": {
+              "day": 0,
+              "hour": 22,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 1,
+              "hour": 10,
+              "minute": 0
+            },
+            "close": {
+              "day": 1,
+              "hour": 22,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 2,
+              "hour": 10,
+              "minute": 0
+            },
+            "close": {
+              "day": 2,
+              "hour": 22,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 3,
+              "hour": 10,
+              "minute": 0
+            },
+            "close": {
+              "day": 3,
+              "hour": 22,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 4,
+              "hour": 10,
+              "minute": 0
+            },
+            "close": {
+              "day": 4,
+              "hour": 22,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 5,
+              "hour": 10,
+              "minute": 0
+            },
+            "close": {
+              "day": 5,
+              "hour": 22,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 6,
+              "hour": 10,
+              "minute": 0
+            },
+            "close": {
+              "day": 6,
+              "hour": 22,
+              "minute": 0
+            }
+          }
+        ]
+      },
+      "visitedAt": "2026-10-04T06:21:33.264+00:00"
+    },
+    {
+      "area": "Bangkok",
+      "name": "Massilia Italian Restaurant",
+      "category": "food",
+      "note": "4th best pizza place in the world, and veg options",
+      "placeId": "ChIJaRuc0N2e4jARKfOKXq3WkLI",
+      "addressLatin": "15, 1 Soi Ruamrudee Community, Khwaeng Lumphini, Pathum Wan, Krung Thep Maha Nakhon 10330, Thailand",
+      "lat": 13.7401504,
+      "lng": 100.5494335,
+      "hours": {
+        "periods": [
+          {
+            "open": {
+              "day": 0,
+              "hour": 11,
+              "minute": 30
+            },
+            "close": {
+              "day": 0,
+              "hour": 23,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 1,
+              "hour": 11,
+              "minute": 30
+            },
+            "close": {
+              "day": 1,
+              "hour": 23,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 2,
+              "hour": 11,
+              "minute": 30
+            },
+            "close": {
+              "day": 2,
+              "hour": 23,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 3,
+              "hour": 11,
+              "minute": 30
+            },
+            "close": {
+              "day": 3,
+              "hour": 23,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 4,
+              "hour": 11,
+              "minute": 30
+            },
+            "close": {
+              "day": 4,
+              "hour": 23,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 5,
+              "hour": 11,
+              "minute": 30
+            },
+            "close": {
+              "day": 5,
+              "hour": 23,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 6,
+              "hour": 11,
+              "minute": 30
+            },
+            "close": {
+              "day": 6,
+              "hour": 23,
+              "minute": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "area": "Bangkok",
+      "name": "Akara Sky Hanuman Bangkok",
+      "category": "activity",
+      "placeId": "ChIJkxdwWiyf4jARdUV1zHHjqlo",
+      "addressLatin": "548 One City Centre, 58fl.-61fl, ถนน เพลินจิต แขวงลุมพินี เขตปทุมวัน กรุงเทพมหานคร 10330, Thailand",
+      "lat": 13.7420325,
+      "lng": 100.5462515,
+      "hours": {
+        "periods": [
+          {
+            "open": {
+              "day": 0,
+              "hour": 11,
+              "minute": 0
+            },
+            "close": {
+              "day": 1,
+              "hour": 2,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 1,
+              "hour": 11,
+              "minute": 0
+            },
+            "close": {
+              "day": 2,
+              "hour": 2,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 2,
+              "hour": 11,
+              "minute": 0
+            },
+            "close": {
+              "day": 3,
+              "hour": 2,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 3,
+              "hour": 11,
+              "minute": 0
+            },
+            "close": {
+              "day": 4,
+              "hour": 2,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 4,
+              "hour": 11,
+              "minute": 0
+            },
+            "close": {
+              "day": 5,
+              "hour": 2,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 5,
+              "hour": 11,
+              "minute": 0
+            },
+            "close": {
+              "day": 6,
+              "hour": 2,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 6,
+              "hour": 11,
+              "minute": 0
+            },
+            "close": {
+              "day": 0,
+              "hour": 2,
+              "minute": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "area": "Bangkok",
+      "name": "Morning Kiss Blissful Head Spa Private Onsen Bangkok Nail salon Manicure",
+      "category": "activity",
+      "note": "Head spa",
+      "placeId": "ChIJ40jLcm2f4jARerCljoeuO88",
+      "addressLatin": "1 Sukhumvit Soi 22, Khwaeng Khlong Tan Nuea, Khet Khlong Toei, Krung Thep Maha Nakhon 10110, Thailand",
+      "lat": 13.7330739,
+      "lng": 100.5653627,
+      "hours": {
+        "periods": [
+          {
+            "open": {
+              "day": 0,
+              "hour": 10,
+              "minute": 0
+            },
+            "close": {
+              "day": 0,
+              "hour": 23,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 1,
+              "hour": 10,
+              "minute": 0
+            },
+            "close": {
+              "day": 1,
+              "hour": 23,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 2,
+              "hour": 10,
+              "minute": 0
+            },
+            "close": {
+              "day": 2,
+              "hour": 23,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 3,
+              "hour": 10,
+              "minute": 0
+            },
+            "close": {
+              "day": 3,
+              "hour": 23,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 4,
+              "hour": 10,
+              "minute": 0
+            },
+            "close": {
+              "day": 4,
+              "hour": 23,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 5,
+              "hour": 10,
+              "minute": 0
+            },
+            "close": {
+              "day": 5,
+              "hour": 23,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 6,
+              "hour": 10,
+              "minute": 0
+            },
+            "close": {
+              "day": 6,
+              "hour": 23,
+              "minute": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "area": "Bangkok",
+      "name": "Mega Plaza Saphan Lek",
+      "category": "shopping",
+      "note": "Biggest toy store",
+      "placeId": "ChIJmbaDkBmZ4jARisvkpvTPrYc",
+      "addressLatin": "900 Maha Chai Rd, Khwaeng Wang Burapha Phirom, Khet Phra Nakhon, Krung Thep Maha Nakhon 10200, Thailand",
+      "lat": 13.7452187,
+      "lng": 100.5024664,
+      "hours": {
+        "periods": [
+          {
+            "open": {
+              "day": 0,
+              "hour": 10,
+              "minute": 30
+            },
+            "close": {
+              "day": 0,
+              "hour": 19,
+              "minute": 30
+            }
+          },
+          {
+            "open": {
+              "day": 1,
+              "hour": 10,
+              "minute": 30
+            },
+            "close": {
+              "day": 1,
+              "hour": 19,
+              "minute": 30
+            }
+          },
+          {
+            "open": {
+              "day": 2,
+              "hour": 10,
+              "minute": 30
+            },
+            "close": {
+              "day": 2,
+              "hour": 19,
+              "minute": 30
+            }
+          },
+          {
+            "open": {
+              "day": 3,
+              "hour": 10,
+              "minute": 30
+            },
+            "close": {
+              "day": 3,
+              "hour": 19,
+              "minute": 30
+            }
+          },
+          {
+            "open": {
+              "day": 4,
+              "hour": 10,
+              "minute": 30
+            },
+            "close": {
+              "day": 4,
+              "hour": 19,
+              "minute": 30
+            }
+          },
+          {
+            "open": {
+              "day": 5,
+              "hour": 10,
+              "minute": 30
+            },
+            "close": {
+              "day": 5,
+              "hour": 19,
+              "minute": 30
+            }
+          },
+          {
+            "open": {
+              "day": 6,
+              "hour": 10,
+              "minute": 30
+            },
+            "close": {
+              "day": 6,
+              "hour": 19,
+              "minute": 30
+            }
+          }
+        ]
+      },
+      "visitedAt": "2026-10-03T08:23:04.181+00:00"
+    },
+    {
+      "area": "Bangkok",
+      "name": "Khaosan Road",
+      "category": "entertainment",
+      "note": "Clubbing on street",
+      "placeId": "EjdLaGFvc2FuIFJvYWQsIFRhbGF0IFlvdCwgUGhyYSBOYWtob24sIEJhbmdrb2ssIFRoYWlsYW5kIi4qLAoUChIJDR23yhKZ4jARdqd5AHsct0ASFAoSCfnxeT9tmeIwEeCH4l2yAAEE",
+      "addressLatin": "Thanon Khao San, Khwaeng Talat Yot, Khet Phra Nakhon, Krung Thep Maha Nakhon 10200, Thailand",
+      "lat": 13.758659,
+      "lng": 100.4978057,
+      "hours": {
+        "periods": []
+      },
+      "visitedAt": "2026-10-03T04:11:45.449+00:00"
+    },
+    {
+      "area": "Bangkok",
+      "name": "Siam Square",
+      "category": "entertainment",
+      "note": "Happening street",
+      "placeId": "ChIJ-eVRBSqf4jAROZPeOeJOhqg",
+      "addressLatin": "1 Siam Square Soi 7, Khwaeng Pathum Wan, Pathum Wan, Krung Thep Maha Nakhon 10330, Thailand",
+      "lat": 13.7446395,
+      "lng": 100.5329147,
+      "hours": {
+        "periods": [
+          {
+            "open": {
+              "day": 0,
+              "hour": 10,
+              "minute": 0
+            },
+            "close": {
+              "day": 0,
+              "hour": 22,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 1,
+              "hour": 10,
+              "minute": 0
+            },
+            "close": {
+              "day": 1,
+              "hour": 22,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 2,
+              "hour": 10,
+              "minute": 0
+            },
+            "close": {
+              "day": 2,
+              "hour": 22,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 3,
+              "hour": 10,
+              "minute": 0
+            },
+            "close": {
+              "day": 3,
+              "hour": 22,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 4,
+              "hour": 10,
+              "minute": 0
+            },
+            "close": {
+              "day": 4,
+              "hour": 22,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 5,
+              "hour": 10,
+              "minute": 0
+            },
+            "close": {
+              "day": 5,
+              "hour": 22,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 6,
+              "hour": 10,
+              "minute": 0
+            },
+            "close": {
+              "day": 6,
+              "hour": 22,
+              "minute": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "area": "Bangkok",
+      "name": "Space & Time Cube+",
+      "category": "entertainment",
+      "note": "Immersive museum",
+      "placeId": "ChIJwf47m8CZ4jARLTs_Bk0eaBs",
+      "addressLatin": "607 Phet Kasem Rd, Khwaeng Bang Wa, Khet Phasi Charoen, Krung Thep Maha Nakhon 10160, Thailand",
+      "lat": 13.7121411,
+      "lng": 100.4352247,
+      "hours": {
+        "periods": [
+          {
+            "open": {
+              "day": 0,
+              "hour": 10,
+              "minute": 0
+            },
+            "close": {
+              "day": 0,
+              "hour": 21,
+              "minute": 30
+            }
+          },
+          {
+            "open": {
+              "day": 1,
+              "hour": 10,
+              "minute": 30
+            },
+            "close": {
+              "day": 1,
+              "hour": 21,
+              "minute": 30
+            }
+          },
+          {
+            "open": {
+              "day": 2,
+              "hour": 10,
+              "minute": 30
+            },
+            "close": {
+              "day": 2,
+              "hour": 21,
+              "minute": 30
+            }
+          },
+          {
+            "open": {
+              "day": 3,
+              "hour": 10,
+              "minute": 30
+            },
+            "close": {
+              "day": 3,
+              "hour": 21,
+              "minute": 30
+            }
+          },
+          {
+            "open": {
+              "day": 4,
+              "hour": 10,
+              "minute": 30
+            },
+            "close": {
+              "day": 4,
+              "hour": 21,
+              "minute": 30
+            }
+          },
+          {
+            "open": {
+              "day": 5,
+              "hour": 10,
+              "minute": 30
+            },
+            "close": {
+              "day": 5,
+              "hour": 21,
+              "minute": 30
+            }
+          },
+          {
+            "open": {
+              "day": 6,
+              "hour": 10,
+              "minute": 0
+            },
+            "close": {
+              "day": 6,
+              "hour": 21,
+              "minute": 30
+            }
+          }
+        ]
+      }
+    },
+    {
+      "area": "Bangkok",
+      "name": "Groomed ice cream กรูมด์ไอติม - บรรทัดทอง",
+      "category": "food",
+      "note": "Fried ice creams",
+      "placeId": "ChIJA_KPLACZ4jARZpKQBdHkV8Y",
+      "addressLatin": "41 Soi Chulalongkorn 5, Khwaeng Wang Mai, Pathum Wan, Krung Thep Maha Nakhon 10330, Thailand",
+      "lat": 13.7429194,
+      "lng": 100.5242635,
+      "hours": {
+        "periods": [
+          {
+            "open": {
+              "day": 0,
+              "hour": 10,
+              "minute": 30
+            },
+            "close": {
+              "day": 0,
+              "hour": 23,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 1,
+              "hour": 10,
+              "minute": 30
+            },
+            "close": {
+              "day": 1,
+              "hour": 23,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 2,
+              "hour": 10,
+              "minute": 30
+            },
+            "close": {
+              "day": 2,
+              "hour": 23,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 3,
+              "hour": 10,
+              "minute": 30
+            },
+            "close": {
+              "day": 3,
+              "hour": 23,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 4,
+              "hour": 10,
+              "minute": 30
+            },
+            "close": {
+              "day": 4,
+              "hour": 23,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 5,
+              "hour": 10,
+              "minute": 30
+            },
+            "close": {
+              "day": 5,
+              "hour": 23,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 6,
+              "hour": 10,
+              "minute": 30
+            },
+            "close": {
+              "day": 6,
+              "hour": 23,
+              "minute": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "area": "Bangkok",
+      "name": "Jodd Fairs Ratchada",
+      "category": "shopping",
+      "note": "Night market",
+      "placeId": "ChIJk31AdLKf4jARXwt8iVGkqwI",
+      "addressLatin": "129 Thanon Ratchadaphisek, Khwaeng Din Daeng, Khet Din Daeng, Krung Thep Maha Nakhon 10400, Thailand",
+      "lat": 13.76792,
+      "lng": 100.5711979,
+      "hours": {
+        "periods": [
+          {
+            "open": {
+              "day": 0,
+              "hour": 17,
+              "minute": 0
+            },
+            "close": {
+              "day": 1,
+              "hour": 1,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 1,
+              "hour": 17,
+              "minute": 0
+            },
+            "close": {
+              "day": 2,
+              "hour": 1,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 2,
+              "hour": 17,
+              "minute": 0
+            },
+            "close": {
+              "day": 3,
+              "hour": 1,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 3,
+              "hour": 17,
+              "minute": 0
+            },
+            "close": {
+              "day": 4,
+              "hour": 1,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 4,
+              "hour": 17,
+              "minute": 0
+            },
+            "close": {
+              "day": 5,
+              "hour": 1,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 5,
+              "hour": 17,
+              "minute": 0
+            },
+            "close": {
+              "day": 6,
+              "hour": 1,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 6,
+              "hour": 17,
+              "minute": 0
+            },
+            "close": {
+              "day": 0,
+              "hour": 1,
+              "minute": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "area": "Bangkok",
+      "name": "Sky Bar",
+      "category": "food",
+      "note": "Rooftop from The Hangover Part II",
+      "placeId": "ChIJVTBnbMWY4jARzZ5CS7DwHVk",
+      "addressLatin": "64th Floor, State Tower Bangkok, 1055 Si Lom Rd, Si Lom, Khet Bang Rak, Krung Thep Maha Nakhon 10500, Thailand",
+      "lat": 13.7214231,
+      "lng": 100.5168806,
+      "hours": {
+        "periods": [
+          {
+            "open": {
+              "day": 0,
+              "hour": 17,
+              "minute": 0
+            },
+            "close": {
+              "day": 1,
+              "hour": 0,
+              "minute": 30
+            }
+          },
+          {
+            "open": {
+              "day": 1,
+              "hour": 17,
+              "minute": 0
+            },
+            "close": {
+              "day": 2,
+              "hour": 0,
+              "minute": 30
+            }
+          },
+          {
+            "open": {
+              "day": 2,
+              "hour": 17,
+              "minute": 0
+            },
+            "close": {
+              "day": 3,
+              "hour": 0,
+              "minute": 30
+            }
+          },
+          {
+            "open": {
+              "day": 3,
+              "hour": 17,
+              "minute": 0
+            },
+            "close": {
+              "day": 4,
+              "hour": 0,
+              "minute": 30
+            }
+          },
+          {
+            "open": {
+              "day": 4,
+              "hour": 17,
+              "minute": 0
+            },
+            "close": {
+              "day": 5,
+              "hour": 0,
+              "minute": 30
+            }
+          },
+          {
+            "open": {
+              "day": 5,
+              "hour": 17,
+              "minute": 0
+            },
+            "close": {
+              "day": 6,
+              "hour": 0,
+              "minute": 30
+            }
+          },
+          {
+            "open": {
+              "day": 6,
+              "hour": 17,
+              "minute": 0
+            },
+            "close": {
+              "day": 0,
+              "hour": 0,
+              "minute": 30
+            }
+          }
+        ]
+      },
+      "visitedAt": "2026-10-01T12:40:16.919+00:00"
+    },
+    {
+      "area": "Bangkok",
+      "name": "Wat Arun Ratchawararam Ratchawaramahawihan",
+      "category": "sights",
+      "note": "Temple",
+      "placeId": "ChIJaSv_6gaZ4jARnbiUVn6Z_YY",
+      "addressLatin": "158 Thanon Wang Doem, Khwaeng Wat Arun, Khet Bangkok Yai, Krung Thep Maha Nakhon 10600, Thailand",
+      "lat": 13.7438652,
+      "lng": 100.488444,
+      "hours": {
+        "periods": [
+          {
+            "open": {
+              "day": 0,
+              "hour": 8,
+              "minute": 0
+            },
+            "close": {
+              "day": 0,
+              "hour": 18,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 1,
+              "hour": 8,
+              "minute": 0
+            },
+            "close": {
+              "day": 1,
+              "hour": 18,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 2,
+              "hour": 8,
+              "minute": 0
+            },
+            "close": {
+              "day": 2,
+              "hour": 18,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 3,
+              "hour": 8,
+              "minute": 0
+            },
+            "close": {
+              "day": 3,
+              "hour": 18,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 4,
+              "hour": 8,
+              "minute": 0
+            },
+            "close": {
+              "day": 4,
+              "hour": 18,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 5,
+              "hour": 8,
+              "minute": 0
+            },
+            "close": {
+              "day": 5,
+              "hour": 18,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 6,
+              "hour": 8,
+              "minute": 0
+            },
+            "close": {
+              "day": 6,
+              "hour": 18,
+              "minute": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "area": "Bangkok",
+      "name": "Phra Arthit - Phra Pin Klao Bridge",
+      "category": "sights",
+      "placeId": "EjVQaHJhIEFydGhpdCAtIFBocmEgUGluIEtsYW8gQnJpZGdlLCBCYW5na29rLCBUaGFpbGFuZCIuKiwKFAoSCdm2wz5ymeIwEaXlR7PCe_gpEhQKEgnzYQ0oMmAdMRHHD4uFY4VFNg",
+      "addressLatin": "Phra Arthit - Phra Pin Klao Bridge, Krung Thep Maha Nakhon, Thailand",
+      "lat": 13.763648,
+      "lng": 100.4941313,
+      "hours": {
+        "periods": []
+      },
+      "visitedAt": "2026-10-02T03:43:04.985+00:00"
+    },
+    {
+      "area": "Bangkok",
+      "name": "The Grand Palace",
+      "category": "sights",
+      "placeId": "ChIJPzZsMU6Z4jARQUzvk913bCo",
+      "addressLatin": "Phra Borom Maha Ratchawang, Phra Nakhon, Bangkok 10200, Thailand",
+      "lat": 13.7498558,
+      "lng": 100.4915765,
+      "hours": {
+        "periods": [
+          {
+            "open": {
+              "day": 0,
+              "hour": 8,
+              "minute": 30
+            },
+            "close": {
+              "day": 0,
+              "hour": 15,
+              "minute": 30
+            }
+          },
+          {
+            "open": {
+              "day": 1,
+              "hour": 8,
+              "minute": 30
+            },
+            "close": {
+              "day": 1,
+              "hour": 15,
+              "minute": 30
+            }
+          },
+          {
+            "open": {
+              "day": 2,
+              "hour": 8,
+              "minute": 30
+            },
+            "close": {
+              "day": 2,
+              "hour": 15,
+              "minute": 30
+            }
+          },
+          {
+            "open": {
+              "day": 3,
+              "hour": 8,
+              "minute": 30
+            },
+            "close": {
+              "day": 3,
+              "hour": 15,
+              "minute": 30
+            }
+          },
+          {
+            "open": {
+              "day": 4,
+              "hour": 8,
+              "minute": 30
+            },
+            "close": {
+              "day": 4,
+              "hour": 15,
+              "minute": 30
+            }
+          },
+          {
+            "open": {
+              "day": 5,
+              "hour": 8,
+              "minute": 30
+            },
+            "close": {
+              "day": 5,
+              "hour": 15,
+              "minute": 30
+            }
+          },
+          {
+            "open": {
+              "day": 6,
+              "hour": 8,
+              "minute": 30
+            },
+            "close": {
+              "day": 6,
+              "hour": 15,
+              "minute": 30
+            }
+          }
+        ]
+      },
+      "visitedAt": "2026-10-03T04:11:40.559+00:00"
+    },
+    {
+      "area": "Koh Phi Phi",
+      "name": "Slinky Bar",
+      "category": "entertainment",
+      "note": "Bull ride challenge",
+      "placeId": "ChIJD9hv4-DeUTAR134hT-1HyFs",
+      "addressLatin": "PQRF+P48 Andaman Sea, Moo 7, Tambon Ao Nang, Amphoe Mueang Krabi, Chang Wat Krabi 81000, Thailand",
+      "lat": 7.7417769,
+      "lng": 98.7728289,
+      "hours": {
+        "periods": [
+          {
+            "open": {
+              "day": 0,
+              "hour": 9,
+              "minute": 0
+            },
+            "close": {
+              "day": 1,
+              "hour": 2,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 1,
+              "hour": 9,
+              "minute": 0
+            },
+            "close": {
+              "day": 2,
+              "hour": 2,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 2,
+              "hour": 9,
+              "minute": 0
+            },
+            "close": {
+              "day": 3,
+              "hour": 2,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 3,
+              "hour": 9,
+              "minute": 0
+            },
+            "close": {
+              "day": 4,
+              "hour": 2,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 4,
+              "hour": 9,
+              "minute": 0
+            },
+            "close": {
+              "day": 5,
+              "hour": 2,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 5,
+              "hour": 9,
+              "minute": 0
+            },
+            "close": {
+              "day": 6,
+              "hour": 2,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 6,
+              "hour": 9,
+              "minute": 0
+            },
+            "close": {
+              "day": 0,
+              "hour": 2,
+              "minute": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "area": "Koh Phi Phi",
+      "name": "Reggae Bar",
+      "category": "activity",
+      "note": "Fun activities",
+      "placeId": "ChIJfyrWs-HeUTARuUUhrPVBq6Q",
+      "addressLatin": "125/55 Moo 7, Tambon Ao Nang, Amphoe Mueang Krabi, Chang Wat Krabi 81000, Thailand",
+      "lat": 7.7399435,
+      "lng": 98.7734625,
+      "hours": {
+        "periods": [
+          {
+            "open": {
+              "day": 0,
+              "hour": 18,
+              "minute": 0
+            },
+            "close": {
+              "day": 1,
+              "hour": 1,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 1,
+              "hour": 18,
+              "minute": 0
+            },
+            "close": {
+              "day": 2,
+              "hour": 1,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 2,
+              "hour": 18,
+              "minute": 0
+            },
+            "close": {
+              "day": 3,
+              "hour": 1,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 3,
+              "hour": 18,
+              "minute": 0
+            },
+            "close": {
+              "day": 4,
+              "hour": 1,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 4,
+              "hour": 18,
+              "minute": 0
+            },
+            "close": {
+              "day": 5,
+              "hour": 1,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 5,
+              "hour": 18,
+              "minute": 0
+            },
+            "close": {
+              "day": 6,
+              "hour": 1,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 6,
+              "hour": 18,
+              "minute": 0
+            },
+            "close": {
+              "day": 0,
+              "hour": 1,
+              "minute": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "area": "Pattaya",
+      "name": "Terminal21 Pattaya",
+      "category": "sights",
+      "note": "Harry potter floor",
+      "placeId": "ChIJvRvtdP69AjERCLaTm5r-r6c",
+      "addressLatin": "777 777/1 ตำบล Muang Pattaya, Amphoe Bang Lamung, Chang Wat Chon Buri 20150, Thailand",
+      "lat": 12.9499016,
+      "lng": 100.8900113,
+      "hours": {
+        "periods": [
+          {
+            "open": {
+              "day": 0,
+              "hour": 11,
+              "minute": 0
+            },
+            "close": {
+              "day": 0,
+              "hour": 23,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 1,
+              "hour": 11,
+              "minute": 0
+            },
+            "close": {
+              "day": 1,
+              "hour": 22,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 2,
+              "hour": 11,
+              "minute": 0
+            },
+            "close": {
+              "day": 2,
+              "hour": 22,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 3,
+              "hour": 11,
+              "minute": 0
+            },
+            "close": {
+              "day": 3,
+              "hour": 22,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 4,
+              "hour": 11,
+              "minute": 0
+            },
+            "close": {
+              "day": 4,
+              "hour": 22,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 5,
+              "hour": 11,
+              "minute": 0
+            },
+            "close": {
+              "day": 5,
+              "hour": 23,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 6,
+              "hour": 11,
+              "minute": 0
+            },
+            "close": {
+              "day": 6,
+              "hour": 23,
+              "minute": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "area": "Phuket",
+      "name": "Hanuman World",
+      "category": "activity",
+      "note": "Mario karting",
+      "placeId": "ChIJ__bDmCowUDARh6fCkSEYt8U",
+      "addressLatin": "105 หมู่ที่ 4 ถนนเหมืองเจ้าฟ้า Tambon Wichit, Amphoe Mueang Phuket, Chang Wat Phuket 83000, Thailand",
+      "lat": 7.8764221,
+      "lng": 98.3511369,
+      "hours": {
+        "periods": [
+          {
+            "open": {
+              "day": 0,
+              "hour": 8,
+              "minute": 0
+            },
+            "close": {
+              "day": 0,
+              "hour": 21,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 1,
+              "hour": 8,
+              "minute": 0
+            },
+            "close": {
+              "day": 1,
+              "hour": 21,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 2,
+              "hour": 8,
+              "minute": 0
+            },
+            "close": {
+              "day": 2,
+              "hour": 21,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 3,
+              "hour": 8,
+              "minute": 0
+            },
+            "close": {
+              "day": 3,
+              "hour": 21,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 4,
+              "hour": 8,
+              "minute": 0
+            },
+            "close": {
+              "day": 4,
+              "hour": 21,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 5,
+              "hour": 8,
+              "minute": 0
+            },
+            "close": {
+              "day": 5,
+              "hour": 21,
+              "minute": 0
+            }
+          },
+          {
+            "open": {
+              "day": 6,
+              "hour": 8,
+              "minute": 0
+            },
+            "close": {
+              "day": 6,
+              "hour": 21,
+              "minute": 0
+            }
+          }
+        ]
+      }
+    },
+    {
+      "area": "Phuket",
+      "name": "Ubuntu EAT Vegan Vegetarian Cafe",
+      "category": "food",
+      "note": "Veg",
+      "placeId": "ChIJ89gU93gxUDAROqhpEKcb7ys",
+      "addressLatin": "135 Phangnga Rd, Tambon Talat Yai, Amphoe Mueang Phuket, Chang Wat Phuket 83000, Thailand",
+      "lat": 7.8836405,
+      "lng": 98.3918827,
+      "hours": {
+        "periods": [
+          {
+            "open": {
+              "day": 0,
+              "hour": 11,
+              "minute": 30
+            },
+            "close": {
+              "day": 0,
+              "hour": 21,
+              "minute": 30
+            }
+          },
+          {
+            "open": {
+              "day": 1,
+              "hour": 11,
+              "minute": 30
+            },
+            "close": {
+              "day": 1,
+              "hour": 21,
+              "minute": 30
+            }
+          },
+          {
+            "open": {
+              "day": 2,
+              "hour": 11,
+              "minute": 30
+            },
+            "close": {
+              "day": 2,
+              "hour": 21,
+              "minute": 30
+            }
+          },
+          {
+            "open": {
+              "day": 3,
+              "hour": 12,
+              "minute": 0
+            },
+            "close": {
+              "day": 3,
+              "hour": 21,
+              "minute": 30
+            }
+          },
+          {
+            "open": {
+              "day": 5,
+              "hour": 11,
+              "minute": 30
+            },
+            "close": {
+              "day": 5,
+              "hour": 21,
+              "minute": 30
+            }
+          },
+          {
+            "open": {
+              "day": 6,
+              "hour": 11,
+              "minute": 30
+            },
+            "close": {
+              "day": 6,
+              "hour": 21,
+              "minute": 30
+            }
+          }
+        ]
+      }
+    },
+    {
+      "area": "Phuket",
+      "name": "Cafe Phuket Viewpoint",
+      "category": "food",
+      "note": "Veg",
+      "placeId": "ChIJb7im6X47UDARtO5wpPmldQo",
+      "addressLatin": "255 Phrabaramee Rd, Tambon Patong, Amphoe Kathu, Chang Wat Phuket 83150, Thailand",
+      "lat": 7.9198994,
+      "lng": 98.2807461,
+      "hours": {
+        "periods": [
+          {
+            "open": {
+              "day": 0,
+              "hour": 10,
+              "minute": 30
+            },
+            "close": {
+              "day": 0,
+              "hour": 19,
+              "minute": 30
+            }
+          },
+          {
+            "open": {
+              "day": 1,
+              "hour": 10,
+              "minute": 30
+            },
+            "close": {
+              "day": 1,
+              "hour": 19,
+              "minute": 30
+            }
+          },
+          {
+            "open": {
+              "day": 2,
+              "hour": 10,
+              "minute": 30
+            },
+            "close": {
+              "day": 2,
+              "hour": 19,
+              "minute": 30
+            }
+          },
+          {
+            "open": {
+              "day": 3,
+              "hour": 10,
+              "minute": 30
+            },
+            "close": {
+              "day": 3,
+              "hour": 19,
+              "minute": 30
+            }
+          },
+          {
+            "open": {
+              "day": 4,
+              "hour": 10,
+              "minute": 30
+            },
+            "close": {
+              "day": 4,
+              "hour": 19,
+              "minute": 30
+            }
+          },
+          {
+            "open": {
+              "day": 5,
+              "hour": 10,
+              "minute": 30
+            },
+            "close": {
+              "day": 5,
+              "hour": 19,
+              "minute": 30
+            }
+          },
+          {
+            "open": {
+              "day": 6,
+              "hour": 10,
+              "minute": 30
+            },
+            "close": {
+              "day": 6,
+              "hour": 19,
+              "minute": 30
+            }
+          }
+        ]
+      }
+    },
+    {
+      "area": "Phuket",
+      "name": "The Boathouse Phuket",
+      "category": "food",
+      "note": "Veg",
+      "placeId": "ChIJeWK8224lUDARz9nGTp06Kbk",
+      "addressLatin": "182 Koktanod Rd Kata Beach, Tambon Karon, Kata, Chang Wat Phuket 83100, Thailand",
+      "lat": 7.8142606,
+      "lng": 98.299098,
+      "hours": {
+        "periods": []
+      }
+    }
+  ],
+  "stations": {
+    "13.8523,100.5630": {
+      "name": "Bang Khen",
+      "lat": 13.8469619,
+      "lng": 100.5607316
+    },
+    "13.7261,100.5117": {
+      "name": "Charoen Nakhon",
+      "lat": 13.726478,
+      "lng": 100.50903199999999
+    },
+    "13.7214,100.5829": {
+      "name": "Ekkamai",
+      "lat": 13.719516599999999,
+      "lng": 100.58510749999999
+    },
+    "13.7418,100.5231": {
+      "name": "Bangkok Train Station",
+      "lat": 13.739336199999999,
+      "lng": 100.51679539999999
+    },
+    "13.7041,100.5017": {
+      "name": "Krung Thon Buri",
+      "lat": 13.72085,
+      "lng": 100.50272
+    },
+    "13.7368,100.5100": {
+      "name": "Wat Mangkon",
+      "lat": 13.74204,
+      "lng": 100.51021
+    },
+    "13.7611,100.5085": {
+      "name": "Urupong",
+      "lat": 13.7567165,
+      "lng": 100.5208059
+    },
+    "13.7484,100.4983": {
+      "name": "Sam Yot",
+      "lat": 13.747201400000002,
+      "lng": 100.50223590000002
+    },
+    "13.7044,100.5022": {
+      "name": "Krung Thon Buri",
+      "lat": 13.72085,
+      "lng": 100.50272
+    },
+    "13.7499,100.5438": {
+      "name": "Makkasan",
+      "lat": 13.7536699,
+      "lng": 100.547394
+    },
+    "13.7402,100.5494": {
+      "name": "Phloen Chit",
+      "lat": 13.743044,
+      "lng": 100.548974
+    },
+    "13.7420,100.5463": {
+      "name": "Phloen Chit",
+      "lat": 13.743044,
+      "lng": 100.548974
+    },
+    "13.7331,100.5654": {
+      "name": "Phrom Phong",
+      "lat": 13.730419999999999,
+      "lng": 100.5697
+    },
+    "13.7452,100.5025": {
+      "name": "Sam Yot",
+      "lat": 13.747201400000002,
+      "lng": 100.50223590000002
+    },
+    "13.7587,100.4978": {
+      "name": "Sam Yot",
+      "lat": 13.747201400000002,
+      "lng": 100.50223590000002
+    },
+    "13.7446,100.5329": {
+      "name": "Siam",
+      "lat": 13.74561,
+      "lng": 100.53412
+    },
+    "13.7121,100.4352": {
+      "name": "Phasi Charoen",
+      "lat": 13.712877599999999,
+      "lng": 100.43417819999999
+    },
+    "13.7429,100.5243": {
+      "name": "National Stadium",
+      "lat": 13.746473,
+      "lng": 100.52907300000001
+    },
+    "13.7679,100.5712": {
+      "name": "Thailand Cultural Centre",
+      "lat": 13.7663,
+      "lng": 100.57025999999999
+    },
+    "13.7214,100.5169": {
+      "name": "Surasak",
+      "lat": 13.719228,
+      "lng": 100.5215297
+    },
+    "13.7439,100.4884": {
+      "name": "Sanam Chai",
+      "lat": 13.7438643,
+      "lng": 100.4946614
+    },
+    "13.7636,100.4941": {
+      "name": "Thon Buri",
+      "lat": 13.760578899999999,
+      "lng": 100.4788689
+    },
+    "13.7499,100.4916": {
+      "name": "Sanam Chai",
+      "lat": 13.7438643,
+      "lng": 100.4946614
+    },
+    "7.7418,98.7728": null,
+    "7.7399,98.7735": null,
+    "12.9499,100.8900": null,
+    "7.8764,98.3511": null,
+    "7.8836,98.3919": null,
+    "7.9199,98.2807": null,
+    "7.8143,98.2991": null
+  }
+}

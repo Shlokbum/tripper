@@ -1,8 +1,9 @@
 # Test plan
 
-**Last run:** 2026-10-08 · 343 unit tests in 21 files, all passing under six
-timezones · 47 live checks (24 pass, 20 skipped without a test user, 3 waiting on
-release and migration 0012 — see below).
+**Last run:** 2026-12-11 · 354 unit tests in 22 files, all passing under six
+timezones; type-check clean · live checks: 26 pass, 0 fail, 24 skipped (the
+signed-in Places checks need a test user in `.env.local`, and the local ones a
+server on port 3000 — see below).
 
 ## How to run
 
@@ -38,7 +39,7 @@ clock, and migrations run for real in Postgres.
 
 ---
 
-## Unit suite — 343 tests
+## Unit suite — 354 tests
 
 | File | Tests | What it holds |
 | --- | ---: | --- |
@@ -63,13 +64,14 @@ clock, and migrations run for real in Postgres.
 | `share` | 18 | A list or a save as one WhatsApp message |
 | `cash` | 21 | Shares to the satang that always add up, one batch per payer, the day in the trip's timezone, renames, migration 0013 in Postgres |
 | `foodCard` | 3 | The no-meat card: Thai with English, only where there's one |
+| `demo` | 11 | The demo trip opens mid-trip on any date, carries no booking refs, phones (not even inside a note), seats or names, its export script scrubs and drops orphans, and the demo build never reaches Supabase or spends the Places key |
 
 **Timezones:** `test:tz` runs the suite under UTC, Asia/Kolkata, Asia/Bangkok,
 Pacific/Auckland and America/Los_Angeles, on top of the machine's own.
 
 ---
 
-## Live checks — 47
+## Live checks — 50
 
 **Supabase:** every table has every column the app writes; row security hides and refuses another user's
 rows.

@@ -1,6 +1,18 @@
 # Tripper — product definition
 
-**Date:** 2026-09-21 · **Status:** approved scope, pre-build
+**Date:** 2026-09-21 · **Status:** approved scope; built and used on the trip.
+Still the source of truth for scope. Where the build went another way, the
+record is elsewhere:
+
+- **Offline** keeps edits made without signal, not just reads ([ADR 0004](decisions/0004-offline-edits.md)).
+- **Upload and AI extraction** were dropped from v1; every stay is typed in by
+  hand ([onboarding decisions, round 3](discussions/2026-09-21-onboarding-decisions.md)).
+  So the app has no Claude integration, and share-to-save and search are unbuilt.
+- **The Now screen** sketch below gave way to one screen per day, a poster per
+  place ([design direction](discussions/2026-09-22-now-screen-design.md), the
+  [design system](../design/system/project/README.md)).
+- **The map of saves** came in from Next ([ADR 0005](decisions/0005-map-of-saves.md)),
+  and **cash** from Cut (below, and [ADR 0006](decisions/0006-cash.md)).
 **First trip:** Thailand, 25 Sep – 4 Oct 2026, 4 travellers, 6 stays
 
 ---

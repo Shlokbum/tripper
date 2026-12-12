@@ -64,14 +64,14 @@ describe("travellers", () => {
   it("is one unnamed traveller on a solo trip, so nothing reads 'undefined'", () => {
     expect(travellerNames(trip())).toEqual([undefined]);
     expect(travellerNames(trip(["", "  "]))).toEqual([undefined]);
-    expect(travellerNames(trip([" Shlok ", "Aditi"]))).toEqual(["Shlok", "Aditi"]);
+    expect(travellerNames(trip([" Shlok ", "Rishabh"]))).toEqual(["Shlok", "Rishabh"]);
   });
 
   it("gives each person their own slot, filled by the name on the file", () => {
-    const docs = [doc({ kind: "passport", traveller: "aditi" })];
-    const slots = perTraveller(docs, "passport", ["Shlok", "Aditi"], "Passport", "hint");
+    const docs = [doc({ kind: "passport", traveller: "rishabh" })];
+    const slots = perTraveller(docs, "passport", ["Shlok", "Rishabh"], "Passport", "hint");
     expect(slots.map((s) => [s.title, Boolean(s.doc)])).toEqual([
-      ["Passport · Shlok", false], ["Passport · Aditi", true],
+      ["Passport · Shlok", false], ["Passport · Rishabh", true],
     ]);
     expect(slots[0].target).toEqual({ kind: "passport", traveller: "Shlok" });
   });
@@ -98,10 +98,10 @@ describe("at immigration", () => {
   });
 
   it("asks for a passport and an arrival card each, then the onward ticket and first night", () => {
-    const im = immigration(trip(["Shlok", "Aditi"]), stays, legs, []);
+    const im = immigration(trip(["Shlok", "Rishabh"]), stays, legs, []);
     expect(im.slots.map((s) => s.title)).toEqual([
-      "Passport · Shlok", "Passport · Aditi",
-      "Arrival card (TDAC) · Shlok", "Arrival card (TDAC) · Aditi",
+      "Passport · Shlok", "Passport · Rishabh",
+      "Arrival card (TDAC) · Shlok", "Arrival card (TDAC) · Rishabh",
       "Onward ticket", "First night",
     ]);
   });

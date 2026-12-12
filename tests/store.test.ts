@@ -121,7 +121,7 @@ describe("ticket details and documents, on this device", () => {
     install(fakeStorage());
     const full = {
       ...state,
-      trip: { ...state.trip, travellers: ["Shlok", "Aditi"] },
+      trip: { ...state.trip, travellers: ["Shlok", "Rishabh"] },
       legFills: { "s1>s2": [{
         id: "h1", mode: "Flight" as const, isBooked: true, carrier: "Thai AirAsia", reference: "FD3024",
         bookingRef: "ABC123", fromTerminal: "D", toTerminal: "1", gate: "7", seat: "12A, 12B",
@@ -288,7 +288,7 @@ describe("saved places, on this device", () => {
 describe("cash, on this device", () => {
   beforeEach(() => { vi.unstubAllGlobals(); });
   const spend: CashSpend = { id: "c1", tripId: "t1", amount: 240, currency: "THB", what: "Pad thai",
-                             paidBy: "Shlok", forWhom: ["Shlok", "Aditi"], at: "2026-09-27T13:00:00+07:00",
+                             paidBy: "Shlok", forWhom: ["Shlok", "Rishabh"], at: "2026-09-27T13:00:00+07:00",
                              createdAt: "2026-09-27T13:00:05+07:00" };
 
   it("round-trips every field, and updates in place", async () => {

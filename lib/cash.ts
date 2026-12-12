@@ -60,7 +60,7 @@ export function peopleFor(s: CashSpend, travellers: string[]): string[] {
   return [s.paidBy];
 }
 
-/** "all 4", "Shlok, Aditi", or nothing on a trip of one. */
+/** "all 4", "Shlok, Rishabh", or nothing on a trip of one. */
 export function forLabel(s: CashSpend, travellers: string[]): string {
   const ppl = peopleFor(s, travellers);
   const everyone = travellers.length > 1 && ppl.length === travellers.length

@@ -1,5 +1,11 @@
 # 2026-09-21 — Onboarding decisions
 
+> A snapshot from before the build. Since then, travellers came back (each
+> traveller's passport and arrival card, and who paid for whom in cash). Upload
+> and extraction are still out. Where this note and the app differ, the
+> [product definition](../product-definition.md) and the
+> [ADRs](../decisions/) are current.
+
 ## Settled
 
 | Question | Decision |

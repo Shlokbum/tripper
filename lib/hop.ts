@@ -54,7 +54,7 @@ export function placeSearchUrl(query: string): string {
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
 }
 
-/** "Shlok, Aditi ,, Rohan" → ["Shlok", "Aditi", "Rohan"]. */
+/** "Shlok, Rishabh ,, Rohan" → ["Shlok", "Rishabh", "Rohan"]. */
 export function parseTravellers(text: string): string[] {
   const seen = new Set<string>();
   const out: string[] = [];

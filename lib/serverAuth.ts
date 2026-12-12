@@ -12,7 +12,7 @@
 export async function signedIn(request: Request): Promise<boolean> {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
   const anon = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
-  if (process.env.NEXT_PUBLIC_STORAGE === "local" || !url || !anon) return true;
+  if (process.env.NEXT_PUBLIC_STORAGE === "local" || process.env.NEXT_PUBLIC_DEMO === "1" || !url || !anon) return true;
 
   const token = request.headers.get("authorization")?.replace(/^Bearer\s+/i, "").trim();
   if (!token || token === anon) return false;
@@ -24,4 +24,14 @@ export async function signedIn(request: Request): Promise<boolean> {
   } catch {
     return false;
   }
+}
+
+/**
+ * The Places key, or nothing. The demo build never spends it: its routes are
+ * open to anyone (there are no accounts to check), so it answers as if no key
+ * were set, even when one has been set there by mistake.
+ */
+export function placesKey(): string | undefined {
+  if (process.env.NEXT_PUBLIC_DEMO === "1") return undefined;
+  return process.env.GOOGLE_PLACES_API_KEY || undefined;
 }
