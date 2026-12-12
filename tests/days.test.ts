@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { buildDays, gapAfter, hasDetails, hopEnds, openingIndex, stackEnds } from "../lib/days";
+import { buildDays, gapAfter, hasDetails, hopEnds, legHeading, openingIndex, stackEnds } from "../lib/days";
 import { placeSize, sceneFor } from "../lib/scenes";
 import type { Hop, Stay, Trip } from "../lib/types";
 
@@ -210,5 +210,38 @@ describe("scenes", () => {
     expect(placeSize("Chiang Rai")).toBe(54);
     expect(placeSize("Kanchanaburi")).toBe(40);
     expect(placeSize("Ayutthaya1")).toBe(46);
+  });
+});
+
+describe("legHeading", () => {
+  const leg = (from: string, to: string, hops: Partial<Hop>[]) => ({
+    key: "k", fromPlace: from, toPlace: to, travelDate: "2026-09-25",
+    hops: hops.map((h, i) => ({ id: String(i), isBooked: true, ...h })) as Hop[],
+  });
+
+  it("names the places when one hop goes all the way", () => {
+    expect(legHeading(leg("Bangkok", "Bengaluru", [{ mode: "Flight", fromPoint: "Bangkok", toPoint: "Bengaluru" }])))
+      .toBe("Bangkok → Bengaluru");
+    expect(legHeading(leg("Pattaya", "Bangkok", [{ mode: "Bus" }]))).toBe("Pattaya → Bangkok");
+    expect(legHeading(leg("A", "B", []))).toBe("A → B");
+  });
+
+  it("says how, when a flight lands short and a taxi does the rest", () => {
+    expect(legHeading(leg("Bengaluru", "Surat Thani", [
+      { mode: "Flight", fromPoint: "Bengaluru", toPoint: "Phuket" }, { mode: "Taxi" },
+    ]))).toBe("Flight to Phuket, then taxi to Surat Thani");
+  });
+
+  it("says the rest is still to come when the last hop stops short", () => {
+    expect(legHeading(leg("Koh Phi Phi", "Pattaya", [
+      { mode: "Ferry" }, { mode: "Flight", fromPoint: "Phuket", toPoint: "Bangkok" },
+    ]))).toBe("Ferry to Phuket, flight to Bangkok, then on to Pattaya");
+    expect(legHeading(leg("Phuket", "Surat Thani", [{ mode: "Flight", toPoint: "Bangkok" }])))
+      .toBe("Flight to Bangkok, then on to Surat Thani");
+  });
+
+  it("leaves out an end nothing names, and skips hops with no mode", () => {
+    expect(legHeading(leg("Koh Phangan", "Phuket", [{ mode: "Ferry" }, {}, { mode: "Taxi" }])))
+      .toBe("Ferry, then taxi to Phuket");
   });
 });

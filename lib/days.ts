@@ -131,6 +131,30 @@ export function hopEnds(leg: Leg, i: number): { from?: string; to?: string } {
 }
 
 /**
+ * A leg in words, for a heading over its tickets. One hop that ends where the
+ * leg does reads as the places: "Bangalore → Surat Thani". Otherwise the
+ * heading says how, because the tickets under it may show only part of the
+ * way: "Flight to Phuket, then taxi to Surat Thani", or "Ferry to Phuket,
+ * flight to Bangkok, then on to Pattaya" when the last hop stops short.
+ */
+export function legHeading(leg: Leg): string {
+  const hops = leg.hops.filter((h) => h.mode);
+  const gap = gapAfter(leg);
+  if (hops.length <= 1 && !gap) return `${leg.fromPlace} → ${leg.toPlace}`;
+  const shaped = { ...leg, hops };
+  const parts = hops.map((h, i) => {
+    const to = hopEnds(shaped, i).to;
+    const mode = h.mode!.toLowerCase();
+    return to ? `${mode} to ${to}` : mode;
+  });
+  if (gap) parts.push(`on to ${leg.toPlace}`);
+  const text = parts.length > 1
+    ? `${parts.slice(0, -1).join(", ")}, then ${parts[parts.length - 1]}`
+    : parts[0];
+  return text.charAt(0).toUpperCase() + text.slice(1);
+}
+
+/**
  * Whether a ticket's two ends must stack rather than share a line. Place names
  * never shrink or break mid-word, so past 14 characters together — Bangkok and
  * Bangalore — they go one above the other. Mirrors STACK_AT in the design system.

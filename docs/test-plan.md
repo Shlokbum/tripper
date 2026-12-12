@@ -1,6 +1,6 @@
 # Test plan
 
-**Last run:** 2026-12-11 · 354 unit tests in 22 files, all passing under six
+**Last run:** 2026-12-12 · 360 unit tests in 22 files, all passing under six
 timezones; type-check clean · live checks: 26 pass, 0 fail, 24 skipped (the
 signed-in Places checks need a test user in `.env.local`, and the local ones a
 server on port 3000 — see below).
@@ -39,14 +39,14 @@ clock, and migrations run for real in Postgres.
 
 ---
 
-## Unit suite — 354 tests
+## Unit suite — 360 tests
 
 | File | Tests | What it holds |
 | --- | ---: | --- |
 | `dates` | 16 | Calendar-date arithmetic; never `toISOString()` |
 | `now` | 15 | Today, tonight and the next leg, in the trip's timezone |
 | `chain` | 42 | Stays sorted, legs derived, gaps and overlaps reported |
-| `days` | 25 | The trip as days: a day belongs to where you sleep |
+| `days` | 29 | The trip as days: a day belongs to where you sleep; a leg with more than one hop is headed by its hops |
 | `legacy` | 11 | Data older versions wrote, brought up to date on load |
 | `hop` | 13 | The ticket screen's logic |
 | `docs` | 19 | Which document belongs where; the desk assembles, never copies; show mode's order |
@@ -64,7 +64,7 @@ clock, and migrations run for real in Postgres.
 | `share` | 18 | A list or a save as one WhatsApp message |
 | `cash` | 21 | Shares to the satang that always add up, one batch per payer, the day in the trip's timezone, renames, migration 0013 in Postgres |
 | `foodCard` | 3 | The no-meat card: Thai with English, only where there's one |
-| `demo` | 11 | The demo trip opens mid-trip on any date, carries no booking refs, phones (not even inside a note), seats or names, its export script scrubs and drops orphans, and the demo build never reaches Supabase or spends the Places key |
+| `demo` | 13 | The demo trip opens mid-trip on any date, carries no booking refs, phones (not even inside a note), seats or names, its export script scrubs and drops orphans, and the demo build never reaches Supabase or spends the Places key.. Home is named as its flights name it, and no save carries a raw Google listing |
 
 **Timezones:** `test:tz` runs the suite under UTC, Asia/Kolkata, Asia/Bangkok,
 Pacific/Auckland and America/Los_Angeles, on top of the machine's own.

@@ -7,7 +7,7 @@
     "startDate": "2026-09-25",
     "endDate": "2026-10-04",
     "timezone": "Asia/Bangkok",
-    "originCity": "Bangalore"
+    "originCity": "Bengaluru"
   },
   "travellers": 4,
   "stays": [
@@ -351,7 +351,7 @@
     },
     {
       "area": "Bangkok",
-      "name": "BRADBURY・Bradbury / World’s Noisiest Massage / Massage Shop",
+      "name": "Bradbury Massage",
       "category": "activity",
       "note": "World's loudest massage parlour",
       "placeId": "ChIJe4R5nG6f4jAR1yp4QT3bHDk",
@@ -1165,7 +1165,7 @@
     },
     {
       "area": "Bangkok",
-      "name": "Morning Kiss Blissful Head Spa Private Onsen Bangkok Nail salon Manicure",
+      "name": "Morning Kiss Head Spa",
       "category": "activity",
       "note": "Head spa",
       "placeId": "ChIJ40jLcm2f4jARerCljoeuO88",
@@ -1572,7 +1572,7 @@
     },
     {
       "area": "Bangkok",
-      "name": "Groomed ice cream กรูมด์ไอติม - บรรทัดทอง",
+      "name": "Groomed Ice Cream",
       "category": "food",
       "note": "Fried ice creams",
       "placeId": "ChIJA_KPLACZ4jARZpKQBdHkV8Y",
@@ -1867,7 +1867,7 @@
     },
     {
       "area": "Bangkok",
-      "name": "Wat Arun Ratchawararam Ratchawaramahawihan",
+      "name": "Wat Arun",
       "category": "sights",
       "note": "Temple",
       "placeId": "ChIJaSv_6gaZ4jARnbiUVn6Z_YY",

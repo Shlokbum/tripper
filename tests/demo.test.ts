@@ -170,3 +170,23 @@ describe("scripts/demo-trip.mjs, from an export to the demo trip", () => {
     expect(log).toContain("Dropped 1 hop");
   });
 });
+
+describe("the demo trip, read by an outsider", () => {
+  it("calls home what its flights call it", () => {
+    const flights = Object.values(DEMO_TRIP.legFills).flat().filter((h) => h.mode === "Flight");
+    const home = DEMO_TRIP.trip.originCity;
+    const first = DEMO_TRIP.legFills[`origin>${sortStays(DEMO_TRIP.stays)[0].id}`]?.find((h) => h.mode === "Flight");
+    expect(first?.fromPoint ?? home).toBe(home);
+    for (const f of flights) for (const end of [f.fromPoint, f.toPoint]) {
+      if (end && /bangalore|bengaluru/i.test(end)) expect(end).toBe(home);
+    }
+  });
+
+  it("has no save named with a raw Google listing", () => {
+    // "BRADBURY・Bradbury / World's Noisiest Massage / Massage Shop" read as a bug.
+    for (const s of DEMO_TRIP.saves) {
+      expect(s.name.length).toBeLessThanOrEqual(45);
+      expect(s.name).not.toMatch(/[฀-๿]|・| \/ /);
+    }
+  });
+});
